@@ -58,13 +58,17 @@ const UsersSchema = new Schema<IUser>(
 );
 
 
-UsersSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+UsersSchema.pre("save", async function() {
+  try {
+    if (!this.isModified("password")) {
+      return;
+    }
 
-  const salt = await bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
-
-  next();
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+  } catch (error) {
+    throw error;
+  }
 });
 
 
