@@ -9,6 +9,7 @@ const menu = [
     { name: "Dashboard", href: "/" },
     { name: "Brands", href: "/brands" },
     { name: "Products", href: "/products" },
+    { name: "Categories", href: "/categories" },
     { name: "Orders", href: "/orders" },
     { name: "Blogs", href: "/blogs" },
     { name: "Leads", href: "/leads" },

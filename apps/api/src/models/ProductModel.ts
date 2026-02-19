@@ -1,22 +1,74 @@
-import mongoose from "mongoose";
+import mongoose, { Document, Schema } from "mongoose";
+
+export interface IProduct extends Document {
+  brandId: mongoose.Types.ObjectId;
+  name: string;
+  slug: string;
+  description: string;
+  categoryId: mongoose.Types.ObjectId;
+  price: number;
+  stock: number;
+  images: string[];
+  ingredients: string[];
+  benefits: string[];
+  nutrition: {
+    calories: string;
+    protein: string;
+    fat: string;
+    carbs: string;
+  };
+  seo: {
+    title: string;
+    description: string;
+    keywords: string[];
+  };
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 
-const ProductSchema = new mongoose.Schema({
-  brandId: { type: mongoose.Schema.Types.ObjectId, ref: "Brand" },
+const ProductSchema = new Schema<IProduct>({
 
-  name: String,
-  slug: String,
-  description: String,
+  brandId: { type: mongoose.Schema.Types.ObjectId, ref: "Brand", required: true },
+
+  name: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  slug: {
+    type: String,
+    // required: true,
+    // unique: true,
+    lowercase: true
+  },
+  description: {
+    type: String,
+    required: true
+  },
 
   categoryId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "Category"
+    ref: "Category",
+    // required: true
   },
 
-  price: Number,
-  stock: Number,
+  price: {
+    type: Number,
+    required: true,
+    min: 0
+  },
+  stock: {
+    type: Number,
+    // required: true,
+    min: 0,
+    default: 0
+  },
 
-  images: [String],
+  images: [{
+    type: String,
+    required: true
+  }],
 
   ingredients: [String],
   benefits: [String],
@@ -33,4 +85,25 @@ const ProductSchema = new mongoose.Schema({
     description: String,
     keywords: [String]
   }
+},
+  {
+    timestamps: true
+  }
+);
+
+
+ProductSchema.pre("save", function () {
+  try {
+    if (this.isModified("name")) {
+      this.slug = this.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    }
+  } catch (error) {
+    throw error;
+  }
+
 });
+
+export default mongoose.model<IProduct>("Product", ProductSchema);
