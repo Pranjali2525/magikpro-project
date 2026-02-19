@@ -8,13 +8,14 @@ import authRoutes from "./routes/auth.routes";
 
 import adminAuthRoutes from "./routes/adminAuth.routes";
 import adminProductRoutes from "./routes/adminProduct.routes";
-import brandRoutes from "./routes/brand.routes";
-import categoryRoutes from "./routes/category.routes";
-import blogRoutes from "./routes/adminBlog.routes";
-import userBlogRoutes from "./routes/userBlog.routes";
+import adminBrandRoutes from "./routes/brand.routes";
+import adminCategoryRoutes from "./routes/category.routes";
+import adminBlogRoutes from "./routes/adminBlog.routes";
 import adminOrderRoutes from "./routes/adminOrder.routes"
+import adminUserRoutes from "./routes/adminUser.routes"; 
 
-import UserOrderRoutes from "./routes/userOrder.routes";
+import userOrderRoutes from "./routes/userOrder.routes";
+import userBlogRoutes from "./routes/userBlog.routes";
 
 
 dotenv.config();
@@ -53,13 +54,14 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminAuthRoutes);
 app.use("/api/admin/products", adminProductRoutes);
 
-app.use("/api/brands", brandRoutes);
-app.use("/api/categories", categoryRoutes);
-app.use("/api/admin/blogs", blogRoutes);
-app.use("/api/blogs", userBlogRoutes)
+app.use("/api/brands", adminBrandRoutes);
+app.use("/api/categories", adminCategoryRoutes);
+app.use("/api/admin/blogs", adminBlogRoutes);
 app.use("/api/admin/orders", adminOrderRoutes);
+app.use("/api/admin/users", adminUserRoutes);
 
-app.use("/api/orders", UserOrderRoutes);
+app.use("/api/orders", userOrderRoutes);
+app.use("/api/blogs", userBlogRoutes)
 
 const PORT = process.env.PORT || 5000;
 
