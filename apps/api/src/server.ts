@@ -10,6 +10,7 @@ import adminAuthRoutes from "./routes/adminAuth.routes";
 import adminProductRoutes from "./routes/adminProduct.routes";
 import brandRoutes from "./routes/brand.routes";     
 import categoryRoutes from "./routes/category.routes"; 
+import blogRoutes from "./routes/adminBlog.routes";
 
 
 dotenv.config();
@@ -50,6 +51,7 @@ app.use("/api/admin/products", adminProductRoutes);
 
 app.use("/api/brands", brandRoutes);     
 app.use("/api/categories", categoryRoutes);
+app.use("/api/admin/blogs", blogRoutes);
 
 const PORT = process.env.PORT || 5000;
 
