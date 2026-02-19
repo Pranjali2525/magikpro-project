@@ -11,6 +11,9 @@ import adminProductRoutes from "./routes/adminProduct.routes";
 import brandRoutes from "./routes/brand.routes";     
 import categoryRoutes from "./routes/category.routes"; 
 import blogRoutes from "./routes/adminBlog.routes";
+import adminOrderRoutes from "./routes/adminOrder.routes"
+
+import UserOrderRoutes from "./routes/userOrder.routes";
 
 
 dotenv.config();
@@ -52,6 +55,9 @@ app.use("/api/admin/products", adminProductRoutes);
 app.use("/api/brands", brandRoutes);     
 app.use("/api/categories", categoryRoutes);
 app.use("/api/admin/blogs", blogRoutes);
+app.use("/api/admin/orders", adminOrderRoutes);
+
+app.use("/api/orders", UserOrderRoutes);  
 
 const PORT = process.env.PORT || 5000;
 
