@@ -6,7 +6,8 @@ export type UserRole =
   | "admin"
   | "manager"
   | "sales"
-  | "support";
+  | "support"
+  | "customer";
 
 export interface IUser extends Document {
   name: string;
@@ -39,7 +40,7 @@ const UsersSchema = new Schema<IUser>(
 
     role: {
       type: String,
-      enum: ["super_admin", "admin", "manager", "sales", "support"],
+      enum: ["super_admin", "admin", "manager", "sales", "support","customer"],
       default: "admin",
     },
 
