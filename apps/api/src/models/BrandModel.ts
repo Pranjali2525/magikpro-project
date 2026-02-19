@@ -15,3 +15,8 @@ const BrandSchema = new mongoose.Schema({
 
   createdAt: { type: Date, default: Date.now }
 });
+
+
+const Brand = mongoose.models.Brand || mongoose.model("Brand", BrandSchema);
+
+export default Brand;

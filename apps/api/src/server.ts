@@ -5,7 +5,12 @@ import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 
 import authRoutes from "./routes/auth.routes";
+ 
 import adminAuthRoutes from "./routes/adminAuth.routes";
+import adminProductRoutes from "./routes/adminProduct.routes";
+import brandRoutes from "./routes/brand.routes";     
+import categoryRoutes from "./routes/category.routes"; 
+
 
 dotenv.config();
 
@@ -41,6 +46,10 @@ app.get("/", (_, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminAuthRoutes);
+app.use("/api/admin/products", adminProductRoutes);
+
+app.use("/api/brands", brandRoutes);     
+app.use("/api/categories", categoryRoutes);
 
 const PORT = process.env.PORT || 5000;
 
