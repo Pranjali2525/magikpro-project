@@ -37,6 +37,7 @@ app.use(
       "http://nutrinative.local:3000",
       "http://magikpro.local:3001",
       "http://nutrinative.local:3001",
+       /\.localhost:\d+$/
     ],
     credentials: true,
   })
