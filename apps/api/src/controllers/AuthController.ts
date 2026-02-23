@@ -77,7 +77,7 @@ export const signup = async (
       name,
       email: normalizedEmail,
       password,
-      role: "admin", // Default role for regular users
+      role: "customer",
       brand: brand,
       isActive: true
     });
