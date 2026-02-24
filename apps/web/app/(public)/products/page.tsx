@@ -1,5 +1,5 @@
-import Navbar from "../../components/layout/Navbar";
-import { getTheme } from "../../lib/getTheme";
+import Navbar from "../../../components/layout/Navbar";
+import { getTheme } from "../../../lib/getTheme";
 import { headers } from "next/headers";
 
 export default async function ProductsPage() {

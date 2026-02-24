@@ -109,17 +109,29 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
             
             {/* Logo - Left */}
             <Link href="/" className="flex items-center space-x-2 shrink-0">
-              <div 
-                className="w-9 h-9 md:w-10 md:h-10 rounded-lg flex items-center justify-center shadow-md"
-                style={{ backgroundColor: primaryColor }}
-              >
-                <span className="text-white font-bold text-lg md:text-xl">
-                  {isMagikPro ? 'M' : 'N'}
-                </span>
-              </div>
-              <span className="text-lg md:text-xl font-bold text-gray-900">
-                {displayName}
-              </span>
+              {isMagikPro ? (
+                <>
+                  <img
+                    src="https://nutrinativefoods.com/cdn/shop/collections/1.png?v=1745782262"
+                    className="h-10 rounded-3xl"
+                  />
+
+                  <span className="text-xl font-bold text-gray-900">
+                    MagikPro
+                  </span>
+                </>
+              ) : (
+                <>
+                  <img
+                    src="https://nutrinativefoods.com/cdn/shop/files/PNG_-_White.png?v=1745487087&width=600"
+                    className="h-10"
+                  />
+
+                  <span className="text-xl font-bold text-gray-900">
+                    NutriNative
+                  </span>
+                </>
+              )}
             </Link>
 
             {/* Desktop Navigation - Hidden on mobile */}

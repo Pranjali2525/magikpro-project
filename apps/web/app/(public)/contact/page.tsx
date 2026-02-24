@@ -1,8 +1,7 @@
 import { headers } from "next/headers";
-import { getTheme } from "../../lib/getTheme";
-import ContactForm from "../../components/contact/ContactForm";
+import { getTheme } from "../../../lib/getTheme";
+import ContactForm from "../../../components/contact/ContactForm";
 import Link from "next/link";
-import Navbar from "../../components/layout/Navbar";
 
 const getBrandId = (brand: string) => {
   return brand === "magikpro"

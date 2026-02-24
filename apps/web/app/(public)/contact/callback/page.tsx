@@ -1,9 +1,8 @@
 import { headers } from "next/headers";
-import { getTheme } from "../../../lib/getTheme";
-import CallbackForm from "../../../components/contact/CallbackForm";
+import { getTheme } from "../../../../lib/getTheme";
+import CallbackForm from "../../../../components/contact/CallbackForm";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import Navbar from "../../../components/layout/Navbar";
 
 const getBrandId = (brand: string) => {
   return brand === "magikpro"
@@ -16,12 +15,9 @@ export default async function CallbackPage() {
   const brand = headerList.get("x-brand") || "magikpro";
   const theme = getTheme(brand);
   const brandId = getBrandId(brand);
-  const isMagikPro = brand === "magikpro";
-  const displayName = brand === "magikpro" ? "MagikPro" : "NutriNative";
 
   return (
     <>
-      <Navbar brand={brand} theme={theme} displayName={displayName} />
       <div className="min-h-screen bg-gray-50 py-10">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link

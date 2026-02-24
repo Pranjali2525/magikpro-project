@@ -1,5 +1,4 @@
-import Navbar from "../components/layout/Navbar";
-import { getTheme } from "../lib/getTheme";
+import { getTheme } from "../../lib/getTheme";
 import { headers } from "next/headers";
 
 export default async function HomePage() {
