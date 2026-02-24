@@ -14,7 +14,7 @@ export default async function AuthLayout({
   const isMagikPro = brand === 'magikpro';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
       {/* Back to Home */}
       <div className="absolute top-6 left-6 z-10">
         <Link

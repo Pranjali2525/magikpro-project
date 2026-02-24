@@ -28,7 +28,7 @@ export const validateBrand = async (req: Request, res: Response, next: NextFunct
     }
 
     // Attach brand to request for later use
-    req.brand = {
+    (req as any).brand = {
       id: brand._id,
       slug: brand.slug,
       name: brand.name

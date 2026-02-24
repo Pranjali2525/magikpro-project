@@ -122,7 +122,7 @@ export default function SignupForm({ theme, onToggle }: SignupFormProps) {
       <div className="flex items-start space-x-2">
         <input
           type="checkbox"
-          className="mt-1 rounded border-gray-300 text-black text-blue-600 focus:ring-blue-500"
+          className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
           required
         />
         <span className="text-sm text-gray-600">

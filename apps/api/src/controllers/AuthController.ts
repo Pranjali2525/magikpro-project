@@ -21,7 +21,7 @@ export const signup = async (
     const { name, email, password } = req.body;
     
     // Brand is already validated and attached by middleware
-    const brand = req.brand!;
+    const brand = (req as any).brand!;
 
     // Check if email exists in THIS brand
     const existingUser = await User.findOne({ 
@@ -85,7 +85,7 @@ export const login = async (
     const { email, password } = req.body;
     
     // Brand is already validated and attached by middleware
-    const brand = req.brand!;
+    const brand = (req as any).brand!;
 
     // Find user with password
     const user = await User.findOne({ 
@@ -175,7 +175,7 @@ export const getCurrentUser = async (
 ): Promise<Response> => {
   try {
     // User is attached by auth middleware
-    const user = req.user;
+    const user = (req as any).user;
 
     if (!user) {
       return res.status(401).json({
