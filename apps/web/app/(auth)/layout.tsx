@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import { getTheme } from '../../lib/getTheme';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import AuthGuard from './AuthGuard';
 
 export default async function AuthLayout({
   children,
@@ -44,7 +45,9 @@ export default async function AuthLayout({
       {/* Main Content */}
       <div className="flex items-center justify-center min-h-screen px-4 py-12">
         <div className="w-full max-w-md">
+          <AuthGuard>
           {children}
+          </AuthGuard>
         </div>
       </div>
     </div>

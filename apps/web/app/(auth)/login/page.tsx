@@ -1,7 +1,6 @@
 import { headers } from 'next/headers';
 import { getTheme } from '../../../lib/getTheme';
 import AuthTabs from '../../../components/auth/AuthTabs';
-import { AuthProvider } from '../../../lib/context/AuthContext';
 
 export default async function LoginPage() {
   const headerList = await headers();

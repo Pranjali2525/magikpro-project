@@ -34,7 +34,7 @@ export default function FormTextarea({
         id={name}
         rows={rows}
         placeholder={placeholder}
-        className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${
+        className={`w-full px-4 py-2 border text-black rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${
           error ? "border-red-500" : "border-gray-300"
         }`}
       />
