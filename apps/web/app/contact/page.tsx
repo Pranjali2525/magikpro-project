@@ -16,11 +16,9 @@ export default async function ContactPage() {
   const theme = getTheme(brand);
   const brandId = getBrandId(brand);
   const isMagikPro = brand === "magikpro";
-  const displayName = brand === "magikpro" ? "MagikPro" : "NutriNative";
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar brand={brand} theme={theme} displayName={displayName} />
       {/* Hero Section */}
       <section
         className={`pt-10 pb-12 ${

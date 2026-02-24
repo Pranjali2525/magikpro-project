@@ -29,7 +29,6 @@ const UsersSchema = new Schema<IUser>(
     email: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
     },
 
@@ -58,6 +57,7 @@ const UsersSchema = new Schema<IUser>(
   { timestamps: true }
 );
 
+UsersSchema.index({ email: 1, brand: 1 }, { unique: true });
 
 UsersSchema.pre("save", async function() {
   try {
