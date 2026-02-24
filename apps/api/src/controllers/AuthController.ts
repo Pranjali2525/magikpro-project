@@ -1,371 +1,203 @@
-import User from "../models/UsersModel";
-import jwt from "jsonwebtoken";
-import { Request, Response } from "express";
+import { Request, Response } from 'express';
+import jwt from 'jsonwebtoken';
+import User from '../models/UsersModel';
+import { RegisterInput, LoginInput, AuthResponse } from '../types/userAuth.types';
 
-
-
-// ==================== TYPES ====================
-interface RegisterBody {
-  name: string;
-  email: string;
-  password: string;
-}
-
-interface LoginBody {
-  email: string;
-  password: string;
-}
-
-interface RefreshTokenRequest extends Request {
-  cookies: {
-    refreshToken?: string;
-  };
-}
+// Generate JWT token
+const generateToken = (userId: string, role: string, brand: string): string => {
+  return jwt.sign(
+    { id: userId, role, brand },
+    process.env.JWT_SECRET!,
+    { expiresIn: '7d' } as jwt.SignOptions
+  );
+};
 
 // ==================== SIGNUP ====================
 export const signup = async (
-  req: Request<{}, {}, RegisterBody>,
+  req: Request<{}, {}, RegisterInput>,
   res: Response
-) => {
+): Promise<Response<AuthResponse>> => {
   try {
     const { name, email, password } = req.body;
+    
+    // Brand is already validated and attached by middleware
+    const brand = req.brand!;
 
-    // Validation
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        status: "failed",
-        message: "All fields are required",
-      });
-    }
-
-    // GET BRAND ONLY FROM HEADER - NO DEFAULTS
-    const brand = req.headers['x-brand'] as string;
-
-    // Validate brand exists
-    if (!brand) {
-      return res.status(400).json({
-        status: "failed",
-        message: "Brand header (x-brand) is required",
-      });
-    }
-
-    // Validate brand value
-    if (brand !== 'magikpro' && brand !== 'nutrinative') {
-      return res.status(400).json({
-        status: "failed",
-        message: "Invalid brand. Must be 'magikpro' or 'nutrinative'",
-      });
-    }
-
-    const normalizedEmail = email.toLowerCase().trim();
-
-    // Check if email exists in THIS brand only
+    // Check if email exists in THIS brand
     const existingUser = await User.findOne({ 
-      email: normalizedEmail,
-      brand: brand
+      email: email.toLowerCase(),
+      brand: brand.slug
     });
 
     if (existingUser) {
-      return res.status(400).json({
-        status: "failed",
-        message: `Email already exists in ${brand} store`,
+      return res.status(409).json({
+        status: 'error',
+        message: `Email already registered with ${brand.name}`
       });
     }
 
-    // Create user with brand from header
-    const newUser = await User.create({
-      name,
-      email: normalizedEmail,
+    // Create user
+    const user = await User.create({
+      name: name.trim(),
+      email: email.toLowerCase(),
       password,
-      role: "customer",
-      brand: brand,
+      role: 'customer',
+      brand: brand.slug,
       isActive: true
     });
 
+    // Generate token
+    const token = generateToken(user._id.toString(), user.role, user.brand);
+
+    // Remove password from output
+    const userResponse = {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      brand: user.brand
+    };
+
     return res.status(201).json({
-      status: "success",
-      message: "Registration successful",
-      user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-        brand: newUser.brand,
-      },
+      status: 'success',
+      message: 'Registration successful',
+      data: {
+        user: userResponse,
+        accessToken: token
+      }
     });
 
   } catch (error) {
-    console.error("Signup error:", error);
+    console.error('Signup error:', error);
     return res.status(500).json({
-      status: "failed",
-      message: "Unable to register, please try again later",
+      status: 'error',
+      message: 'Unable to register. Please try again later.'
     });
   }
 };
 
 // ==================== LOGIN ====================
 export const login = async (
-  req: Request<{}, {}, LoginBody>,
+  req: Request<{}, {}, LoginInput>,
   res: Response
-) => {
+): Promise<Response<AuthResponse>> => {
   try {
     const { email, password } = req.body;
+    
+    // Brand is already validated and attached by middleware
+    const brand = req.brand!;
 
-    // Validation
-    if (!email || !password) {
-      return res.status(400).json({
-        message: "Email and password are required",
-      });
-    }
-
-    // GET BRAND ONLY FROM HEADER
-    const brand = req.headers['x-brand'] as string;
-
-    // Validate brand exists
-    if (!brand) {
-      return res.status(400).json({
-        message: "Brand header (x-brand) is required",
-      });
-    }
-
-    // Validate brand value
-    if (brand !== 'magikpro' && brand !== 'nutrinative') {
-      return res.status(400).json({
-        message: "Invalid brand. Must be 'magikpro' or 'nutrinative'",
-      });
-    }
-
-    const normalizedEmail = email.toLowerCase().trim();
-
-    // Find user in the specified brand only
+    // Find user with password
     const user = await User.findOne({ 
-      email: normalizedEmail,
-      brand: brand
-    }).select("+password");
+      email: email.toLowerCase(),
+      brand: brand.slug
+    }).select('+password');
 
     if (!user) {
       return res.status(401).json({
-        message: "Invalid credentials",
+        status: 'error',
+        message: 'Invalid email or password'
       });
     }
 
-    // Check password
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
+    // Verify password
+    const isPasswordValid = await user.comparePassword(password);
+    if (!isPasswordValid) {
       return res.status(401).json({
-        message: "Invalid credentials",
+        status: 'error',
+        message: 'Invalid email or password'
       });
     }
 
-    // Check if user is active
+    // Check if account is active
     if (!user.isActive) {
       return res.status(403).json({
-        message: "Your account has been deactivated. Please contact support.",
+        status: 'error',
+        message: 'Your account has been deactivated. Please contact support.'
       });
     }
 
-    // Generate tokens
-    const tokenPayload = { 
-      id: user._id, 
+    // Generate token
+    const token = generateToken(user._id.toString(), user.role, user.brand);
+
+    // Remove password from output
+    const userResponse = {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
       role: user.role,
-      brand: user.brand 
+      brand: user.brand
     };
 
-    const accessToken = jwt.sign(
-      tokenPayload,
-      process.env.ACCESS_TOKEN_SECRET!,
-      { expiresIn: "15m" }
-    );
-
-    const refreshToken = jwt.sign(
-      tokenPayload,
-      process.env.REFRESH_TOKEN_SECRET!,
-      { expiresIn: "7d" }
-    );
-
-    // Set refresh token in HTTP-only cookie
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      path: "/api/auth/refresh-token"
-    });
-
     return res.status(200).json({
-      status: "success",
-      message: "Login successful",
-      accessToken,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        brand: user.brand,
-      },
-    });
-
-  } catch (error) {
-    console.error("Login error:", error);
-    return res.status(500).json({
-      message: "Server Error",
-    });
-  }
-};
-
-// ==================== REFRESH TOKEN ====================
-export const refreshToken = async (
-  req: RefreshTokenRequest,
-  res: Response
-) => {
-  try {
-    // GET BRAND FROM HEADER
-    const brand = req.headers['x-brand'] as string;
-
-    // Validate brand
-    if (!brand || (brand !== 'magikpro' && brand !== 'nutrinative')) {
-      return res.status(400).json({
-        status: "failed",
-        message: "Valid brand header (x-brand) is required",
-      });
-    }
-
-    const refreshToken = req.cookies.refreshToken;
-
-    if (!refreshToken) {
-      return res.status(401).json({
-        status: "failed",
-        message: "No refresh token provided"
-      });
-    }
-
-    // Verify refresh token
-    let decoded: any;
-    try {
-      decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET!);
-      
-      // Verify the brand in token matches header
-      if (decoded.brand !== brand) {
-        throw new Error('Brand mismatch');
-      }
-    } catch (error) {
-      // Clear invalid refresh token
-      res.clearCookie("refreshToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        path: "/api/auth/refresh-token"
-      });
-      
-      return res.status(403).json({
-        status: "failed",
-        message: "Invalid or expired refresh token"
-      });
-    }
-
-    // Find user
-    const user = await User.findById(decoded.id);
-    if (!user || user.brand !== brand) {
-      res.clearCookie("refreshToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        path: "/api/auth/refresh-token"
-      });
-      
-      return res.status(404).json({
-        status: "failed",
-        message: "User not found"
-      });
-    }
-
-    // Check if user is active
-    if (!user.isActive) {
-      res.clearCookie("refreshToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        path: "/api/auth/refresh-token"
-      });
-
-      return res.status(403).json({
-        status: "failed",
-        message: "Your account has been deactivated"
-      });
-    }
-
-    // Generate new access token
-    const newAccessToken = jwt.sign(
-      { id: user._id, role: user.role, brand: user.brand },
-      process.env.ACCESS_TOKEN_SECRET!,
-      { expiresIn: "15m" }
-    );
-
-    // Optional: Generate new refresh token (token rotation)
-    const newRefreshToken = jwt.sign(
-      { id: user._id, role: user.role, brand: user.brand },
-      process.env.REFRESH_TOKEN_SECRET!,
-      { expiresIn: "7d" }
-    );
-
-    // Set new refresh token in cookie
-    res.cookie("refreshToken", newRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: "/api/auth/refresh-token"
-    });
-
-    return res.status(200).json({
-      status: "success",
-      message: "Token refreshed successfully",
-      accessToken: newAccessToken,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        brand: user.brand
+      status: 'success',
+      message: 'Login successful',
+      data: {
+        user: userResponse,
+        accessToken: token
       }
     });
 
   } catch (error) {
-    console.error("Error refreshing token:", error);
+    console.error('Login error:', error);
     return res.status(500).json({
-      status: "failed",
-      message: "Server error"
+      status: 'error',
+      message: 'Unable to login. Please try again later.'
     });
   }
 };
 
 // ==================== LOGOUT ====================
-export const logout = (req: Request, res: Response) => {
+export const logout = async (
+  req: Request,
+  res: Response
+): Promise<Response> => {
   try {
-    // Clear refresh token cookie
-    res.clearCookie("refreshToken", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/api/auth/refresh-token"
-    });
-
-    // Clear any other cookies if needed
-    res.clearCookie("jwt", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-    });
-
+    // JWT is stateless, so we just need to clear client-side storage
+    // You can add token to blacklist if you want to invalidate it server-side
     return res.status(200).json({
-      status: "success",
-      message: "Logged out successfully",
+      status: 'success',
+      message: 'Logged out successfully'
     });
   } catch (error) {
-    console.error("Error in logout controller:", error);
+    console.error('Logout error:', error);
     return res.status(500).json({
-      status: "failed",
-      message: "Internal Server Error",
+      status: 'error',
+      message: 'Unable to logout. Please try again.'
+    });
+  }
+};
+
+// ==================== GET CURRENT USER ====================
+export const getCurrentUser = async (
+  req: Request,
+  res: Response
+): Promise<Response> => {
+  try {
+    // User is attached by auth middleware
+    const user = req.user;
+
+    if (!user) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Not authenticated'
+      });
+    }
+
+    const userData = await User.findById(user.id).select('-password');
+
+    return res.status(200).json({
+      status: 'success',
+      data: {
+        user: userData
+      }
+    });
+
+  } catch (error) {
+    console.error('Get current user error:', error);
+    return res.status(500).json({
+      status: 'error',
+      message: 'Unable to fetch user data'
     });
   }
 };
