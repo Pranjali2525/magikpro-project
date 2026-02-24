@@ -19,6 +19,7 @@ import adminLeadRoutes from "./routes/adminLead.routes";
 import userOrderRoutes from "./routes/userOrder.routes";
 import userBlogRoutes from "./routes/userBlog.routes";
 import userContactRoutes from "./routes/userContactUs.routes";
+import userProfileRoutes from "./routes/userProfile.routes";
 
 
 dotenv.config();
@@ -69,6 +70,7 @@ app.use("/api/admin/leads", adminLeadRoutes);
 app.use("/api/orders", userOrderRoutes);
 app.use("/api/blogs", userBlogRoutes)
 app.use("/api", userContactRoutes);
+app.use('/api/user', userProfileRoutes);
 
 const PORT = process.env.PORT || 5000;
 

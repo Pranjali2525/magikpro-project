@@ -12,6 +12,9 @@
   }
 }
 
+body{
+  color: var(--foreground);
+}
 
 .imgDark {
   display: none;
