@@ -91,7 +91,6 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
     { name: 'My Profile', href: '/profile', icon: UserCircle },
     { name: 'My Orders', href: '/orders', icon: Package },
     { name: 'Addresses', href: '/addresses', icon: MapPin },
-    { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
   const isMagikPro = brand === 'magikpro';
