@@ -16,6 +16,12 @@ export interface IUser extends Document {
   role: UserRole;
   brand: string;
   isActive: boolean;
+
+  phone?: string;
+  avatar?: string;
+  gender?: 'male' | 'female' | 'other';
+  dateOfBirth?: Date;
+
   comparePassword(password: string): Promise<boolean>;
 }
 
@@ -40,7 +46,7 @@ const UsersSchema = new Schema<IUser>(
     role: {
       type: String,
       enum: ["super_admin", "admin", "manager", "sales", "support","customer"],
-      default: "admin",
+      default: "customer",
     },
 
     brand: {
@@ -53,6 +59,26 @@ const UsersSchema = new Schema<IUser>(
       type: Boolean,
       default: true,
     },
+    
+    phone: {
+      type: String,
+      trim: true,
+    },
+
+    avatar: {
+      type: String,
+      default: null,
+    },
+
+    gender: {
+      type: String,
+      enum: ["male", "female", "other"],
+    },
+
+    dateOfBirth: {
+      type: Date,
+    },
+    
   },
   { timestamps: true }
 );
