@@ -1,20 +1,22 @@
-'use client';
+"use client";
 
-import { Product } from '../../../../types/product';
-import { useState } from 'react';
-import Link from 'next/link';
-import { 
-  ArrowLeft, 
-  ShoppingCart, 
-  Heart, 
-  Share2, 
-  Minus, 
+import { Product } from "../../../../types/product";
+import { useState } from "react";
+import { useCart } from "../../../../lib/hooks/useCart";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ShoppingCart,
+  Heart,
+  Share2,
+  Minus,
   Plus,
   Check,
   Truck,
   Shield,
-  RefreshCw
-} from 'lucide-react';
+  RefreshCw,
+  AlertCircle,
+} from "lucide-react";
 
 interface ProductDetailsClientProps {
   product: Product;
@@ -23,20 +25,43 @@ interface ProductDetailsClientProps {
   brand: string;
 }
 
-export default function ProductDetailsClient({ 
-  product, 
-  relatedProducts, 
-  theme 
+export default function ProductDetailsClient({
+  product,
+  relatedProducts,
+  theme,
 }: ProductDetailsClientProps) {
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
-  const isMagikPro = theme.name === 'magikpro';
+  const { addToCart, isUpdating } = useCart();
+  const [isAdding, setIsAdding] = useState(false);
+  const [cartMessage, setCartMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const isMagikPro = theme.name === "magikpro";
   const primaryColor = theme.primary;
 
-  const increaseQuantity = () => setQuantity(prev => prev + 1);
-  const decreaseQuantity = () => setQuantity(prev => (prev > 1 ? prev - 1 : 1));
+  const handleAddToCart = async () => {
+    setIsAdding(true);
+    setCartMessage(null);
+
+    const result = await addToCart(product.id, quantity);
+    setIsAdding(false);
+
+    if (result.success) {
+      setCartMessage({ type: "success", text: "Added to cart successfully!" });
+      setTimeout(() => setCartMessage(null), 3000);
+    } else {
+      setCartMessage({ type: "error", text: result.message });
+    }
+  };
+
+  const increaseQuantity = () => setQuantity((prev) => prev + 1);
+  const decreaseQuantity = () =>
+    setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
 
   return (
     <div className="min-h-screen bg-white pt-5">
@@ -46,7 +71,10 @@ export default function ProductDetailsClient({
           href="/products"
           className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors mb-6 group"
         >
-          <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+          <ArrowLeft
+            size={18}
+            className="group-hover:-translate-x-1 transition-transform"
+          />
           <span>Back to Products</span>
         </Link>
 
@@ -56,7 +84,7 @@ export default function ProductDetailsClient({
           <div className="space-y-4">
             <div className="aspect-square rounded-2xl overflow-hidden bg-gray-100">
               <img
-                src={product.images?.[selectedImage] || '/placeholder.jpg'}
+                src={product.images?.[selectedImage] || "/placeholder.jpg"}
                 alt={product.name}
                 className="w-full h-full object-cover"
               />
@@ -68,12 +96,16 @@ export default function ProductDetailsClient({
                     key={idx}
                     onClick={() => setSelectedImage(idx)}
                     className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${
-                      selectedImage === idx 
-                        ? `border-${isMagikPro ? 'blue' : 'emerald'}-500` 
-                        : 'border-transparent hover:border-gray-300'
+                      selectedImage === idx
+                        ? `border-${isMagikPro ? "blue" : "emerald"}-500`
+                        : "border-transparent hover:border-gray-300"
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img
+                      src={img}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>
@@ -99,7 +131,9 @@ export default function ProductDetailsClient({
 
             {/* Price */}
             <div className="flex items-center space-x-4">
-              <span className="text-3xl font-bold text-gray-900">₹{product.price}</span>
+              <span className="text-3xl font-bold text-gray-900">
+                ₹{product.price}
+              </span>
               {product.stock > 0 ? (
                 <span className="text-sm text-green-600 bg-green-50 px-3 py-1 rounded-full">
                   In Stock
@@ -136,25 +170,55 @@ export default function ProductDetailsClient({
               </div>
             </div>
 
+            {cartMessage && (
+              <div
+                className={`mb-4 p-3 rounded-lg flex items-center space-x-2 ${
+                  cartMessage.type === "success"
+                    ? "bg-green-50 text-green-700"
+                    : "bg-red-50 text-red-700"
+                }`}
+              >
+                {cartMessage.type === "success" ? (
+                  <Check size={18} />
+                ) : (
+                  <AlertCircle size={18} />
+                )}
+                <span className="text-sm">{cartMessage.text}</span>
+              </div>
+            )}
             {/* Action Buttons */}
             <div className="flex items-center space-x-4 pt-4">
               <button
-                className={`flex-1 py-3 px-6 rounded-lg text-white font-semibold transition-all transform hover:scale-105 shadow-lg ${
-                  isMagikPro
-                    ? 'bg-blue-600 hover:bg-blue-700'
-                    : 'bg-emerald-600 hover:bg-emerald-700'
+                onClick={handleAddToCart}
+                disabled={isAdding || product.stock === 0}
+                className={`flex-1 py-3 px-6 rounded-lg text-white font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2 ${
+                  product.stock === 0
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : isMagikPro
+                      ? "bg-blue-600 hover:bg-blue-700"
+                      : "bg-emerald-600 hover:bg-emerald-700"
                 }`}
               >
-                <ShoppingCart size={18} className="inline mr-2" />
-                Add to Cart
+                {isAdding ? (
+                  <span>Adding...</span>
+                ) : (
+                  <>
+                    <ShoppingCart size={18} />
+                    <span>
+                      {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
+                    </span>
+                  </>
+                )}
               </button>
               <button
                 onClick={() => setIsWishlisted(!isWishlisted)}
                 className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                <Heart 
-                  size={20} 
-                  className={isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'} 
+                <Heart
+                  size={20}
+                  className={
+                    isWishlisted ? "fill-red-500 text-red-500" : "text-gray-600"
+                  }
                 />
               </button>
               <button className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">

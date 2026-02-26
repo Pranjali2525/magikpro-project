@@ -1,13 +1,14 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { 
-  ShoppingCart, 
-  User, 
-  Search, 
-  Menu, 
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { useCart } from "../../lib/hooks/useCart";
+import { usePathname } from "next/navigation";
+import {
+  ShoppingCart,
+  User,
+  Search,
+  Menu,
   X,
   Heart,
   Home,
@@ -18,10 +19,10 @@ import {
   LogOut,
   BookOpen,
   MapPin,
-  UserCircle
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '../../lib/context/AuthContext';
+  UserCircle,
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "../../lib/context/AuthContext";
 
 interface NavbarProps {
   brand: string;
@@ -32,32 +33,34 @@ interface NavbarProps {
 export default function Navbar({ brand, theme, displayName }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const pathname = usePathname();
   const profileRef = useRef<HTMLDivElement>(null);
-  
-  // Get auth state from context - THIS IS BRAND-SPECIFIC
+
   const { user, isAuthenticated, logout } = useAuth();
+  const { itemCount } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   // Close profile dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
         setIsProfileOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Close mobile menu when route changes
@@ -69,46 +72,46 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     };
   }, [isOpen]);
 
   // Navigation items with icons for mobile
   const navItems = [
-    { name: 'Home', href: '/', icon: Home },
-    { name: 'Products', href: '/products', icon: Package },
-    { name: 'Blogs', href: '/blogs', icon: BookOpen },
-    { name: 'About Us', href: '/about', icon: Info },
-    { name: 'Contact Us', href: '/contact', icon: Phone },
+    { name: "Home", href: "/", icon: Home },
+    { name: "Products", href: "/products", icon: Package },
+    { name: "Blogs", href: "/blogs", icon: BookOpen },
+    { name: "About Us", href: "/about", icon: Info },
+    { name: "Contact Us", href: "/contact", icon: Phone },
   ];
 
   // Profile menu items
   const profileMenuItems = [
-    { name: 'My Profile', href: '/profile', icon: UserCircle },
-    { name: 'My Orders', href: '/orders', icon: Package },
-    { name: 'Addresses', href: '/addresses', icon: MapPin },
+    { name: "My Profile", href: "/profile", icon: UserCircle },
+    { name: "My Orders", href: "/orders", icon: Package },
+    { name: "Addresses", href: "/addresses", icon: MapPin },
   ];
 
-  const isMagikPro = brand === 'magikpro';
+  const isMagikPro = brand === "magikpro";
   const primaryColor = theme.primary;
   const navbarClasses = theme.navbar;
 
   return (
     <>
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${
-        scrolled ? 'bg-white/95 backdrop-blur-md shadow-lg' : 'bg-white'
-      } border-b ${navbarClasses.border}`}>
-        
+      <nav
+        className={`fixed w-full z-50 transition-all duration-300 ${
+          scrolled ? "bg-white/95 backdrop-blur-md shadow-lg" : "bg-white"
+        } border-b ${navbarClasses.border}`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
-            
             {/* Logo - Left */}
-            <Link href="/" className="flex items-center space-x-2 shrink-0">
+            <Link href="/" className="flex items-center space-x-2 shrink-0 cursor-pointer">
               {isMagikPro ? (
                 <>
                   <img
@@ -141,7 +144,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                   <Link
                     key={item.name}
                     href={item.href}
-                    className={`text-sm font-medium transition-colors duration-200 px-4 py-2 rounded-md ${
+                    className={`text-sm font-medium transition-colors duration-200 cursor-pointer px-4 py-2 rounded-md ${
                       pathname === item.href
                         ? navbarClasses.active
                         : `${navbarClasses.text} ${navbarClasses.hover}`
@@ -156,31 +159,35 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
             {/* Desktop Right Icons - Hidden on mobile */}
             <div className="hidden md:flex items-center space-x-1">
               {/* Search */}
-              <button 
+              <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors`}
               >
                 <Search size={20} />
               </button>
-              
+
               {/* Wishlist */}
-              <button className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}>
+              <button
+                className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
+              >
                 <Heart size={20} />
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
                   0
                 </span>
               </button>
-              
+
               {/* Cart */}
-              <button className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}>
-                <ShoppingCart size={20} />
-                <span 
-                  className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
-                  style={{ backgroundColor: primaryColor }}
+                <Link href="/cart"
+                  className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
                 >
-                  {cartCount}
-                </span>
-              </button>
+                  <ShoppingCart size={20} />
+                  <span
+                    className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    {itemCount}
+                  </span>
+                </Link>
 
               {/* Profile Dropdown - NOW USING REAL AUTH STATE */}
               <div className="relative ml-2" ref={profileRef}>
@@ -189,13 +196,16 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                     <button
                       onClick={() => setIsProfileOpen(!isProfileOpen)}
                       className={`flex items-center space-x-2 p-2 rounded-lg transition-colors ${
-                        isProfileOpen ? 'bg-gray-100' : navbarClasses.hover
+                        isProfileOpen ? "bg-gray-100" : navbarClasses.hover
                       }`}
                     >
                       <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
                         <User size={18} className="text-gray-600" />
                       </div>
-                      <ChevronDown size={16} className={`transition-transform ${isProfileOpen ? 'rotate-180' : ''}`} />
+                      <ChevronDown
+                        size={16}
+                        className={`transition-transform ${isProfileOpen ? "rotate-180" : ""}`}
+                      />
                     </button>
 
                     <AnimatePresence>
@@ -209,9 +219,15 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                         >
                           {/* User Info - REAL DATA */}
                           <div className="p-4 border-b border-gray-100">
-                            <p className="font-semibold text-gray-900">{user?.name}</p>
-                            <p className="text-sm text-gray-500 truncate">{user?.email}</p>
-                            <p className="text-xs text-gray-400 mt-1">Brand: {brand}</p>
+                            <p className="font-semibold text-gray-900">
+                              {user?.name}
+                            </p>
+                            <p className="text-sm text-gray-500 truncate">
+                              {user?.email}
+                            </p>
+                            <p className="text-xs text-gray-400 mt-1">
+                              Brand: {brand}
+                            </p>
                           </div>
 
                           {/* Menu Items */}
@@ -223,7 +239,10 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                                 className="flex items-center space-x-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                 onClick={() => setIsProfileOpen(false)}
                               >
-                                <item.icon size={18} className="text-gray-400" />
+                                <item.icon
+                                  size={18}
+                                  className="text-gray-400"
+                                />
                                 <span>{item.name}</span>
                               </Link>
                             ))}
@@ -259,7 +278,9 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                       className="text-sm font-medium px-5 py-2 rounded-full text-white transition-colors shadow-sm"
                       style={{ backgroundColor: primaryColor }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = isMagikPro ? '#2563EB' : '#059669';
+                        e.currentTarget.style.backgroundColor = isMagikPro
+                          ? "#2563EB"
+                          : "#059669";
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.backgroundColor = primaryColor;
@@ -275,25 +296,29 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
             {/* Mobile Right Icons */}
             <div className="flex md:hidden items-center space-x-2">
               {/* Mobile Cart Icon */}
-              <button className={`p-2 ${navbarClasses.text} relative`}>
-                <ShoppingCart size={22} />
-                <span 
-                  className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
-                  style={{ backgroundColor: primaryColor }}
-                >
-                  {cartCount}
-                </span>
-              </button>
+                <Link href="/cart" className={`p-2 ${navbarClasses.text} relative`}>
+                  <ShoppingCart size={22} />
+                  <span
+                    className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    {itemCount}
+                  </span>
+                </Link>
 
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={`p-2 rounded-lg transition-colors ${
-                  isOpen ? 'bg-gray-100' : ''
+                  isOpen ? "bg-gray-100" : ""
                 }`}
                 aria-label="Toggle menu"
               >
-                {isOpen ? <X className='text-black' size={24} /> : <Menu className='text-black' size={24} />}
+                {isOpen ? (
+                  <X className="text-black" size={24} />
+                ) : (
+                  <Menu className="text-black" size={24} />
+                )}
               </button>
             </div>
           </div>
@@ -316,7 +341,10 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                     className="w-full px-4 py-3 pl-12 pr-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2"
                     autoFocus
                   />
-                  <Search className="absolute left-4 top-3.5 text-gray-400" size={20} />
+                  <Search
+                    className="absolute left-4 top-3.5 text-gray-400"
+                    size={20}
+                  />
                 </div>
               </div>
             </motion.div>
@@ -336,13 +364,13 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                 className="fixed inset-0 bg-black/50 md:hidden z-40"
                 onClick={() => setIsOpen(false)}
               />
-              
+
               {/* Slide-in Menu */}
               <motion.div
-                initial={{ x: '100%' }}
+                initial={{ x: "100%" }}
                 animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ type: 'tween', duration: 0.3 }}
+                exit={{ x: "100%" }}
+                transition={{ type: "tween", duration: 0.3 }}
                 className="fixed right-0 top-0 bottom-0 w-[85%] max-w-sm bg-white z-50 md:hidden shadow-xl"
               >
                 <div className="flex flex-col h-full">
@@ -350,15 +378,17 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                   <div className="p-5 border-b border-gray-200">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
-                        <div 
+                        <div
                           className="w-10 h-10 rounded-lg flex items-center justify-center"
                           style={{ backgroundColor: primaryColor }}
                         >
                           <span className="text-white font-bold text-xl">
-                            {isMagikPro ? 'M' : 'N'}
+                            {isMagikPro ? "M" : "N"}
                           </span>
                         </div>
-                        <span className="text-xl font-bold text-gray-900">{displayName}</span>
+                        <span className="text-xl font-bold text-gray-900">
+                          {displayName}
+                        </span>
                       </div>
                       <button
                         onClick={() => setIsOpen(false)}
@@ -380,10 +410,10 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                             href={item.href}
                             className={`flex items-center space-x-3 px-4 py-3.5 rounded-lg text-base font-medium transition-colors ${
                               pathname === item.href
-                                ? isMagikPro 
-                                  ? 'bg-blue-50 text-blue-600' 
-                                  : 'bg-emerald-50 text-emerald-600'
-                                : 'text-gray-700 hover:bg-gray-50'
+                                ? isMagikPro
+                                  ? "bg-blue-50 text-blue-600"
+                                  : "bg-emerald-50 text-emerald-600"
+                                : "text-gray-700 hover:bg-gray-50"
                             }`}
                             onClick={() => setIsOpen(false)}
                           >
@@ -403,32 +433,41 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                         <div className="grid grid-cols-4 gap-2">
                           <button className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50">
                             <Search size={22} className="text-gray-600 mb-1" />
-                            <span className="text-xs text-gray-600">Search</span>
+                            <span className="text-xs text-gray-600">
+                              Search
+                            </span>
                           </button>
                           <button className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative">
                             <Heart size={22} className="text-gray-600 mb-1" />
-                            <span className="text-xs text-gray-600">Wishlist</span>
+                            <span className="text-xs text-gray-600">
+                              Wishlist
+                            </span>
                             <span className="absolute top-2 right-6 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
                               0
                             </span>
                           </button>
-                          <button className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative">
-                            <ShoppingCart size={22} className="text-gray-600 mb-1" />
+                          <Link href="/cart" className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative">
+                            <ShoppingCart
+                              size={22}
+                              className="text-gray-600 mb-1"
+                            />
                             <span className="text-xs text-gray-600">Cart</span>
-                            <span 
+                            <span
                               className="absolute top-2 right-6 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
                               style={{ backgroundColor: primaryColor }}
                             >
-                              0
+                              {itemCount}
                             </span>
-                          </button>
+                          </Link>
                           <Link
                             href="/profile"
                             className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50"
                             onClick={() => setIsOpen(false)}
                           >
                             <User size={22} className="text-gray-600 mb-1" />
-                            <span className="text-xs text-gray-600">Profile</span>
+                            <span className="text-xs text-gray-600">
+                              Profile
+                            </span>
                           </Link>
                         </div>
                       </div>
@@ -449,7 +488,10 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                                 className="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-50"
                                 onClick={() => setIsOpen(false)}
                               >
-                                <item.icon size={18} className="text-gray-400" />
+                                <item.icon
+                                  size={18}
+                                  className="text-gray-400"
+                                />
                                 <span className="text-sm">{item.name}</span>
                               </Link>
                             ))}
@@ -461,7 +503,9 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                               className="flex items-center space-x-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 w-full"
                             >
                               <LogOut size={18} />
-                              <span className="text-sm">Logout from {displayName}</span>
+                              <span className="text-sm">
+                                Logout from {displayName}
+                              </span>
                             </button>
                           </div>
                         </div>
@@ -486,10 +530,13 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                           style={{ backgroundColor: primaryColor }}
                           onClick={() => setIsOpen(false)}
                           onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = isMagikPro ? '#2563EB' : '#059669';
+                            e.currentTarget.style.backgroundColor = isMagikPro
+                              ? "#2563EB"
+                              : "#059669";
                           }}
                           onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = primaryColor;
+                            e.currentTarget.style.backgroundColor =
+                              primaryColor;
                           }}
                         >
                           Join {displayName}
@@ -503,7 +550,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
           )}
         </AnimatePresence>
       </nav>
-      
+
       {/* Search Bar for Mobile */}
       {isSearchOpen && (
         <div className="fixed top-16 left-0 right-0 bg-white border-b border-gray-200 p-3 z-40 md:hidden">
@@ -521,7 +568,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
 
       {/* Spacer */}
       <div className="h-16 md:h-20"></div>
-      
+
       {/* Extra spacer when search is open on mobile */}
       {isSearchOpen && <div className="h-14 md:hidden"></div>}
     </>

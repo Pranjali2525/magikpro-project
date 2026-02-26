@@ -1,11 +1,12 @@
-'use client';
+"use client";
 
-import { ProductPreview } from '../../types/product';
-import Link from 'next/link';
-import { Heart, Star } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { ProductPreview } from "../../types/product";
+import Link from "next/link";
+import { Check, Heart, ShoppingCart, Star } from "lucide-react";
+import { motion } from "framer-motion";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCart } from "../../lib/hooks/useCart";
 
 interface ProductCardProps {
   product: ProductPreview;
@@ -13,14 +14,23 @@ interface ProductCardProps {
   theme: any;
 }
 
-export default function ProductCard({ product, index, theme }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  index,
+  theme,
+}: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
+
+  const { addToCart, isUpdating } = useCart();
+  const [isAdding, setIsAdding] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+
   const router = useRouter();
-  const isMagikPro = theme.name === 'magikpro';
+  const isMagikPro = theme.name === "magikpro";
 
   const handleCardClick = (e: React.MouseEvent) => {
-    if (!(e.target as HTMLElement).closest('button')) {
+    if (!(e.target as HTMLElement).closest("button")) {
       router.push(`/products/${product.slug}`);
     }
   };
@@ -31,11 +41,17 @@ export default function ProductCard({ product, index, theme }: ProductCardProps)
     setIsWishlisted(!isWishlisted);
   };
 
-  const handleQuickAddClick = (e: React.MouseEvent) => {
+  const handleQuickAddClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('Quick add:', product.slug);
-    // Add to cart logic here
+    setIsAdding(true);
+    const result = await addToCart(product.id, 1);
+    setIsAdding(false);
+
+    if (result.success) {
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 2000);
+    }
   };
 
   return (
@@ -53,9 +69,9 @@ export default function ProductCard({ product, index, theme }: ProductCardProps)
         onClick={handleWishlistClick}
         className="absolute top-4 right-4 z-20 p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all"
       >
-        <Heart 
-          size={18} 
-          className={`transition-colors ${isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'}`}
+        <Heart
+          size={18}
+          className={`transition-colors ${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-600"}`}
         />
       </button>
 
@@ -68,13 +84,16 @@ export default function ProductCard({ product, index, theme }: ProductCardProps)
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
           />
         ) : (
-          <div 
+          <div
             className="w-full h-full flex items-center justify-center"
             style={{
               background: `linear-gradient(135deg, ${theme.primary}20 0%, ${theme.secondary}20 100%)`,
             }}
           >
-            <span className="text-4xl font-bold opacity-20" style={{ color: theme.primary }}>
+            <span
+              className="text-4xl font-bold opacity-20"
+              style={{ color: theme.primary }}
+            >
               {product.name.charAt(0)}
             </span>
           </div>
@@ -88,13 +107,26 @@ export default function ProductCard({ product, index, theme }: ProductCardProps)
         >
           <button
             onClick={handleQuickAddClick}
+            disabled={isAdding}
             className={`w-full py-2.5 rounded-lg font-semibold text-sm transition-all transform hover:scale-105 ${
               isMagikPro
-                ? 'bg-blue-600 hover:bg-blue-700'
-                : 'bg-emerald-600 hover:bg-emerald-700'
-            } text-white shadow-lg`}
+                ? "bg-blue-600 hover:bg-blue-700"
+                : "bg-emerald-600 hover:bg-emerald-700"
+            } text-white shadow-lg flex items-center justify-center space-x-2`}
           >
-            Quick Add
+            {isAdding ? (
+              <span>Adding...</span>
+            ) : showSuccess ? (
+              <>
+                <Check size={16} />
+                <span>Added!</span>
+              </>
+            ) : (
+              <>
+                <ShoppingCart size={16} />
+                <span>Add to Cart</span>
+              </>
+            )}
           </button>
         </motion.div>
       </div>
@@ -103,11 +135,8 @@ export default function ProductCard({ product, index, theme }: ProductCardProps)
       <div className="p-4">
         {/* Category */}
         {product.category && (
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="inline-block"
-          >
-            <Link 
+          <div onClick={(e) => e.stopPropagation()} className="inline-block">
+            <Link
               href={`/products/category/${product.category.slug}`}
               className="text-xs text-gray-500 hover:text-gray-700 transition-colors"
             >
@@ -127,7 +156,9 @@ export default function ProductCard({ product, index, theme }: ProductCardProps)
             <Star
               key={i}
               size={14}
-              className={i < 4 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
+              className={
+                i < 4 ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+              }
             />
           ))}
           <span className="text-xs text-gray-500 ml-1">(0)</span>
@@ -135,13 +166,19 @@ export default function ProductCard({ product, index, theme }: ProductCardProps)
 
         {/* Price */}
         <div className="flex items-center justify-between">
-          <span className="text-xl font-bold text-gray-900">₹{product.price}</span>
-          
+          <span className="text-xl font-bold text-gray-900">
+            ₹{product.price}
+          </span>
+
           {/* Stock Status */}
           {product.stock > 0 ? (
-            <span className="text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">In Stock</span>
+            <span className="text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">
+              In Stock
+            </span>
           ) : (
-            <span className="text-xs text-red-600 bg-red-50 px-2 py-1 rounded-full">Out of Stock</span>
+            <span className="text-xs text-red-600 bg-red-50 px-2 py-1 rounded-full">
+              Out of Stock
+            </span>
           )}
         </div>
       </div>
