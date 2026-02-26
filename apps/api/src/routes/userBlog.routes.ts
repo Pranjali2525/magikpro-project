@@ -1,15 +1,14 @@
-import express from "express";
-import {
-    getBlogsPublic,
-    getBlogBySlugPublic
-} from "../controllers/UserBlogController";
+import express from 'express';
+import { 
+  getAllBlogs, 
+  getBlogBySlug 
+} from '../controllers/UserBlogController';
+import { validateBrand } from '../middleware/userBrand.middleware';
 
 const router = express.Router();
 
-router.get("/public", getBlogsPublic);
-router.get("/public/:slug", getBlogBySlugPublic);
-
-
-
+// All blog routes are public but need brand validation
+router.get('/', validateBrand, getAllBlogs);
+router.get('/:slug', validateBrand, getBlogBySlug);
 
 export default router;

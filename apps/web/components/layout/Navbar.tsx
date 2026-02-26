@@ -16,7 +16,7 @@ import {
   Phone,
   ChevronDown,
   LogOut,
-  Settings,
+  BookOpen,
   MapPin,
   UserCircle
 } from 'lucide-react';
@@ -82,6 +82,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
   const navItems = [
     { name: 'Home', href: '/', icon: Home },
     { name: 'Products', href: '/products', icon: Package },
+    { name: 'Blogs', href: '/blogs', icon: BookOpen },
     { name: 'About Us', href: '/about', icon: Info },
     { name: 'Contact Us', href: '/contact', icon: Phone },
   ];
