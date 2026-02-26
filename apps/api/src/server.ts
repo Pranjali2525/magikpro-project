@@ -22,6 +22,7 @@ import userContactRoutes from "./routes/userContactUs.routes";
 import userProfileRoutes from "./routes/userProfile.routes";
 import addressRoutes from './routes/userAddress.routes';
 import userAboutUsRoutes from "./routes/userAboutUs.routes";
+import userProductRoutes from './routes/userProduct.routes';
 
 
 dotenv.config();
@@ -75,6 +76,7 @@ app.use("/api", userContactRoutes);
 app.use('/api/user', userProfileRoutes);
 app.use('/api/user/addresses', addressRoutes);
 app.use('/api/brand', userAboutUsRoutes);
+app.use('/api/products', userProductRoutes); 
 
 
 const PORT = process.env.PORT || 5000;

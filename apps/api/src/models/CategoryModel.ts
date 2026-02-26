@@ -9,6 +9,22 @@ const CategorySchema = new mongoose.Schema({
   name: { 
     type: String, 
     required: true 
+  },
+  slug: {  
+    type: String,
+    required: true,
+    lowercase: true
+  }
+});
+
+CategorySchema.index({ brandId: 1, slug: 1 }, { unique: true });
+
+CategorySchema.pre("save", function() {
+  if (this.isModified("name")) {
+    this.slug = this.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
   }
 });
 

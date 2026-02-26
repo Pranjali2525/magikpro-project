@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import Product from "../models/ProductModel";
 import Brand from "../models/BrandModel";
-import Category from "../models/categoryModel";
+import Category from "../models/CategoryModel";
 import mongoose from "mongoose";
 
 export const createProduct = async (req: Request, res: Response) => {
