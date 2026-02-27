@@ -16,7 +16,7 @@ import adminUserRoutes from "./routes/adminUser.routes";
 import adminDashboardRoutes from "./routes/adminDashboard.routes";
 import adminLeadRoutes from "./routes/adminLead.routes";
 
-import userOrderRoutes from "./routes/userOrder.routes";
+import userMyOrderRoutes from './routes/userMyOrder.routes';
 import userBlogRoutes from "./routes/userBlog.routes";
 import userContactRoutes from "./routes/userContactUs.routes";
 import userProfileRoutes from "./routes/userProfile.routes";
@@ -72,7 +72,7 @@ app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/admin/dashboard", adminDashboardRoutes);
 app.use("/api/admin/leads", adminLeadRoutes);
 
-app.use("/api/orders", userOrderRoutes);
+app.use('/api/orders', userMyOrderRoutes);
 app.use("/api/blogs", userBlogRoutes)
 app.use("/api", userContactRoutes);
 app.use('/api/user', userProfileRoutes);

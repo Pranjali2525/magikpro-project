@@ -17,6 +17,7 @@ export interface IOrder extends Document {
   items: Array<{
     productId: mongoose.Types.ObjectId;
     name: string;
+    slug: string;
     quantity: number;
     price: number;
     total: number;
@@ -68,6 +69,7 @@ const OrderSchema = new Schema<IOrder>(
           required: true
         },
         name: { type: String, required: true },
+        slug: { type: String, required: true },
         quantity: { type: Number, required: true, min: 1 },
         price: { type: Number, required: true, min: 0 },
         total: { type: Number, required: true }
