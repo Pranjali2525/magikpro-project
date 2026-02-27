@@ -9,6 +9,7 @@ import EmptyCart from '../../../components/cart/EmptyCart';
 import CartSkeleton from '../../../components/cart/CartSkeleton';
 import Link from 'next/link';
 import { ArrowLeft, ShoppingCart } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 interface CartClientProps {
   initialCart: Cart | null;
@@ -18,7 +19,11 @@ interface CartClientProps {
 
 export default function CartClient({ initialCart, theme, brand }: CartClientProps) {
   const { cart, items, isLoading, refreshCart } = useCartContext();
+   const router = useRouter();
 
+   const handleCheckout = () => {
+    router.push('/checkout');
+  };
 
   if (isLoading) {
     return <CartSkeleton />;
@@ -62,7 +67,7 @@ export default function CartClient({ initialCart, theme, brand }: CartClientProp
 
           {/* Cart Summary */}
           <div className="lg:col-span-1">
-            <CartSummary cart={cart} theme={theme} />
+            <CartSummary cart={cart} theme={theme} onCheckout={handleCheckout} />
           </div>
         </div>
       </div>

@@ -24,6 +24,7 @@ import addressRoutes from './routes/userAddress.routes';
 import userAboutUsRoutes from "./routes/userAboutUs.routes";
 import userProductRoutes from './routes/userProduct.routes';
 import userCartRoutes from './routes/userCart.routes';
+import userCheckoutRoutes from './routes/userCheckout.routes';
 
 
 dotenv.config();
@@ -78,7 +79,8 @@ app.use('/api/user', userProfileRoutes);
 app.use('/api/user/addresses', addressRoutes);
 app.use('/api/brand', userAboutUsRoutes);
 app.use('/api/products', userProductRoutes);
-app.use('/api/cart', userCartRoutes); 
+app.use('/api/cart', userCartRoutes);
+app.use('/api/checkout', userCheckoutRoutes); 
 
 
 const PORT = process.env.PORT || 5000;
