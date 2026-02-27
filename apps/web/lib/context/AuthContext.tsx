@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { useRouter } from 'next/navigation';
 import { User, AuthContextType } from '../../types/auth';
 import { authApi } from '../../lib/api/auth';
+import Cookies from 'js-cookie';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -57,6 +58,13 @@ export function AuthProvider({ children, brand }: { children: ReactNode; brand: 
         // Store in brand-specific keys
         localStorage.setItem(tokenKey, response.data.accessToken);
         localStorage.setItem(storageKey, JSON.stringify(response.data.user));
+
+        Cookies.set(tokenKey, response.data.accessToken, { 
+        expires: 7, // 7 days
+        path: '/',
+        sameSite: 'lax'
+      });
+
         setUser(response.data.user);
         router.push('/');
       } else {
@@ -77,6 +85,9 @@ export function AuthProvider({ children, brand }: { children: ReactNode; brand: 
       if (response.status === 'success' && response.data) {
         localStorage.setItem(tokenKey, response.data.accessToken);
         localStorage.setItem(storageKey, JSON.stringify(response.data.user));
+
+        Cookies.set(tokenKey, response.data.accessToken, { expires: 7, path: '/' });
+
         setUser(response.data.user);
         router.push('/');
       } else {
@@ -98,6 +109,9 @@ export function AuthProvider({ children, brand }: { children: ReactNode; brand: 
       // Clear ONLY this brand's data
       localStorage.removeItem(tokenKey);
       localStorage.removeItem(storageKey);
+
+      Cookies.remove(tokenKey);
+
       setUser(null);
       router.push('/');
     }

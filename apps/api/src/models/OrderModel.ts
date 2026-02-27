@@ -27,7 +27,7 @@ export interface IOrder extends Document {
   discount?: number;
   totalAmount: number;
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
-  paymentMethod?: "cash" | "card" | "upi" | "bank_transfer";
+  paymentMethod?: "cash" | "card" | "upi" | "bank_transfer" | "razorpay";
   orderStatus: "pending" | "processing" | "shipped" | "delivered" | "cancelled" | "returned";
   notes?: string;
   trackingNumber?: string;
@@ -109,7 +109,7 @@ const OrderSchema = new Schema<IOrder>(
 
     paymentMethod: {
       type: String,
-      enum: ["cash", "card", "upi", "bank_transfer"]
+      enum: ["cash", "card", "upi", "bank_transfer", "razorpay"]
     },
 
     orderStatus: {

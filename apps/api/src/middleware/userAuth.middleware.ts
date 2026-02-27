@@ -57,7 +57,8 @@ export const protect = async (
     req.user = {
       id: user._id.toString(),
       role: user.role,
-      brand: user.brand
+      brand: user.brand,
+      email: user.email,
     };
 
     next();
