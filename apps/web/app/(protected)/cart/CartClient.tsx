@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { Cart } from '../../../types/cart';
-import { useCart } from '../../../lib/hooks/useCart';
+import { useCartContext } from '../../../lib/context/CartContext';
 import CartItemComponent from '../../../components/cart/CartItem';
 import CartSummary from '../../../components/cart/CartSummary';
 import EmptyCart from '../../../components/cart/EmptyCart';
@@ -17,11 +17,8 @@ interface CartClientProps {
 }
 
 export default function CartClient({ initialCart, theme, brand }: CartClientProps) {
-  const { cart, items, isLoading, refreshCart } = useCart();
+  const { cart, items, isLoading, refreshCart } = useCartContext();
 
-  useEffect(() => {
-    refreshCart();
-  }, []);
 
   if (isLoading) {
     return <CartSkeleton />;

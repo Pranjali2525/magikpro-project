@@ -13,13 +13,17 @@ export default async function CartPage() {
     // Check if user is authenticated by trying to fetch cart
     const response = await cartApi.getCart(brand);
     
-    return <CartClient initialCart={response.data?.cart || null} theme={theme} brand={brand} />;
+    return <div className="min-h-screen bg-gray-50">
+      <CartClient initialCart={response.data?.cart || null} theme={theme} brand={brand} />
+    </div>;
   } catch (error: any) {
     // If unauthorized, redirect to login
     if (error.response?.status === 401) {
       redirect('/login');
     }
     
-    return <CartClient initialCart={null} theme={theme} brand={brand} />;
+    return <div className="min-h-screen bg-gray-50">
+      <CartClient initialCart={null} theme={theme} brand={brand} />
+    </div>;
   }
 }

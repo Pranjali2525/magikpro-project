@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useCart } from "../../lib/hooks/useCart";
+import { useCartContext } from "../../lib/context/CartContext";
 import { usePathname } from "next/navigation";
 import {
   ShoppingCart,
@@ -39,7 +39,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
   const profileRef = useRef<HTMLDivElement>(null);
 
   const { user, isAuthenticated, logout } = useAuth();
-  const { itemCount } = useCart();
+  const { itemCount } = useCartContext();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -111,7 +111,10 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo - Left */}
-            <Link href="/" className="flex items-center space-x-2 shrink-0 cursor-pointer">
+            <Link
+              href="/"
+              className="flex items-center space-x-2 shrink-0 cursor-pointer"
+            >
               {isMagikPro ? (
                 <>
                   <img
@@ -177,17 +180,18 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
               </button>
 
               {/* Cart */}
-                <Link href="/cart"
-                  className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
+              <Link
+                href="/cart"
+                className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
+              >
+                <ShoppingCart size={20} />
+                <span
+                  className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+                  style={{ backgroundColor: primaryColor }}
                 >
-                  <ShoppingCart size={20} />
-                  <span
-                    className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
-                    style={{ backgroundColor: primaryColor }}
-                  >
-                    {itemCount}
-                  </span>
-                </Link>
+                  {itemCount}
+                </span>
+              </Link>
 
               {/* Profile Dropdown - NOW USING REAL AUTH STATE */}
               <div className="relative ml-2" ref={profileRef}>
@@ -296,15 +300,18 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
             {/* Mobile Right Icons */}
             <div className="flex md:hidden items-center space-x-2">
               {/* Mobile Cart Icon */}
-                <Link href="/cart" className={`p-2 ${navbarClasses.text} relative`}>
-                  <ShoppingCart size={22} />
-                  <span
-                    className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
-                    style={{ backgroundColor: primaryColor }}
-                  >
-                    {itemCount}
-                  </span>
-                </Link>
+              <Link
+                href="/cart"
+                className={`p-2 ${navbarClasses.text} relative`}
+              >
+                <ShoppingCart size={22} />
+                <span
+                  className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+                  style={{ backgroundColor: primaryColor }}
+                >
+                  {itemCount}
+                </span>
+              </Link>
 
               {/* Mobile Menu Button */}
               <button
@@ -446,7 +453,10 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                               0
                             </span>
                           </button>
-                          <Link href="/cart" className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative">
+                          <Link
+                            href="/cart"
+                            className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative"
+                          >
                             <ShoppingCart
                               size={22}
                               className="text-gray-600 mb-1"

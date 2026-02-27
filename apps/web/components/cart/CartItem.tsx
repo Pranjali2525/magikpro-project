@@ -4,7 +4,9 @@ import { CartItem } from '../../types/cart';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, ImageOff } from 'lucide-react';
 import { useState } from 'react';
-import { useCart } from '../../lib/hooks/useCart';
+import { useCartContext } from '../../lib/context/CartContext';
+import { useDebounce } from '../../lib/hooks/useDebounce';
+import { useEffect } from 'react';
 import Image from 'next/image';
 
 interface CartItemProps {
@@ -15,13 +17,19 @@ interface CartItemProps {
 export default function CartItemComponent({ item, theme }: CartItemProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [imageError, setImageError] = useState(false);
-  const { updateQuantity, removeFromCart } = useCart();
+  const { updateQuantity, removeFromCart } = useCartContext();
   const isMagikPro = theme.name === 'magikpro';
 
-  const handleQuantityChange = async (newQuantity: number) => {
-    if (newQuantity < 1) return;
-    await updateQuantity(item.productId, newQuantity);
-  };
+  const [localQuantity, setLocalQuantity] = useState(item.quantity);
+const debouncedQuantity = useDebounce(localQuantity, 500);
+
+
+useEffect(() => {
+  if (debouncedQuantity !== item.quantity) {
+    updateQuantity(item.productId, debouncedQuantity);
+  }
+}, [debouncedQuantity]);
+
 
   const handleRemove = async () => {
     setIsDeleting(true);
@@ -62,17 +70,17 @@ export default function CartItemComponent({ item, theme }: CartItemProps) {
       {/* Quantity Controls */}
       <div className="flex items-center space-x-2">
         <button
-          onClick={() => handleQuantityChange(item.quantity - 1)}
+          onClick={() => setLocalQuantity(q => Math.max(1, q - 1))}
           disabled={item.quantity <= 1}
           className="p-1.5 rounded-full border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           <Minus size={16} />
         </button>
         
-        <span className="w-12 text-center font-medium">{item.quantity}</span>
+        <span className="w-12 text-center font-medium">{localQuantity}</span>
         
         <button
-          onClick={() => handleQuantityChange(item.quantity + 1)}
+         onClick={() => setLocalQuantity(q => q + 1)}
           className="p-1.5 rounded-full border border-gray-300 hover:bg-gray-100 transition-colors"
         >
           <Plus size={16} />

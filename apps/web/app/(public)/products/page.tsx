@@ -13,6 +13,7 @@ export default async function ProductsPage() {
     
     return (
       <ProductsClient 
+        key={brand}
         initialProducts={initialData.data?.products || []} 
         initialPagination={initialData.data?.pagination || { page: 1, limit: 12, total: 0, pages: 1 }}
         initialCategories={initialData.data?.filters?.categories || []}

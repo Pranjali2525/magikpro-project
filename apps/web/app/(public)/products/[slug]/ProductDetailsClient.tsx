@@ -2,7 +2,9 @@
 
 import { Product } from "../../../../types/product";
 import { useState } from "react";
-import { useCart } from "../../../../lib/hooks/useCart";
+import { useCartContext } from "../../../../lib/context/CartContext";
+import { useAuth } from "../../../../lib/context/AuthContext";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -33,18 +35,30 @@ export default function ProductDetailsClient({
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const [showLoginMessage, setShowLoginMessage] = useState(false);
 
-  const { addToCart, isUpdating } = useCart();
+  const { addToCart, isUpdating } = useCartContext();
   const [isAdding, setIsAdding] = useState(false);
   const [cartMessage, setCartMessage] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
 
+  const router = useRouter();
   const isMagikPro = theme.name === "magikpro";
   const primaryColor = theme.primary;
 
   const handleAddToCart = async () => {
+    if (!isAuthenticated) {
+      setShowLoginMessage(true);
+      setTimeout(() => setShowLoginMessage(false), 3000);
+      setTimeout(() => {
+        router.push("/login?callbackUrl=" + window.location.pathname);
+      }, 1500);
+      return;
+    }
+
     setIsAdding(true);
     setCartMessage(null);
 
@@ -184,6 +198,15 @@ export default function ProductDetailsClient({
                   <AlertCircle size={18} />
                 )}
                 <span className="text-sm">{cartMessage.text}</span>
+              </div>
+            )}
+
+            {showLoginMessage && (
+              <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-50 bg-white rounded-lg shadow-lg border border-gray-200 p-3 flex items-center space-x-2 animate-bounce">
+                <AlertCircle size={18} className="text-orange-500" />
+                <span className="text-sm text-gray-700">
+                  Please login to add items to cart
+                </span>
               </div>
             )}
             {/* Action Buttons */}

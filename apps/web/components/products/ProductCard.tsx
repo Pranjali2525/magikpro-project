@@ -2,11 +2,12 @@
 
 import { ProductPreview } from "../../types/product";
 import Link from "next/link";
-import { Check, Heart, ShoppingCart, Star } from "lucide-react";
-import { motion } from "framer-motion";
+import { AlertCircle, Check, Heart, ShoppingCart, Star } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useCart } from "../../lib/hooks/useCart";
+import { useCartContext } from "../../lib/context/CartContext";
+import { useAuth } from "../../lib/context/AuthContext";
 
 interface ProductCardProps {
   product: ProductPreview;
@@ -21,8 +22,10 @@ export default function ProductCard({
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [showLoginMessage, setShowLoginMessage] = useState(false);
 
-  const { addToCart, isUpdating } = useCart();
+  const { addToCart, isUpdating } = useCartContext();
+  const { isAuthenticated } = useAuth();
   const [isAdding, setIsAdding] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
@@ -44,6 +47,19 @@ export default function ProductCard({
   const handleQuickAddClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (!isAuthenticated) {
+      setShowLoginMessage(true);
+      // Hide message after 3 seconds
+      setTimeout(() => setShowLoginMessage(false), 3000);
+
+      // Redirect to login page after a short delay
+      setTimeout(() => {
+        router.push("/login?callbackUrl=/products");
+      }, 1500);
+      return;
+    }
+
     setIsAdding(true);
     const result = await addToCart(product.id, 1);
     setIsAdding(false);
@@ -64,6 +80,23 @@ export default function ProductCard({
       onMouseLeave={() => setIsHovered(false)}
       onClick={handleCardClick}
     >
+      {/* Login Message Toast */}
+      <AnimatePresence>
+        {showLoginMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            className="absolute top-2 left-0 right-0 mx-auto w-64 z-30 bg-white rounded-lg shadow-lg border border-gray-200 p-2 flex items-center space-x-2"
+          >
+            <AlertCircle size={16} className="text-orange-500" />
+            <span className="text-xs text-gray-700">
+              Please login to add items
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Wishlist Button */}
       <button
         onClick={handleWishlistClick}
