@@ -16,7 +16,7 @@ interface ProductRequest extends Request {
 export const getAllProducts = async (req: ProductRequest, res: Response) => {
   try {
     const brandSlug = req.brand?.slug || req.headers['x-brand'] as string;
-    
+
     if (!brandSlug) {
       return res.status(400).json({
         status: 'error',
@@ -26,7 +26,7 @@ export const getAllProducts = async (req: ProductRequest, res: Response) => {
 
     // Find brand to get brandId
     const brand = await Brand.findOne({ slug: brandSlug });
-    
+
     if (!brand) {
       return res.status(404).json({
         status: 'error',
@@ -44,9 +44,9 @@ export const getAllProducts = async (req: ProductRequest, res: Response) => {
 
     // Filter by category
     if (req.query.category) {
-      const category = await Category.findOne({ 
+      const category = await Category.findOne({
         brandId: brand._id,
-        slug: req.query.category 
+        slug: req.query.category
       });
       if (category) {
         filter.categoryId = category._id;
@@ -159,7 +159,7 @@ export const getProductBySlug = async (req: ProductRequest, res: Response) => {
 
     // Find brand
     const brand = await Brand.findOne({ slug: brandSlug });
-    
+
     if (!brand) {
       return res.status(404).json({
         status: 'error',
@@ -168,12 +168,12 @@ export const getProductBySlug = async (req: ProductRequest, res: Response) => {
     }
 
     // Find product by slug and brand
-    const product = await Product.findOne({ 
+    const product = await Product.findOne({
       slug: slug,
-      brandId: brand._id 
+      brandId: brand._id
     })
-    .populate('categoryId', 'name slug')
-    .lean();
+      .populate('categoryId', 'name slug')
+      .lean();
 
     if (!product) {
       return res.status(404).json({
@@ -183,13 +183,14 @@ export const getProductBySlug = async (req: ProductRequest, res: Response) => {
     }
 
     // Get related products (same brand, similar category)
-    const relatedProducts = await Product.find({ 
+    const relatedProducts = await Product.find({
       brandId: brand._id,
       categoryId: product.categoryId,
       _id: { $ne: product._id }
     })
       .limit(4)
-      .select('name slug price images description')
+      .select('name slug price images description stock categoryId')
+      .populate('categoryId', 'name slug')
       .lean();
 
     return res.status(200).json({
@@ -205,6 +206,7 @@ export const getProductBySlug = async (req: ProductRequest, res: Response) => {
           stock: product.stock,
           ingredients: product.ingredients || [],
           benefits: product.benefits || [],
+          usageInstructions: product.usageInstructions || null,
           nutrition: product.nutrition || {},
           seo: product.seo || {},
           category: product.categoryId ? {
@@ -221,7 +223,13 @@ export const getProductBySlug = async (req: ProductRequest, res: Response) => {
           slug: p.slug,
           price: p.price,
           images: p.images,
-          description: p.description.substring(0, 100) + '...'
+          description: p.description.substring(0, 100) + '...',
+          stock: p.stock,
+          category: p.categoryId ? {
+            id: (p.categoryId as any)._id,
+            name: (p.categoryId as any).name,
+            slug: (p.categoryId as any).slug
+          } : null
         }))
       }
     });
@@ -255,11 +263,11 @@ export const getProductsByCategory = async (req: ProductRequest, res: Response) 
     }
 
     // Find category
-    const category = await Category.findOne({ 
+    const category = await Category.findOne({
       brandId: brand._id,
-      slug: categorySlug 
+      slug: categorySlug
     });
-    
+
     if (!category) {
       return res.status(404).json({ status: 'error', message: 'Category not found' });
     }
@@ -270,18 +278,18 @@ export const getProductsByCategory = async (req: ProductRequest, res: Response) 
     const skip = (page - 1) * limit;
 
     // Get products
-    const products = await Product.find({ 
+    const products = await Product.find({
       brandId: brand._id,
-      categoryId: category._id 
+      categoryId: category._id
     })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
       .lean();
 
-    const total = await Product.countDocuments({ 
+    const total = await Product.countDocuments({
       brandId: brand._id,
-      categoryId: category._id 
+      categoryId: category._id
     });
 
     return res.status(200).json({

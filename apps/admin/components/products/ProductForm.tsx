@@ -21,7 +21,7 @@ export default function ProductForm({
   onBrandChange,
   onSubmit,
   loading = false,
-   isEdit = false
+  isEdit = false,
 }: ProductFormProps) {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -34,17 +34,18 @@ export default function ProductForm({
     images: initialData?.images?.join("\n") || "",
     ingredients: initialData?.ingredients?.join("\n") || "",
     benefits: initialData?.benefits?.join("\n") || "",
+    usageInstructions: initialData?.usageInstructions || "",
     nutrition: {
       calories: initialData?.nutrition?.calories || "",
       protein: initialData?.nutrition?.protein || "",
       fat: initialData?.nutrition?.fat || "",
-      carbs: initialData?.nutrition?.carbs || ""
+      carbs: initialData?.nutrition?.carbs || "",
     },
     seo: {
       title: initialData?.seo?.title || "",
       description: initialData?.seo?.description || "",
-      keywords: initialData?.seo?.keywords?.join(", ") || ""
-    }
+      keywords: initialData?.seo?.keywords?.join(", ") || "",
+    },
   });
 
   const handleBrandChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -61,20 +62,28 @@ export default function ProductForm({
       ...formData,
       price: parseFloat(formData.price as string),
       stock: parseInt(formData.stock as string),
-      images: formData.images.split("\n").filter((img : any) => img.trim()),
-      ingredients: formData.ingredients.split("\n").filter((item : any) => item.trim()),
-      benefits: formData.benefits.split("\n").filter((item : any) => item.trim()),
+      images: formData.images.split("\n").filter((img: any) => img.trim()),
+      ingredients: formData.ingredients
+        .split("\n")
+        .filter((item: any) => item.trim()),
+      benefits: formData.benefits
+        .split("\n")
+        .filter((item: any) => item.trim()),
+        usageInstructions: formData.usageInstructions,
       seo: {
         ...formData.seo,
-        keywords: formData.seo.keywords.split(",").map((k : any) => k.trim())
-      }
+        keywords: formData.seo.keywords.split(",").map((k: any) => k.trim()),
+      },
     };
 
     onSubmit(submitData);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6 space-y-6">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white rounded-lg shadow p-6 space-y-6"
+    >
       <div>
         <h2 className="text-lg font-semibold mb-4">Basic Information</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -106,7 +115,9 @@ export default function ProductForm({
             <select
               required
               value={formData.categoryId}
-              onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, categoryId: e.target.value })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               disabled={!formData.brandId}
             >
@@ -128,7 +139,9 @@ export default function ProductForm({
               type="text"
               required
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="e.g., Whey Protein Powder"
             />
@@ -143,7 +156,9 @@ export default function ProductForm({
               required
               rows={4}
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="Product description..."
             />
@@ -160,7 +175,9 @@ export default function ProductForm({
               min="0"
               step="0.01"
               value={formData.price}
-              onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, price: e.target.value })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="2499"
             />
@@ -175,7 +192,9 @@ export default function ProductForm({
               required
               min="0"
               value={formData.stock}
-              onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, stock: e.target.value })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="100"
             />
@@ -205,7 +224,9 @@ export default function ProductForm({
           <textarea
             rows={5}
             value={formData.ingredients}
-            onChange={(e) => setFormData({ ...formData, ingredients: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, ingredients: e.target.value })
+            }
             className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Whey Protein Isolate&#10;Natural Flavors&#10;Stevia"
           />
@@ -217,66 +238,101 @@ export default function ProductForm({
           <textarea
             rows={5}
             value={formData.benefits}
-            onChange={(e) => setFormData({ ...formData, benefits: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, benefits: e.target.value })
+            }
             className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Builds muscle&#10;Improves recovery&#10;Boosts immunity"
           />
           <p className="text-xs text-gray-500 mt-1">One benefit per line</p>
         </div>
+        <div className="md:col-span-2">
+          <h2 className="text-lg font-semibold mb-4">Usage Instructions</h2>
+          <textarea
+            rows={4}
+            value={formData.usageInstructions}
+            onChange={(e) =>
+              setFormData({ ...formData, usageInstructions: e.target.value })
+            }
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="How to use this product&#10;e.g., Mix one scoop with 200ml water, consume post-workout"
+          />
+        </div>
       </div>
 
       {/* Nutrition Information */}
       <div>
-        <h2 className="text-lg font-semibold mb-4">Nutrition Information (per serving)</h2>
+        <h2 className="text-lg font-semibold mb-4">
+          Nutrition Information (per serving)
+        </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Calories</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Calories
+            </label>
             <input
               type="text"
               value={formData.nutrition.calories}
-              onChange={(e) => setFormData({
-                ...formData,
-                nutrition: { ...formData.nutrition, calories: e.target.value }
-              })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  nutrition: {
+                    ...formData.nutrition,
+                    calories: e.target.value,
+                  },
+                })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="120"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Protein</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Protein
+            </label>
             <input
               type="text"
               value={formData.nutrition.protein}
-              onChange={(e) => setFormData({
-                ...formData,
-                nutrition: { ...formData.nutrition, protein: e.target.value }
-              })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  nutrition: { ...formData.nutrition, protein: e.target.value },
+                })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="24g"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Fat</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Fat
+            </label>
             <input
               type="text"
               value={formData.nutrition.fat}
-              onChange={(e) => setFormData({
-                ...formData,
-                nutrition: { ...formData.nutrition, fat: e.target.value }
-              })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  nutrition: { ...formData.nutrition, fat: e.target.value },
+                })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="1.5g"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Carbs</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Carbs
+            </label>
             <input
               type="text"
               value={formData.nutrition.carbs}
-              onChange={(e) => setFormData({
-                ...formData,
-                nutrition: { ...formData.nutrition, carbs: e.target.value }
-              })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  nutrition: { ...formData.nutrition, carbs: e.target.value },
+                })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="3g"
             />
@@ -289,44 +345,58 @@ export default function ProductForm({
         <h2 className="text-lg font-semibold mb-4">SEO Information</h2>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">SEO Title</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              SEO Title
+            </label>
             <input
               type="text"
               value={formData.seo.title}
-              onChange={(e) => setFormData({
-                ...formData,
-                seo: { ...formData.seo, title: e.target.value }
-              })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  seo: { ...formData.seo, title: e.target.value },
+                })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="Premium Whey Protein - MagikPro"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">SEO Description</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              SEO Description
+            </label>
             <textarea
               rows={2}
               value={formData.seo.description}
-              onChange={(e) => setFormData({
-                ...formData,
-                seo: { ...formData.seo, description: e.target.value }
-              })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  seo: { ...formData.seo, description: e.target.value },
+                })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="High-quality whey protein for muscle growth..."
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">SEO Keywords</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              SEO Keywords
+            </label>
             <input
               type="text"
               value={formData.seo.keywords}
-              onChange={(e) => setFormData({
-                ...formData,
-                seo: { ...formData.seo, keywords: e.target.value }
-              })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  seo: { ...formData.seo, keywords: e.target.value },
+                })
+              }
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="whey protein, muscle building, protein powder"
             />
-            <p className="text-xs text-gray-500 mt-1">Comma separated keywords</p>
+            <p className="text-xs text-gray-500 mt-1">
+              Comma separated keywords
+            </p>
           </div>
         </div>
       </div>
@@ -345,7 +415,13 @@ export default function ProductForm({
           disabled={loading}
           className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
         >
-          {loading ? (isEdit ? "Updating..." : "Creating...") : (isEdit ? "Update Product" : "Create Product")}
+          {loading
+            ? isEdit
+              ? "Updating..."
+              : "Creating..."
+            : isEdit
+              ? "Update Product"
+              : "Create Product"}
         </button>
       </div>
     </form>

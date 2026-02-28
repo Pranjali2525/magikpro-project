@@ -16,6 +16,7 @@ export const createProduct = async (req: Request, res: Response) => {
       images,
       ingredients,
       benefits,
+      usageInstructions,
       nutrition,
       seo
     } = req.body;
@@ -56,6 +57,7 @@ export const createProduct = async (req: Request, res: Response) => {
       images: images || [],
       ingredients: ingredients || [],
       benefits: benefits || [],
+      usageInstructions: usageInstructions || "",
       nutrition: nutrition || {},
       seo: seo || {}
     });

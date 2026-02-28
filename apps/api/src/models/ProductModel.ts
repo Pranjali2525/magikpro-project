@@ -11,6 +11,7 @@ export interface IProduct extends Document {
   images: string[];
   ingredients: string[];
   benefits: string[];
+  usageInstructions?: string;
   nutrition: {
     calories: string;
     protein: string;
@@ -72,6 +73,11 @@ const ProductSchema = new Schema<IProduct>({
 
   ingredients: [String],
   benefits: [String],
+
+  usageInstructions: { 
+    type: String,
+    required: false
+  },
 
   nutrition: {
     calories: String,

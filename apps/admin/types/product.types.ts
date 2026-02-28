@@ -18,6 +18,7 @@ export interface Product {
   images: string[];
   ingredients?: string[];
   benefits?: string[];
+  usageInstructions?: string;
   nutrition?: {
     calories?: string;
     protein?: string;
@@ -56,6 +57,7 @@ export interface ProductFormData {
   images: string[];
   ingredients: string[];
   benefits: string[];
+  usageInstructions?: string;
   nutrition: {
     calories: string;
     protein: string;

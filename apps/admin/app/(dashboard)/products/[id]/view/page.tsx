@@ -52,7 +52,9 @@ function ViewProductContent() {
     return (
       <Layout>
         <div className="text-center py-12">
-          <div className="text-red-600 mb-4">⚠️ {error || "Product not found"}</div>
+          <div className="text-red-600 mb-4">
+            ⚠️ {error || "Product not found"}
+          </div>
           <button
             onClick={() => router.push("/products")}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -70,9 +72,12 @@ function ViewProductContent() {
         {/* Header with Actions */}
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-800">{product.name}</h1>
+            <h1 className="text-2xl font-semibold text-gray-800">
+              {product.name}
+            </h1>
             <p className="text-sm text-gray-600 mt-1">
-              SKU: {product.slug} | Last updated: {new Date(product.updatedAt).toLocaleDateString()}
+              SKU: {product.slug} | Last updated:{" "}
+              {new Date(product.updatedAt).toLocaleDateString()}
             </p>
           </div>
           <div className="flex space-x-3">
@@ -80,8 +85,18 @@ function ViewProductContent() {
               onClick={() => router.push(`/products/${productId}`)}
               className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center"
             >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              <svg
+                className="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
               </svg>
               Edit Product
             </button>
@@ -122,7 +137,9 @@ function ViewProductContent() {
                       key={index}
                       onClick={() => setSelectedImage(index)}
                       className={`aspect-square rounded-lg overflow-hidden border-2 ${
-                        selectedImage === index ? "border-blue-500" : "border-transparent"
+                        selectedImage === index
+                          ? "border-blue-500"
+                          : "border-transparent"
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -142,7 +159,9 @@ function ViewProductContent() {
           <div className="lg:col-span-2 space-y-6">
             {/* Basic Info */}
             <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-lg font-semibold mb-4">Product Information</h2>
+              <h2 className="text-lg font-semibold mb-4">
+                Product Information
+              </h2>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-gray-600">Brand</p>
@@ -154,14 +173,20 @@ function ViewProductContent() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Price</p>
-                  <p className="font-medium text-xl text-green-600">₹{product.price}</p>
+                  <p className="font-medium text-xl text-green-600">
+                    ₹{product.price}
+                  </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Stock Status</p>
-                  <p className={`font-medium ${
-                    product.stock > 0 ? "text-green-600" : "text-red-600"
-                  }`}>
-                    {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+                  <p
+                    className={`font-medium ${
+                      product.stock > 0 ? "text-green-600" : "text-red-600"
+                    }`}
+                  >
+                    {product.stock > 0
+                      ? `${product.stock} in stock`
+                      : "Out of stock"}
                   </p>
                 </div>
               </div>
@@ -181,7 +206,10 @@ function ViewProductContent() {
                   <h2 className="text-lg font-semibold mb-4">Ingredients</h2>
                   <ul className="space-y-2">
                     {product.ingredients.map((ingredient, index) => (
-                      <li key={index} className="flex items-center text-gray-800">
+                      <li
+                        key={index}
+                        className="flex items-center text-gray-800"
+                      >
                         <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
                         {ingredient}
                       </li>
@@ -196,7 +224,10 @@ function ViewProductContent() {
                   <h2 className="text-lg font-semibold mb-4">Benefits</h2>
                   <ul className="space-y-2">
                     {product.benefits.map((benefit, index) => (
-                      <li key={index} className="flex items-center text-gray-800">
+                      <li
+                        key={index}
+                        className="flex items-center text-gray-800"
+                      >
                         <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
                         {benefit}
                       </li>
@@ -204,35 +235,57 @@ function ViewProductContent() {
                   </ul>
                 </div>
               )}
+              {product.usageInstructions && (
+                <div className="bg-white rounded-lg shadow p-6">
+                  <h2 className="text-lg font-semibold mb-4">
+                    Usage Instructions
+                  </h2>
+                  <div className="prose max-w-none">
+                    <p className="text-gray-700 whitespace-pre-wrap">
+                      {product.usageInstructions}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Nutrition Information */}
             {product.nutrition && (
               <div className="bg-white rounded-lg shadow p-6">
-                <h2 className="text-lg font-semibold mb-4">Nutrition Information (per serving)</h2>
+                <h2 className="text-lg font-semibold mb-4">
+                  Nutrition Information (per serving)
+                </h2>
                 <div className="grid grid-cols-4 gap-4">
                   {product.nutrition.calories && (
                     <div className="text-center p-3 bg-gray-50 rounded-lg">
                       <p className="text-sm text-gray-600">Calories</p>
-                      <p className="font-semibold text-lg">{product.nutrition.calories}</p>
+                      <p className="font-semibold text-lg">
+                        {product.nutrition.calories}
+                      </p>
                     </div>
                   )}
                   {product.nutrition.protein && (
                     <div className="text-center p-3 bg-gray-50 rounded-lg">
                       <p className="text-sm text-gray-600">Protein</p>
-                      <p className="font-semibold text-lg">{product.nutrition.protein}</p>
+                      <p className="font-semibold text-lg">
+                        {product.nutrition.protein}
+                      </p>
                     </div>
                   )}
                   {product.nutrition.fat && (
                     <div className="text-center p-3 bg-gray-50 rounded-lg">
                       <p className="text-sm text-gray-600">Fat</p>
-                      <p className="font-semibold text-lg">{product.nutrition.fat}</p>
+                      <p className="font-semibold text-lg">
+                        {product.nutrition.fat}
+                      </p>
                     </div>
                   )}
                   {product.nutrition.carbs && (
                     <div className="text-center p-3 bg-gray-50 rounded-lg">
                       <p className="text-sm text-gray-600">Carbs</p>
-                      <p className="font-semibold text-lg">{product.nutrition.carbs}</p>
+                      <p className="font-semibold text-lg">
+                        {product.nutrition.carbs}
+                      </p>
                     </div>
                   )}
                 </div>
