@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCartContext } from "../../lib/context/CartContext";
+import { useWishlistContext } from "../../lib/context/WishlistContext";
 import { useAuth } from "../../lib/context/AuthContext";
 
 interface ProductCardProps {
@@ -21,8 +22,13 @@ export default function ProductCard({
   theme,
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(false);
   const [showLoginMessage, setShowLoginMessage] = useState(false);
+
+  const { isInWishlist, addToWishlist, removeFromWishlist } =
+    useWishlistContext();
+  const [isWishlistLoading, setIsWishlistLoading] = useState(false);
+
+  const inWishlist = isInWishlist(product.id);
 
   const { addToCart, isUpdating } = useCartContext();
   const { isAuthenticated } = useAuth();
@@ -38,10 +44,34 @@ export default function ProductCard({
     }
   };
 
-  const handleWishlistClick = (e: React.MouseEvent) => {
+  const handleWishlistClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
+
+    if (!isAuthenticated) {
+      setShowLoginMessage(true);
+      setTimeout(() => setShowLoginMessage(false), 3000);
+      setTimeout(() => {
+        router.push("/login?callbackUrl=/products");
+      }, 1500);
+      return;
+    }
+
+    setIsWishlistLoading(true);
+
+    if (inWishlist) {
+      await removeFromWishlist(product.id);
+    } else {
+      await addToWishlist(product.id, {
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+        image: product.images?.[0],
+        inStock: product.stock > 0,
+      });
+    }
+
+    setIsWishlistLoading(false);
   };
 
   const handleQuickAddClick = async (e: React.MouseEvent) => {
@@ -100,11 +130,12 @@ export default function ProductCard({
       {/* Wishlist Button */}
       <button
         onClick={handleWishlistClick}
+        disabled={isWishlistLoading}
         className="absolute top-4 right-4 z-20 p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all"
       >
         <Heart
           size={18}
-          className={`transition-colors ${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-600"}`}
+          className={`transition-colors ${inWishlist ? "fill-red-500 text-red-500" : "text-gray-600"}`}
         />
       </button>
 
