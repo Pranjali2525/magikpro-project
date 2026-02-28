@@ -8,6 +8,7 @@ export interface Product {
   stock: number;
   ingredients?: string[];
   benefits?: string[];
+  usageInstructions?: string;
   nutrition?: {
     calories: string;
     protein: string;
