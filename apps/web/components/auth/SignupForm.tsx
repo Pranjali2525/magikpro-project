@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '../../lib/context/AuthContext';
 import { signupSchema, SignupFormValues } from '../../lib/validations/authSchema';
 import { Mail, Lock, User, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
 
 interface SignupFormProps {
   theme: any;
@@ -127,9 +128,9 @@ export default function SignupForm({ theme, onToggle }: SignupFormProps) {
         />
         <span className="text-sm text-gray-600">
           I agree to the{' '}
-          <a href="#" className={isMagikPro ? 'text-blue-600' : 'text-emerald-600'}>Terms of Service</a>
+          <Link href="/terms-conditions" className={isMagikPro ? 'text-blue-600' : 'text-emerald-600'}>Terms of Service</Link>
           {' '}and{' '}
-          <a href="#" className={isMagikPro ? 'text-blue-600' : 'text-emerald-600'}>Privacy Policy</a>
+          <Link href="/privacy-policy" className={isMagikPro ? 'text-blue-600' : 'text-emerald-600'}>Privacy Policy</Link>
         </span>
       </div>
 
