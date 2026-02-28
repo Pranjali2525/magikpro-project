@@ -15,13 +15,8 @@ export default async function OrdersPage() {
     const tokenKey = `token_${brand}`;
     const token = cookieStore.get(tokenKey)?.value;
 
-    console.log('🔍 Fetching orders for brand:', brand);
-    console.log('🔍 Token present:', !!token);
-    
     // ✅ Use SERVER version with token from cookies
     const response = await ordersApi.getUserOrdersServer(brand, 1, 10, token);
-    
-    console.log('✅ Orders response:', response);
 
     return (
       <OrdersClient 
