@@ -15,6 +15,7 @@ import adminOrderRoutes from "./routes/adminOrder.routes"
 import adminUserRoutes from "./routes/adminUser.routes"; 
 import adminDashboardRoutes from "./routes/adminDashboard.routes";
 import adminLeadRoutes from "./routes/adminLead.routes";
+import adminEmailSettingsRoutes from './routes/adminEmailSettings.routes';
 
 import userMyOrderRoutes from './routes/userMyOrder.routes';
 import userBlogRoutes from "./routes/userBlog.routes";
@@ -72,6 +73,7 @@ app.use("/api/admin/orders", adminOrderRoutes);
 app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/admin/dashboard", adminDashboardRoutes);
 app.use("/api/admin/leads", adminLeadRoutes);
+app.use('/api/admin/email-settings', adminEmailSettingsRoutes);
 
 app.use('/api/orders', userMyOrderRoutes);
 app.use("/api/blogs", userBlogRoutes)

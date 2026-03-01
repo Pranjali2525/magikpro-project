@@ -13,6 +13,25 @@ const BrandSchema = new mongoose.Schema({
   phone: String,
   address: String,
 
+  emailConfig: {
+      host: { type: String, default: 'smtp.gmail.com' },
+      port: { type: Number, default: 587 },
+      secure: { type: Boolean, default: false },
+      user: { type: String },
+      password: { type: String },
+      fromName: { type: String },
+      fromEmail: { type: String }
+    },
+
+  emailTemplates: {
+      welcome: { type: String },
+      orderConfirmation: { type: String },
+      orderStatus: { type: String },
+      orderCancelled: { type: String },
+      passwordReset: { type: String },
+      deliveryConfirmation: { type: String }
+    },  
+
   createdAt: { type: Date, default: Date.now }
 });
 

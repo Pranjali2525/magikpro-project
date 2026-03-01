@@ -2,15 +2,17 @@
 
 import { Brand } from "@/types/brand.types";
 import { useState } from "react";
+import { Mail } from "lucide-react";
 
 interface BrandsTableProps {
   brands: Brand[];
   onEdit: (brand: Brand) => void;
   onDelete: (id: string) => void;
   onView: (brand: Brand) => void;
+  onEmailSettings: (brand: Brand) => void;
 }
 
-export default function BrandsTable({ brands, onEdit, onDelete, onView }: BrandsTableProps) {
+export default function BrandsTable({ brands, onEdit, onDelete, onView, onEmailSettings }: BrandsTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredBrands = brands.filter(brand =>
@@ -141,6 +143,16 @@ export default function BrandsTable({ brands, onEdit, onDelete, onView }: Brands
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                     <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEmailSettings(brand);
+                      }}
+                      className="text-blue-600 hover:text-blue-900 mr-3"
+                      title="Email Settings"
+                    >
+                      <Mail size={18} />
+                    </button>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();

@@ -8,11 +8,13 @@ import BrandsTable from "@/components/brands/BrandsTable";
 import BrandModal from "@/components/brands/BrandModal";
 import BrandDetailsModal from "@/components/brands/BrandDetailsModal";
 import { Brand } from "@/types/brand.types";
+import EmailSettingsModal from "@/components/brands/EmailSettingsModal";
 
 function BrandsContent() {
   const { brands, loading, error, createBrand, updateBrand, deleteBrand } = useBrands();
   const [modalOpen, setModalOpen] = useState(false);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
   const [modalMode, setModalMode] = useState<"create" | "edit">("create");
 
@@ -33,6 +35,10 @@ function BrandsContent() {
     setDetailsModalOpen(true);
   };
 
+  const handleEmailSettings = (brand: Brand) => {
+    setSelectedBrand(brand);
+    setEmailModalOpen(true);
+  };
   const handleDelete = async (id: string) => {
     await deleteBrand(id);
   };
@@ -90,6 +96,7 @@ function BrandsContent() {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onView={handleView}
+            onEmailSettings={handleEmailSettings}
           />
         )}
       </div>
@@ -107,6 +114,12 @@ function BrandsContent() {
       <BrandDetailsModal
         isOpen={detailsModalOpen}
         onClose={() => setDetailsModalOpen(false)}
+        brand={selectedBrand}
+      />
+
+      <EmailSettingsModal
+        isOpen={emailModalOpen}
+        onClose={() => setEmailModalOpen(false)}
         brand={selectedBrand}
       />
     </Layout>
