@@ -4,7 +4,7 @@ import { getWelcomeEmail } from '../templates/welcome.email';
 import { getOrderConfirmationEmail } from '../templates/orderConfirmation.email';
 // import { getOrderStatusEmail } from '../templates/orderStatus.email';
 // import { getOrderCancelledEmail } from '../templates/orderCancelled.email';
-// import { getPasswordResetEmail } from '../templates/passwordReset.email';
+import { getPasswordResetEmail } from '../templates/passwordReset.email';
 // import { getDeliveryConfirmationEmail } from '../templates/deliveryConfirmation.email';
 
 export type EmailType = 
@@ -59,8 +59,8 @@ class EmailService {
     //     return getOrderStatusEmail(data.order, brand);
     //   case 'orderCancelled':
     //     return getOrderCancelledEmail(data.order, brand);
-    //   case 'passwordReset':
-    //     return getPasswordResetEmail(data.resetLink, data.userName, brand);
+      case 'passwordReset':
+        return getPasswordResetEmail(data.resetLink, data.userName, brand);
     //   case 'deliveryConfirmation':
     //     return getDeliveryConfirmationEmail(data.order, brand);
       default:

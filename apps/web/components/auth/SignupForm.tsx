@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '../../lib/context/AuthContext';
 import { signupSchema, SignupFormValues } from '../../lib/validations/authSchema';
-import { Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { Mail, Lock, User, AlertCircle, EyeOff, Eye } from 'lucide-react';
 import Link from 'next/link';
 
 interface SignupFormProps {
@@ -15,6 +15,8 @@ interface SignupFormProps {
 
 export default function SignupForm({ theme, onToggle }: SignupFormProps) {
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false); 
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { signup, isLoading } = useAuth();
   const isMagikPro = theme.name === 'magikpro';
 
@@ -34,9 +36,19 @@ export default function SignupForm({ theme, onToggle }: SignupFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center space-x-2 text-red-600">
-          <AlertCircle size={18} />
-          <span className="text-sm">{error}</span>
+        <div className="p-4 bg-red-50 border-l-4 border-red-500 rounded-lg flex items-start space-x-3">
+          <AlertCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm font-medium text-red-800">Signup Failed</p>
+            <p className="text-sm text-red-600 mt-0.5">{error}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-red-400 hover:text-red-600"
+          >
+            ×
+          </button>
         </div>
       )}
 
@@ -86,7 +98,7 @@ export default function SignupForm({ theme, onToggle }: SignupFormProps) {
           <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
           <input
             {...register('password')}
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             placeholder="Create a password"
             className={`w-full pl-10 pr-4 py-3 text-black border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
               errors.password 
@@ -94,6 +106,13 @@ export default function SignupForm({ theme, onToggle }: SignupFormProps) {
                 : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
             }`}
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
         </div>
         {errors.password && (
           <p className="text-sm text-red-500">{errors.password.message}</p>
@@ -106,7 +125,7 @@ export default function SignupForm({ theme, onToggle }: SignupFormProps) {
           <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
           <input
             {...register('confirmPassword')}
-            type="password"
+            type={showConfirmPassword ? 'text' : 'password'}
             placeholder="Confirm your password"
             className={`w-full pl-10 pr-4 py-3 text-black border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
               errors.confirmPassword 
@@ -114,6 +133,13 @@ export default function SignupForm({ theme, onToggle }: SignupFormProps) {
                 : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
             }`}
           />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+          >
+            {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
         </div>
         {errors.confirmPassword && (
           <p className="text-sm text-red-500">{errors.confirmPassword.message}</p>
