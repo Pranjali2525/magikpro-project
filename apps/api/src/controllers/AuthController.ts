@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/UsersModel';
 import { RegisterInput, LoginInput, AuthResponse } from '../types/userAuth.types';
+import emailService from '../services/email.service'; 
 
 // Generate JWT token
 const generateToken = (userId: string, role: string, brand: string): string => {
@@ -48,6 +49,22 @@ export const signup = async (
 
     // Generate token
     const token = generateToken(user._id.toString(), user.role, user.brand);
+
+    // send mail.
+    try {
+      await emailService.sendEmail(
+        brand.id, 
+        user.email,
+        'welcome',
+        { 
+          userName: user.name,
+          loginLink: `https://${brand.domain}/login`
+        }
+      );
+      console.log(`✅ Welcome email sent to ${user.email}`);
+    } catch (emailError) {
+      console.error('❌ Failed to send welcome email:', emailError);
+    }
 
     // Remove password from output
     const userResponse = {

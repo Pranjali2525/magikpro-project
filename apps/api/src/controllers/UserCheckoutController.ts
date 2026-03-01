@@ -6,6 +6,7 @@ import Address from '../models/AddressModel';
 import Product from '../models/ProductModel';
 import { razorpayService } from '../services/razorpay.service';
 import { AuthRequest, CreateOrderInput, VerifyPaymentInput } from '../types/checkout.types';
+import emailService from '../services/email.service';
 
 // Helper to format order response
 const formatOrder = (order: any): any => ({
@@ -225,6 +226,24 @@ export const placeRazorpayOrder = async (
     await session.commitTransaction();
     session.endSession();
 
+    try {
+      const brand = await mongoose.model('Brand').findById(brandId);
+      if (brand) {
+        await emailService.sendEmail(
+          brandId.toString(),
+          order[0].customer.email,
+          'orderConfirmation',
+          { 
+            order: order[0],
+            brand: brand
+          }
+        );
+        console.log(`✅ Order confirmation email sent to ${order[0].customer.email}`);
+      }
+    } catch (emailError) {
+      console.error('❌ Failed to send order confirmation email:', emailError);
+    }
+
     return res.status(201).json({
       status: 'success',
       message: 'Order placed successfully',
@@ -367,6 +386,24 @@ export const placeCodOrder = async (
 
     await session.commitTransaction();
     session.endSession();
+
+    try {
+      const brand = await mongoose.model('Brand').findById(brandId);
+      if (brand) {
+        await emailService.sendEmail(
+          brandId.toString(),
+          order[0].customer.email,
+          'orderConfirmation',
+          { 
+            order: order[0],
+            brand: brand
+          }
+        );
+        console.log(`✅ Order confirmation email sent to ${order[0].customer.email}`);
+      }
+    } catch (emailError) {
+      console.error('❌ Failed to send order confirmation email:', emailError);
+    }
 
     return res.status(201).json({
       status: 'success',
