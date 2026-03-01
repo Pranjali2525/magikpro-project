@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '../../lib/context/AuthContext';
 import { loginSchema, LoginFormValues } from '../../lib/validations/authSchema';
-import { Mail, Lock, AlertCircle } from 'lucide-react';
+import { Mail, Lock, AlertCircle, EyeOff, Eye } from 'lucide-react';
+import Link from 'next/link';
 
 interface LoginFormProps {
   theme: any;
@@ -14,6 +15,7 @@ interface LoginFormProps {
 
 export default function LoginForm({ theme, onToggle }: LoginFormProps) {
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const { login, isLoading } = useAuth();
   const isMagikPro = theme.name === 'magikpro';
 
@@ -26,16 +28,26 @@ export default function LoginForm({ theme, onToggle }: LoginFormProps) {
       setError(null);
       await login(data.email, data.password);
     } catch (err: any) {
-      setError(err.message);
+      setError(err.message || 'Invalid email or password. Please try again.');
     }
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center space-x-2 text-red-600">
-          <AlertCircle size={18} />
-          <span className="text-sm">{error}</span>
+        <div className="p-4 bg-red-50 border-l-4 border-red-500 rounded-lg flex items-start space-x-3">
+          <AlertCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm font-medium text-red-800">Login Failed</p>
+            <p className="text-sm text-red-600 mt-0.5">{error}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-red-400 hover:text-red-600"
+          >
+            ×
+          </button>
         </div>
       )}
 
@@ -65,7 +77,7 @@ export default function LoginForm({ theme, onToggle }: LoginFormProps) {
           <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
           <input
             {...register('password')}
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             placeholder="Enter your password"
             className={`w-full pl-10 pr-4 py-3 border text-black rounded-lg focus:outline-none focus:ring-2 transition-colors ${
               errors.password 
@@ -73,6 +85,13 @@ export default function LoginForm({ theme, onToggle }: LoginFormProps) {
                 : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
             }`}
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
         </div>
         {errors.password && (
           <p className="text-sm text-red-500">{errors.password.message}</p>
@@ -84,11 +103,11 @@ export default function LoginForm({ theme, onToggle }: LoginFormProps) {
           <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
           <span className="text-sm text-gray-600">Remember me</span>
         </label>
-        <a href="#" className={`text-sm ${
+        <Link href="/forgot-password" className={`text-sm ${
           isMagikPro ? 'text-blue-600 hover:text-blue-700' : 'text-emerald-600 hover:text-emerald-700'
         }`}>
           Forgot password?
-        </a>
+        </Link>
       </div>
 
       <button

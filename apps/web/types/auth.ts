@@ -36,3 +36,29 @@ export interface AuthContextType {
   logout: () => void;
   brand: string;
 }
+
+
+export interface ForgotPasswordInput {
+  email: string;
+}
+
+export interface ResetPasswordInput {
+  token: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface ForgotPasswordResponse {
+  status: 'success' | 'error';
+  message: string;
+}
+
+export interface ResetPasswordResponse {
+  status: 'success' | 'error';
+  message: string;
+}
+
+export interface VerifyTokenResponse {
+  status: 'success' | 'error';
+  message: string;
+}

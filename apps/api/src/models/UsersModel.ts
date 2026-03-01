@@ -21,6 +21,8 @@ export interface IUser extends Document {
   avatar?: string;
   gender?: 'male' | 'female' | 'other';
   dateOfBirth?: Date;
+  resetPasswordToken?: string;
+  resetPasswordExpires?: Date;
 
   comparePassword(password: string): Promise<boolean>;
 }
@@ -77,6 +79,14 @@ const UsersSchema = new Schema<IUser>(
 
     dateOfBirth: {
       type: Date,
+    },
+
+    resetPasswordToken: {
+      type: String,
+      index: true
+    },
+    resetPasswordExpires: {
+      type: Date
     },
     
   },
