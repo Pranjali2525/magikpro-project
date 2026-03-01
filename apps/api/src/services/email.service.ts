@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import Brand from '../models/BrandModel';
 import { getWelcomeEmail } from '../templates/welcome.email';
 import { getOrderConfirmationEmail } from '../templates/orderConfirmation.email';
-// import { getOrderStatusEmail } from '../templates/orderStatus.email';
+import { getOrderStatusEmail } from '../templates/orderStatus.email';
 // import { getOrderCancelledEmail } from '../templates/orderCancelled.email';
 import { getPasswordResetEmail } from '../templates/passwordReset.email';
 // import { getDeliveryConfirmationEmail } from '../templates/deliveryConfirmation.email';
@@ -55,8 +55,8 @@ class EmailService {
         return getWelcomeEmail(data.userName, brand);
       case 'orderConfirmation':
         return getOrderConfirmationEmail(data.order, brand);
-    //   case 'orderStatus':
-    //     return getOrderStatusEmail(data.order, brand);
+      case 'orderStatus':
+        return getOrderStatusEmail(data.order, brand);
     //   case 'orderCancelled':
     //     return getOrderCancelledEmail(data.order, brand);
       case 'passwordReset':

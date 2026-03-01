@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import Order from "../models/OrderModel";
 import Product from "../models/ProductModel";
 import mongoose from "mongoose";
+import emailService from "../services/email.service"; 
+import Brand from "../models/BrandModel";
 
 const getStringParam = (param: string | string[] | undefined): string => {
   if (!param) return "";
@@ -137,6 +139,17 @@ export const updateOrderStatus = async (req: Request, res: Response) => {
       });
     }
 
+    const currentOrder = await Order.findById(id).populate("brandId");
+    
+    if (!currentOrder) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found"
+      });
+    }
+
+    const oldStatus = currentOrder.orderStatus;
+
     const updateData: any = {};
     if (orderStatus) updateData.orderStatus = orderStatus;
     if (paymentStatus) updateData.paymentStatus = paymentStatus;
@@ -147,13 +160,32 @@ export const updateOrderStatus = async (req: Request, res: Response) => {
       id,
       updateData,
       { new: true, runValidators: true }
-    ).populate("brandId", "name slug");
+    ).populate("brandId", "name slug primaryColor logo emailConfig fromName fromEmail");
 
     if (!order) {
       return res.status(404).json({
         success: false,
         message: "Order not found"
       });
+    }
+
+    if (orderStatus && oldStatus !== orderStatus) {
+      try {
+        const brand = order.brandId as any;
+        
+        await emailService.sendEmail(
+          brand._id.toString(),
+          order.customer.email,
+          'orderStatus',
+          { 
+            order: order,
+            brand: brand
+          }
+        );
+        console.log(`✅ Order status update email sent to ${order.customer.email} for order ${order.orderNumber}`);
+      } catch (emailError) {
+        console.error('❌ Failed to send order status email:', emailError);
+      }
     }
 
     res.status(200).json({
