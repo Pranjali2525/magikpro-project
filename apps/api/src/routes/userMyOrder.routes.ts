@@ -11,10 +11,8 @@ import {
 
 const router = express.Router();
 
-// Public tracking route (no auth required)
-router.get('/track/:orderNumber', trackOrder);
+router.get('/track/:orderNumber', validateBrand,trackOrder);
 
-// Protected routes (require auth and brand)
 router.use(protect);
 router.use(validateBrand);
 
