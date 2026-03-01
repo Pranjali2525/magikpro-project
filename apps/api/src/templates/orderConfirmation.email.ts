@@ -112,7 +112,7 @@ export const getOrderConfirmationEmail = (order: any, brand: any) => {
 
           <!-- Track Order Button -->
           <div style="text-align: center; margin: 40px 0;">
-            <a href="https://${brand.domain}/orders/${order.id}" 
+            <a href="https://${brand.domain}/track?order=${order.orderNumber}"
                style="background: ${brand.primaryColor}; color: white; padding: 14px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
               Track Your Order
             </a>

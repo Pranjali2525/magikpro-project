@@ -67,8 +67,10 @@ export const ordersApi = {
   },
 
   // Public track order (no auth needed)
-  trackOrder: async (orderNumber: string): Promise<TrackOrderResponse> => {
-    const response = await clientApi.get(`/orders/track/${orderNumber}`);
+  trackOrder: async (orderNumber: string, brand: string): Promise<TrackOrderResponse> => {
+    const response = await clientApi.get(`/orders/track/${orderNumber}`,{
+    headers: { 'x-brand': brand }
+  });
     return response.data;
   },
 };

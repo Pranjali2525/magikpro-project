@@ -395,6 +395,7 @@ export const cancelOrder = async (req: AuthRequest, res: Response) => {
 export const trackOrder = async (req: AuthRequest, res: Response) => {
   try {
     const { orderNumber } = (req as any).params;
+    const brandSlug = req.headers['x-brand'] as string;
 
     if (!orderNumber) {
       return res.status(400).json({
@@ -403,8 +404,25 @@ export const trackOrder = async (req: AuthRequest, res: Response) => {
       });
     }
 
+     if (!brandSlug) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Brand header (x-brand) is required'
+      });
+    }
+
+    const Brand = mongoose.model('Brand');
+    const brand = await Brand.findOne({ slug: brandSlug });
+
+    if (!brand) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Invalid brand'
+      });
+    }
+
     // Find order by order number (public tracking - no auth required)
-    const order = await Order.findOne({ orderNumber })
+    const order = await Order.findOne({ orderNumber, brandId: brand._id })
       .select('orderNumber orderStatus createdAt updatedAt trackingNumber')
       .lean();
 
