@@ -10,12 +10,14 @@ import {
   ShoppingCart, 
   Newspaper, 
   Users, 
-  UserCircle 
+  UserCircle, 
+  BookAIcon
 } from "lucide-react";
 
 const menu = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Brands", href: "/brands", icon: Building2 },
+    { name: "Banners", href: "/banners", icon: BookAIcon },
     { name: "Products", href: "/products", icon: Package },
     { name: "Categories", href: "/categories", icon: Tags },
     { name: "Orders", href: "/orders", icon: ShoppingCart },
