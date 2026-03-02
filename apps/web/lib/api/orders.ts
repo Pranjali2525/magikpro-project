@@ -73,4 +73,46 @@ export const ordersApi = {
   });
     return response.data;
   },
+
+  downloadInvoice: async (orderId: string, brand: string): Promise<void> => {
+    const tokenKey = `token_${brand}`;
+    const token = localStorage.getItem(tokenKey);
+    
+    // Create a link element to trigger download
+    const link = document.createElement('a');
+    link.href = `${API_BASE_URL}/invoice/${orderId}?brand=${brand}`;
+    link.setAttribute('download', `invoice-${orderId}.pdf`);
+    link.setAttribute('target', '_blank');
+    
+    // Add authorization header
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      fetch(link.href, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'x-brand': brand
+        }
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Download failed');
+        return response.blob();
+      })
+      .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `invoice-${orderId}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      })
+      .catch(err => {
+        console.error('Invoice download error:', err);
+        alert('Failed to download invoice. Please try again.');
+      });
+    });
+    
+    link.click();
+  },
 };
