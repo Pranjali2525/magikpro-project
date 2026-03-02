@@ -9,6 +9,7 @@ import OrderTimeline from '../../../../components/orders/OrderTimeline';
 import OrderItems from '../../../../components/orders/OrderItems';
 import CancelOrderModal from '../../../../components/orders/CancelOrderModal';
 import { useOrders } from '../../../../lib/hooks/useOrders';
+import { ordersApi } from '../../../../lib/api/orders';
 
 interface OrderDetailsClientProps {
   order: Order;
@@ -28,6 +29,14 @@ export default function OrderDetailsClient({ order, theme, brand }: OrderDetails
       router.refresh();
     }
   };
+
+  const handleDownloadInvoice = async () => {
+  try {
+    await ordersApi.downloadInvoice(order.id, brand);
+  } catch (error) {
+    console.error('Invoice download failed:', error);
+  }
+};
 
   const canCancel = ['pending', 'processing'].includes(order.orderStatus);
 
@@ -69,6 +78,7 @@ export default function OrderDetailsClient({ order, theme, brand }: OrderDetails
               </button>
             )}
             <button
+              onClick={handleDownloadInvoice}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center space-x-2"
             >
               <Download size={16} />

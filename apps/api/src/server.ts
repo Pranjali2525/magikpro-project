@@ -30,6 +30,7 @@ import userCheckoutRoutes from './routes/userCheckout.routes';
 import userWishlistRoutes from './routes/userWishlist.routes';
 import userPasswordResetRoutes from './routes/userPasswordReset.routes';
 import homeRoutes from './routes/home.routes';
+import userOrderInvoiceRoutes from './routes/userOrderInvoice.routes';
 
 
 dotenv.config();
@@ -91,6 +92,7 @@ app.use('/api/checkout', userCheckoutRoutes);
 app.use('/api/wishlist', userWishlistRoutes);
 app.use('/api/password-reset', userPasswordResetRoutes);
 app.use('/api/home', homeRoutes);
+app.use('/api/invoice', userOrderInvoiceRoutes);
 
 
 const PORT = process.env.PORT || 5000;
