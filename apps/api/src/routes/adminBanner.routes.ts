@@ -13,7 +13,7 @@ const router = express.Router();
 
 // All admin banner routes require authentication
 router.use(protect);
-router.use(validateBrand);
+// router.use(validateBrand);
 
 router.get('/', getBanners);
 router.post('/', createBanner);
