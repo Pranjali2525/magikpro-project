@@ -1,4 +1,3 @@
-// contexts/UserContext.tsx
 "use client";
 
 import { createContext, useContext, useState, useEffect } from "react";
@@ -29,6 +28,8 @@ interface UserContextType {
   deleteUser: (id: string) => Promise<boolean>;
   searchUsers: (term: string) => void;
   filterByStatus: (status: string) => void;
+  goToPage: (page: number) => void;
+  setPageSize: (size: number) => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -58,9 +59,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (selectedBrand) {
-      fetchUsers(selectedBrand.name.toLowerCase());
+      fetchUsers(selectedBrand.name.toLowerCase(), 1);
     } else {
-      fetchUsers();
+      fetchUsers(undefined, 1);
     }
   }, [selectedBrand, searchTerm, statusFilter]);
 
@@ -116,6 +117,23 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       console.error("Error fetching users:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const goToPage = (page: number) => {
+    if (selectedBrand) {
+      fetchUsers(selectedBrand.name.toLowerCase(), page);
+    } else {
+      fetchUsers(undefined, page);
+    }
+  };
+
+  const setPageSize = (size: number) => {
+    setPagination(prev => ({ ...prev, limit: size, page: 1 }));
+    if (selectedBrand) {
+      fetchUsers(selectedBrand.name.toLowerCase(), 1);
+    } else {
+      fetchUsers(undefined, 1);
     }
   };
 
@@ -229,7 +247,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         toggleUserStatus,
         deleteUser,
         searchUsers,
-        filterByStatus
+        filterByStatus,
+        goToPage,
+        setPageSize
       }}
     >
       {children}

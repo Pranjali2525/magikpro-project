@@ -64,7 +64,7 @@ export default function HeroSlider({ banners, theme, autoPlayInterval = 5000 }: 
           transition={{ duration: 0.5 }}
           className="absolute inset-0"
         >
-          <div className="absolute inset-0 bg-black/40 z-10" />
+          <div className="absolute inset-0 z-10" />
           <img
             src={banner?.image}
             alt={banner?.title}
@@ -74,7 +74,7 @@ export default function HeroSlider({ banners, theme, autoPlayInterval = 5000 }: 
       </AnimatePresence>
 
       {/* Content */}
-      <div className="absolute inset-0 z-20 flex items-center">
+      {/* <div className="absolute inset-0 z-20 flex items-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <motion.div
             key={currentIndex}
@@ -106,7 +106,7 @@ export default function HeroSlider({ banners, theme, autoPlayInterval = 5000 }: 
             )}
           </motion.div>
         </div>
-      </div>
+      </div> */}
 
       {/* Navigation Buttons */}
       {banners.length > 1 && (

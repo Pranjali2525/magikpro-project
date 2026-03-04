@@ -9,17 +9,23 @@ import { ProductPreview } from '../../types/product';
 interface FeaturedProductsProps {
   products: FeaturedProduct[];
   theme: any;
+  limit?: number; 
 }
 
-export default function FeaturedProducts({ products, theme }: FeaturedProductsProps) {
+export default function FeaturedProducts({ 
+  products, 
+  theme, 
+  limit = 4 
+}: FeaturedProductsProps) {
   const isMagikPro = theme.name === 'magikpro';
 
   if (!products.length) {
     return null;
   }
 
-  // Convert FeaturedProduct to ProductPreview format
-  const productPreviews: ProductPreview[] = products.map(product => ({
+  const limitedProducts = products.slice(0, limit);
+
+  const productPreviews: ProductPreview[] = limitedProducts.map(product => ({
     id: product.id,
     name: product.name,
     slug: product.slug,
