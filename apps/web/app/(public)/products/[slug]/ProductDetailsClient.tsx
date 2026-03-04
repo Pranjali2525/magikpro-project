@@ -66,6 +66,11 @@ export default function ProductDetailsClient({
   const router = useRouter();
   const isMagikPro = theme.name === "magikpro";
   const primaryColor = theme.primary;
+  const availableStock = Math.max(0, Number(product.stock) || 0);
+  const stockStatusText =
+    availableStock > 0
+      ? `In Stock (${availableStock} available)`
+      : "Out of Stock";
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
@@ -111,7 +116,7 @@ export default function ProductDetailsClient({
         slug: product.slug,
         price: product.price,
         image: product.images?.[0],
-        inStock: product.stock > 0,
+        inStock: availableStock > 0,
       });
     }
 
@@ -204,6 +209,8 @@ export default function ProductDetailsClient({
                   <button
                     key={idx}
                     onClick={() => setSelectedImage(idx)}
+                    onMouseEnter={() => setSelectedImage(idx)}
+                    onFocus={() => setSelectedImage(idx)}
                     className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${
                       selectedImage === idx
                         ? `border-${isMagikPro ? "blue" : "emerald"}-500`
@@ -246,18 +253,16 @@ export default function ProductDetailsClient({
                   ₹{product.price}
                 </span>
               </div>
-              {product.stock > 0 ? (
+              {availableStock > 0 ? (
                 <div className="text-right">
-                  <p className="text-sm text-gray-500">Availability</p>
                   <span className="text-sm text-green-600 bg-green-50 px-4 py-2 rounded-full font-medium">
-                    In Stock ({product.stock} available)
+                    {stockStatusText}
                   </span>
                 </div>
               ) : (
                 <div className="text-right">
-                  <p className="text-sm text-gray-500">Availability</p>
                   <span className="text-sm text-red-600 bg-red-50 px-4 py-2 rounded-full font-medium">
-                    Out of Stock
+                    {stockStatusText}
                   </span>
                 </div>
               )}
@@ -294,9 +299,9 @@ export default function ProductDetailsClient({
             <div className="flex items-center space-x-4 pt-4">
               <button
                 onClick={handleAddToCart}
-                disabled={isAdding || product.stock === 0}
+                disabled={isAdding || availableStock === 0}
                 className={`flex-1 py-3 px-6 rounded-lg text-white font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2 ${
-                  product.stock === 0
+                  availableStock === 0
                     ? "bg-gray-400 cursor-not-allowed"
                     : isMagikPro
                       ? "bg-blue-600 hover:bg-blue-700"
@@ -309,7 +314,7 @@ export default function ProductDetailsClient({
                   <>
                     <ShoppingCart size={18} />
                     <span>
-                      {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
+                      {availableStock === 0 ? "Out of Stock" : "Add to Cart"}
                     </span>
                   </>
                 )}

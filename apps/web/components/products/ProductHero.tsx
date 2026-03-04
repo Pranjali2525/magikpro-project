@@ -8,10 +8,9 @@ interface ProductHeroProps {
   theme: any;
   onSearch?: (query: string) => void;
   onFilterToggle?: () => void;
-  totalProducts?: number;
 }
 
-export default function ProductHero({ theme, onSearch, onFilterToggle, totalProducts }: ProductHeroProps) {
+export default function ProductHero({ theme, onSearch, onFilterToggle }: ProductHeroProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleSearch = (e: React.FormEvent) => {
@@ -50,13 +49,6 @@ export default function ProductHero({ theme, onSearch, onFilterToggle, totalProd
           transition={{ duration: 0.6 }}
           className="text-center max-w-3xl mx-auto"
         >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Our <span style={{ color: theme.primary }}>Products</span>
-          </h1>
-          <p className="text-lg text-gray-600 mb-8">
-            Discover our premium collection of products
-          </p>
-
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="relative max-w-xl mx-auto">
             <input
@@ -69,13 +61,15 @@ export default function ProductHero({ theme, onSearch, onFilterToggle, totalProd
             <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
             
             <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center space-x-2">
-              <button
-                type="button"
-                onClick={onFilterToggle}
-                className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
-              >
-                <SlidersHorizontal size={18} className="text-gray-600" />
-              </button>
+              {onFilterToggle && (
+                <button
+                  type="button"
+                  onClick={onFilterToggle}
+                  className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
+                >
+                  <SlidersHorizontal size={18} className="text-gray-600" />
+                </button>
+              )}
               <button
                 type="submit"
                 className="px-6 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
@@ -84,13 +78,6 @@ export default function ProductHero({ theme, onSearch, onFilterToggle, totalProd
               </button>
             </div>
           </form>
-
-          {/* Total Products */}
-          {totalProducts !== undefined && (
-            <p className="text-sm text-gray-500 mt-4">
-              {totalProducts} products available
-            </p>
-          )}
         </motion.div>
       </div>
     </section>

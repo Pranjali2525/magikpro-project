@@ -232,8 +232,8 @@ export default function ProductCard({
         )}
 
         {/* Quick Action Buttons - Always Visible on Mobile, Appear on Hover for Desktop */}
-        <div className={`absolute bottom-3 left-3 right-3 flex gap-2 transition-all duration-300 z-20
-          ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-100 md:opacity-0 md:translate-y-2'}`}
+        <div className={`absolute bottom-2 left-3 right-3 flex gap-2 transition-all duration-300 z-20
+          ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-100 md:opacity-0 md:translate-y-1'}`}
         >
           <motion.button
             whileHover={{ scale: 1.03 }}
@@ -244,8 +244,8 @@ export default function ProductCard({
               ${product.stock <= 0 
                 ? 'bg-gray-400 cursor-not-allowed' 
                 : isMagikPro
-                  ? 'bg-blue-600 hover:bg-blue-700'
-                  : 'bg-emerald-600 hover:bg-emerald-700'
+                  ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+                  : 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer'
               } text-white transition-all`}
           >
             {isAdding ? (
