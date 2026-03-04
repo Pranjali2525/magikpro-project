@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useCartContext } from "../../lib/context/CartContext";
-import { useWishlistContext } from '../../lib/context/WishlistContext';
+import { useWishlistContext } from "../../lib/context/WishlistContext";
 import { usePathname } from "next/navigation";
 import {
   ShoppingCart,
@@ -164,24 +164,26 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
             {/* Desktop Right Icons - Hidden on mobile */}
             <div className="hidden md:flex items-center space-x-1">
               {/* Search */}
-              <button
+              {/* <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors`}
               >
                 <Search size={20} />
-              </button>
+              </button> */}
 
               {/* Wishlist */}
               <Link href="/wishlist">
-  <button className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}>
-    <Heart size={20} />
-    {wishlistCount > 0 && (
-      <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-        {wishlistCount}
-      </span>
-    )}
-  </button>
-</Link>
+                <button
+                  className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
+                >
+                  <Heart size={20} />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                      {wishlistCount}
+                    </span>
+                  )}
+                </button>
+              </Link>
 
               {/* Cart */}
               <Link
@@ -189,12 +191,14 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                 className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
               >
                 <ShoppingCart size={20} />
-                <span
-                  className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
-                  style={{ backgroundColor: primaryColor }}
-                >
-                  {itemCount}
-                </span>
+                {itemCount > 0 && (
+                  <span
+                    className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    {itemCount}
+                  </span>
+                )}
               </Link>
 
               {/* Profile Dropdown - NOW USING REAL AUTH STATE */}
@@ -448,15 +452,20 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                               Search
                             </span>
                           </button>
-                          <Link href="/wishlist" className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative">
-  <Heart size={22} className="text-gray-600 mb-1" />
-  <span className="text-xs text-gray-600">Wishlist</span>
-  {wishlistCount > 0 && (
-    <span className="absolute top-2 right-6 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-      {wishlistCount}
-    </span>
-  )}
-</Link>
+                          <Link
+                            href="/wishlist"
+                            className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative"
+                          >
+                            <Heart size={22} className="text-gray-600 mb-1" />
+                            <span className="text-xs text-gray-600">
+                              Wishlist
+                            </span>
+                            {wishlistCount > 0 && (
+                              <span className="absolute top-2 right-6 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                                {wishlistCount}
+                              </span>
+                            )}
+                          </Link>
                           <Link
                             href="/cart"
                             className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative"
