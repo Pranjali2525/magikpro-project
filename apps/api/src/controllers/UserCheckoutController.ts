@@ -363,6 +363,7 @@ export const placeCodOrder = async (
       items: cart.items.map((item : any) => ({
         productId: item.productId,
         name: item.name,
+        slug: item.slug,
         quantity: item.quantity,
         price: item.price,
         total: item.price * item.quantity,

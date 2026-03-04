@@ -1,12 +1,12 @@
-// app/users/page.tsx
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import Layout from "@/layouts/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { UserProvider, useUsers } from "../../contexts/UserContext";
 import UserTabs from "@/components/users/UserTabs";
 import UsersTable from "@/components/users/UsersTable";
+import Pagination from "@/components/ui/Pagination";
 
 function UsersContent() {
   const { 
@@ -18,6 +18,9 @@ function UsersContent() {
     setSelectedBrand,
     loading,
     error,
+    pagination,
+    goToPage,
+    setPageSize,
     updateUser,
     toggleUserStatus,
     deleteUser
@@ -89,12 +92,27 @@ function UsersContent() {
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
         ) : (
-          <UsersTable
-            users={users}
-            onStatusToggle={toggleUserStatus}
-            onDelete={deleteUser}
-            onUpdate={updateUser}
-          />
+          <>
+            <UsersTable
+              users={users}
+              onStatusToggle={toggleUserStatus}
+              onDelete={deleteUser}
+              onUpdate={updateUser}
+            />
+            
+            {/* Pagination */}
+            {pagination.total > 0 && (
+              <Pagination
+                currentPage={pagination.page}
+                totalPages={pagination.pages}
+                totalItems={pagination.total}
+                pageSize={pagination.limit}
+                onPageChange={goToPage}
+                onPageSizeChange={setPageSize}
+                showPageSize={true}
+              />
+            )}
+          </>
         )}
       </div>
     </Layout>
