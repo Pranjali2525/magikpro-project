@@ -98,16 +98,14 @@ export default function CartSummary({ cart, theme, onCheckout }: CartSummaryProp
           </button>
         </div>
         {!couponApplied && (
-          <p className="text-xs text-gray-500 mt-2">Try "SAVE10" for 10% off</p>
+          <p className="text-xs text-gray-500 mt-2">Have a promo code? Enter it above.</p>
         )}
       </div>
 
       {/* Checkout Button */}
       <button
         onClick={onCheckout}
-        className={`w-full py-3 px-4 rounded-lg text-white font-semibold transition-all transform hover:scale-[1.02] shadow-lg mb-4 flex items-center justify-center space-x-2 ${
-          isMagikPro ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'
-        }`}
+        className={`w-full py-3 px-4 rounded-lg text-white font-semibold transition-colors mb-4 flex items-center justify-center space-x-2 shadow-md ${isMagikPro ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
       >
         <span>Proceed to Checkout</span>
         <ArrowRight size={18} />
@@ -116,15 +114,15 @@ export default function CartSummary({ cart, theme, onCheckout }: CartSummaryProp
       {/* Features */}
       <div className="space-y-2 pt-4 border-t border-gray-200">
         <div className="flex items-center text-sm text-gray-600">
-          <Truck size={16} className="mr-2 text-gray-400" />
+          <Truck size={16} className="mr-2 text-gray-600" />
           <span>Free shipping on orders above ₹500</span>
         </div>
         <div className="flex items-center text-sm text-gray-600">
-          <Shield size={16} className="mr-2 text-gray-400" />
+          <Shield size={16} className="mr-2 text-gray-600" />
           <span>Secure payment & COD available</span>
         </div>
         <div className="flex items-center text-sm text-gray-600">
-          <Tag size={16} className="mr-2 text-gray-400" />
+          <Tag size={16} className="mr-2 text-gray-600" />
           <span>7 days easy returns</span>
         </div>
       </div>

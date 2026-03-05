@@ -382,12 +382,12 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
 
               {/* Slide-in Menu */}
               <motion.div
-                initial={{ x: "100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "100%" }}
-                transition={{ type: "tween", duration: 0.3 }}
-                className="fixed right-0 top-0 bottom-0 w-[85%] max-w-sm bg-white z-50 md:hidden shadow-xl"
-              >
+  initial={{ x: "100%" }}
+  animate={{ x: 0 }}
+  exit={{ x: "100%" }}
+  transition={{ type: "tween", duration: 0.3 }}
+  className="fixed right-0 top-0 h-screen w-[85%] max-w-sm bg-white z-50 md:hidden shadow-xl overflow-hidden"
+>
                 <div className="flex flex-col h-full">
                   {/* Mobile Menu Header */}
                   <div className="p-5 border-b border-gray-200">
