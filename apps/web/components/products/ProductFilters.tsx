@@ -1,182 +1,387 @@
 'use client';
 
 import { Category } from '../../types/product';
-import { X, ChevronDown, Filter } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { X, ChevronDown } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 
 interface ProductFiltersProps {
+  brand: string;
   categories: Category[];
-  selectedCategory?: string;
-  onCategoryChange: (categorySlug?: string) => void;
+  selectedCategories: string[];
+  selectedPrice?: string;
+  selectedRating?: string;
+  selectedAvailability?: string;
+  selectedSort?: string;
+  visibleProductsCount: number;
+  totalProductsCount: number;
+  onCategoryToggle: (categorySlug: string) => void;
+  onPricePresetChange: (pricePreset?: string) => void;
+  onRatingChange: (rating?: string) => void;
+  onAvailabilityChange: (availability?: string) => void;
+  onSortChange: (sortPreset?: string) => void;
+  onClearAll: () => void;
   onPriceChange: (min?: number, max?: number) => void;
-  theme: any;
-  isOpen: boolean;
-  onClose: () => void;
 }
 
 export default function ProductFilters({
+  brand,
   categories,
-  selectedCategory,
-  onCategoryChange,
+  selectedCategories,
+  selectedPrice,
+  selectedRating,
+  selectedAvailability,
+  selectedSort,
+  visibleProductsCount,
+  totalProductsCount,
+  onCategoryToggle,
+  onPricePresetChange,
+  onRatingChange,
+  onAvailabilityChange,
+  onSortChange,
+  onClearAll,
   onPriceChange,
-  theme,
-  isOpen,
-  onClose
 }: ProductFiltersProps) {
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const handleApplyPrice = () => {
-    const min = minPrice ? parseInt(minPrice) : undefined;
-    const max = maxPrice ? parseInt(maxPrice) : undefined;
-    onPriceChange(min, max);
-  };
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
 
-  const handleClearFilters = () => {
-    setMinPrice('');
-    setMaxPrice('');
-    onCategoryChange(undefined);
-    onPriceChange(undefined, undefined);
-  };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const categoryOptions = useMemo(() => {
+    if (brand.toLowerCase() === 'nutrinative') {
+      const fromApi = categories.map((item) => ({
+        label: item.name,
+        value: item.slug,
+      }));
+
+      const hasNut = fromApi.some((item) => item.label.toLowerCase() === 'nut' || item.value.toLowerCase() === 'nut');
+      if (!hasNut) {
+        fromApi.push({ label: 'Nut', value: 'nut' });
+      }
+
+      return fromApi;
+    }
+
+    const desired = ['Drink Mix', 'Supplements', 'Protein', 'Chocolate Flavour', 'Coffee Flavour'];
+
+    const normalize = (value: string) => value.toLowerCase().replace(/flavour/g, 'flavor').trim();
+
+    return desired.map((label) => {
+      const normalizedLabel = normalize(label);
+      const matched = categories.find((item) => normalize(item.name) === normalizedLabel);
+      return {
+        label,
+        value: matched?.slug || label.toLowerCase().replace(/\s+/g, '-'),
+      };
+    });
+  }, [brand, categories]);
+
+  const priceOptions = [
+    { label: '₹0 – ₹200', value: '0-200', min: 0, max: 200 },
+    { label: '₹200 – ₹500', value: '200-500', min: 200, max: 500 },
+    { label: '₹500 – ₹1000', value: '500-1000', min: 500, max: 1000 },
+    { label: 'Above ₹1000', value: '1000-plus', min: 1000, max: undefined },
+  ];
+
+  const ratingOptions = [
+    { label: '4★ & up', value: '4' },
+    { label: '3★ & up', value: '3' },
+    { label: '2★ & up', value: '2' },
+  ];
+
+  const availabilityOptions = [
+    { label: 'In Stock', value: 'in-stock' },
+    { label: 'Out of Stock', value: 'out-of-stock' },
+  ];
+
+  const sortOptions = [
+    { label: 'Newest', value: 'newest' },
+    { label: 'Price Low to High', value: 'price-low' },
+    { label: 'Price High to Low', value: 'price-high' },
+    { label: 'Best Selling', value: 'best-selling' },
+    { label: 'Top Rated', value: 'top-rated' },
+  ];
+
+  const selectedCategoryItems = categoryOptions.filter((item) => selectedCategories.includes(item.value));
+  const selectedCategoryLabel =
+    selectedCategoryItems.length === 0
+      ? undefined
+      : selectedCategoryItems.length === 1
+        ? selectedCategoryItems[0]?.label
+        : `${selectedCategoryItems.length} selected`;
+  const selectedPriceLabel = priceOptions.find((item) => item.value === selectedPrice)?.label;
+  const selectedRatingLabel = ratingOptions.find((item) => item.value === selectedRating)?.label;
+  const selectedAvailabilityLabel = availabilityOptions.find((item) => item.value === selectedAvailability)?.label;
+  const selectedSortLabel = sortOptions.find((item) => item.value === selectedSort)?.label;
+
+  const activeFiltersCount = [selectedCategories.length > 0, selectedPrice, selectedRating, selectedAvailability, selectedSort].filter(Boolean).length;
 
   return (
-    <>
-      {/* Mobile Filter Drawer */}
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-              onClick={onClose}
-            />
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'tween', duration: 0.3 }}
-              className="fixed right-0 top-0 bottom-0 w-80 bg-white z-50 lg:hidden overflow-y-auto"
+    <div className="sticky top-20 z-30 mb-2" ref={wrapperRef}>
+      <div className="bg-white py-3">
+        <div className="flex flex-col gap-2 pb-1 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3 overflow-x-auto sm:gap-4">
+            <DropdownPill
+              label="Category"
+              value={selectedCategoryLabel}
+              isOpen={openMenu === 'category'}
+              onToggle={() => setOpenMenu(openMenu === 'category' ? null : 'category')}
             >
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold">Filters</h3>
-                  <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full">
-                    <X size={20} />
-                  </button>
-                </div>
-                <FilterContent />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+              {categoryOptions.map((item) => (
+                <MenuItem
+                  key={item.value}
+                  active={selectedCategories.includes(item.value)}
+                  onClick={() => {
+                    onCategoryToggle(item.value);
+                  }}
+                >
+                  {item.label}
+                </MenuItem>
+              ))}
+            </DropdownPill>
 
-      {/* Desktop Sidebar */}
-      <div className="hidden lg:block w-64 shrink-0">
-        <div className="bg-white rounded-xl p-6 sticky top-24 border border-gray-200">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold flex items-center space-x-2">
-              <Filter size={18} />
-              <span>Filters</span>
-            </h3>
-            <button
-              onClick={handleClearFilters}
-              className="text-sm text-gray-500 hover:text-gray-700"
+            <DropdownPill
+              label="Price"
+              value={selectedPriceLabel}
+              isOpen={openMenu === 'price'}
+              onToggle={() => setOpenMenu(openMenu === 'price' ? null : 'price')}
             >
-              Clear All
-            </button>
+              {priceOptions.map((item) => (
+                <MenuItem
+                  key={item.value}
+                  active={selectedPrice === item.value}
+                  onClick={() => {
+                    onPricePresetChange(item.value);
+                    onPriceChange(item.min, item.max);
+                    setOpenMenu(null);
+                  }}
+                >
+                  {item.label}
+                </MenuItem>
+              ))}
+            </DropdownPill>
+
+            <DropdownPill
+              label="Rating"
+              value={selectedRatingLabel}
+              isOpen={openMenu === 'rating'}
+              onToggle={() => setOpenMenu(openMenu === 'rating' ? null : 'rating')}
+            >
+              {ratingOptions.map((item) => (
+                <MenuItem
+                  key={item.value}
+                  active={selectedRating === item.value}
+                  onClick={() => {
+                    onRatingChange(item.value);
+                    setOpenMenu(null);
+                  }}
+                >
+                  {item.label}
+                </MenuItem>
+              ))}
+            </DropdownPill>
+
+            <DropdownPill
+              label="Availability"
+              value={selectedAvailabilityLabel}
+              isOpen={openMenu === 'availability'}
+              onToggle={() => setOpenMenu(openMenu === 'availability' ? null : 'availability')}
+            >
+              {availabilityOptions.map((item) => (
+                <MenuItem
+                  key={item.value}
+                  active={selectedAvailability === item.value}
+                  onClick={() => {
+                    onAvailabilityChange(item.value);
+                    setOpenMenu(null);
+                  }}
+                >
+                  {item.label}
+                </MenuItem>
+              ))}
+            </DropdownPill>
+
+            <DropdownPill
+              label="Sort By"
+              value={selectedSortLabel}
+              isOpen={openMenu === 'sort'}
+              onToggle={() => setOpenMenu(openMenu === 'sort' ? null : 'sort')}
+            >
+              {sortOptions.map((item) => (
+                <MenuItem
+                  key={item.value}
+                  active={selectedSort === item.value}
+                  onClick={() => {
+                    onSortChange(item.value);
+                    setOpenMenu(null);
+                  }}
+                >
+                  {item.label}
+                </MenuItem>
+              ))}
+            </DropdownPill>
           </div>
-          <FilterContent />
+
+          <p className="shrink-0 text-xs text-gray-500 sm:text-sm">
+            Showing {visibleProductsCount} of {totalProductsCount} products
+          </p>
         </div>
+
+        {(activeFiltersCount > 0) && (
+          <div className="mt-3 rounded-xl bg-gray-50/70 p-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+            {selectedCategoryItems.map((item) => (
+              <Tag key={item.value} label={`Category: ${item.label}`} onRemove={() => onCategoryToggle(item.value)} />
+            ))}
+            {selectedPriceLabel && (
+              <Tag
+                label={`Price: ${selectedPriceLabel}`}
+                onRemove={() => {
+                  onPricePresetChange(undefined);
+                  onPriceChange(undefined, undefined);
+                }}
+              />
+            )}
+            {selectedRatingLabel && (
+              <Tag label={`Rating: ${selectedRatingLabel}`} onRemove={() => onRatingChange(undefined)} />
+            )}
+            {selectedAvailabilityLabel && (
+              <Tag label={`Availability: ${selectedAvailabilityLabel}`} onRemove={() => onAvailabilityChange(undefined)} />
+            )}
+            {selectedSortLabel && (
+              <Tag label={`Sort: ${selectedSortLabel}`} onRemove={() => onSortChange(undefined)} />
+            )}
+
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                onClick={onClearAll}
+                className="rounded-full border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+              >
+                Clear All Filters
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-    </>
+    </div>
   );
 
-  function FilterContent() {
-    return (
-      <div className="space-y-6">
-        {/* Categories */}
-        <div>
-          <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center justify-between w-full text-left"
-          >
-            <h4 className="font-medium text-gray-900">Categories</h4>
-            <ChevronDown size={16} className={`transform transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-          </button>
-          
-          <AnimatePresence>
-            {isExpanded && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="overflow-hidden"
-              >
-                <div className="pt-4 space-y-2">
-                  <button
-                    onClick={() => onCategoryChange(undefined)}
-                    className={`block w-full text-left px-3 py-2 rounded-lg transition-colors ${
-                      !selectedCategory ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-50'
-                    }`}
-                  >
-                    All Categories
-                  </button>
-                  {categories.map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => onCategoryChange(cat.slug)}
-                      className={`block w-full text-left px-3 py-2 rounded-lg transition-colors ${
-                        selectedCategory === cat.slug
-                          ? 'bg-blue-50 text-blue-600'
-                          : 'hover:bg-gray-50'
-                      }`}
-                    >
-                      {cat.name}
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+  function DropdownPill({
+    label,
+    value,
+    isOpen,
+    onToggle,
+    children,
+  }: {
+    label: string;
+    value?: string;
+    isOpen: boolean;
+    onToggle: () => void;
+    children: React.ReactNode;
+  }) {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
 
-        {/* Price Range */}
-        <div>
-          <h4 className="font-medium text-gray-900 mb-4">Price Range</h4>
-          <div className="space-y-3">
-            <div className="flex items-center space-x-2">
-              <input
-                type="number"
-                value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
-                placeholder="Min"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200"
-              />
-              <span>-</span>
-              <input
-                type="number"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-                placeholder="Max"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200"
-              />
-            </div>
-            <button
-              onClick={handleApplyPrice}
-              className={`w-full py-2 rounded-lg text-white font-medium transition-colors ${
-                theme.name === 'magikpro' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'
-              }`}
+    useLayoutEffect(() => {
+      if (!isOpen || !buttonRef.current) return;
+
+      const updatePosition = () => {
+        if (!buttonRef.current) return;
+        const rect = buttonRef.current.getBoundingClientRect();
+        const menuWidth = 224;
+        const viewportPadding = 8;
+        const maxLeft = window.innerWidth - menuWidth - viewportPadding;
+        const left = Math.min(Math.max(rect.left, viewportPadding), Math.max(maxLeft, viewportPadding));
+
+        setMenuPosition({ top: rect.bottom + 8, left });
+      };
+
+      updatePosition();
+      window.addEventListener('resize', updatePosition);
+      window.addEventListener('scroll', updatePosition, true);
+
+      return () => {
+        window.removeEventListener('resize', updatePosition);
+        window.removeEventListener('scroll', updatePosition, true);
+      };
+    }, [isOpen]);
+
+    return (
+      <div className="relative shrink-0">
+        <button
+          ref={buttonRef}
+          onClick={onToggle}
+          className={`flex min-w-max items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+            isOpen || value
+              ? 'border-gray-300 bg-gray-100 text-gray-800'
+              : 'border-transparent bg-transparent text-gray-600 hover:border-gray-200 hover:bg-gray-50 hover:text-gray-800'
+          }`}
+        >
+          <span>{value ? `${label}: ${value}` : label}</span>
+          <ChevronDown size={15} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.16 }}
+              className="fixed z-40 w-56 overflow-hidden rounded-xl border border-white/50 bg-white/40 shadow-xl backdrop-blur-md"
+              style={{ top: menuPosition.top, left: menuPosition.left }}
             >
-              Apply
-            </button>
-          </div>
-        </div>
+              <div className="max-h-64 overflow-auto py-1">{children}</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
+    );
+  }
+
+  function MenuItem({
+    children,
+    active,
+    onClick,
+  }: {
+    children: React.ReactNode;
+    active: boolean;
+    onClick: () => void;
+  }) {
+    return (
+      <button
+        onClick={onClick}
+        className={`block w-full px-4 py-2 text-left text-sm transition-colors ${
+          active ? 'bg-blue-50 font-medium text-blue-600' : 'text-gray-700 hover:bg-gray-50'
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <span>{children}</span>
+          {active && <span className="text-blue-600">✓</span>}
+        </div>
+      </button>
+    );
+  }
+
+  function Tag({ label, onRemove }: { label: string; onRemove: () => void }) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700">
+        {label}
+        <button onClick={onRemove} className="rounded-full p-0.5 hover:bg-gray-200" aria-label={`Remove ${label}`}>
+          <X size={13} />
+        </button>
+      </span>
     );
   }
 }
