@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { CartItem } from '../../types/cart';
-import Link from 'next/link';
-import { Minus, Plus, Trash2, ImageOff } from 'lucide-react';
-import { useState } from 'react';
-import { useCartContext } from '../../lib/context/CartContext';
-import { useDebounce } from '../../lib/hooks/useDebounce';
-import { useEffect } from 'react';
-import Image from 'next/image';
+import { CartItem } from "../../types/cart";
+import Link from "next/link";
+import { Minus, Plus, Trash2, ImageOff } from "lucide-react";
+import { useState } from "react";
+import { useCartContext } from "../../lib/context/CartContext";
+import { useDebounce } from "../../lib/hooks/useDebounce";
+import { useEffect } from "react";
+import Image from "next/image";
 
 interface CartItemProps {
   item: CartItem;
@@ -18,18 +18,16 @@ export default function CartItemComponent({ item, theme }: CartItemProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [imageError, setImageError] = useState(false);
   const { updateQuantity, removeFromCart } = useCartContext();
-  const isMagikPro = theme.name === 'magikpro';
+  const isMagikPro = theme.name === "magikpro";
 
   const [localQuantity, setLocalQuantity] = useState(item.quantity);
-const debouncedQuantity = useDebounce(localQuantity, 500);
+  const debouncedQuantity = useDebounce(localQuantity, 500);
 
-
-useEffect(() => {
-  if (debouncedQuantity !== item.quantity) {
-    updateQuantity(item.productId, debouncedQuantity);
-  }
-}, [debouncedQuantity]);
-
+  useEffect(() => {
+    if (debouncedQuantity !== item.quantity) {
+      updateQuantity(item.productId, debouncedQuantity);
+    }
+  }, [debouncedQuantity]);
 
   const handleRemove = async () => {
     setIsDeleting(true);
@@ -38,10 +36,10 @@ useEffect(() => {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 py-4 border-b border-gray-200 last:border-0">
+    <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-white border border-gray-200 rounded-lg">
       {/* Product Image */}
       <Link href={`/products/${item.slug}`} className="shrink-0">
-        <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-100 rounded-lg overflow-hidden">
+        <div className="w-28 h-28 sm:w-32 sm:h-32 bg-gray-100 rounded-lg overflow-hidden">
           {item.image && !imageError ? (
             <img
               src={item.image}
@@ -64,39 +62,43 @@ useEffect(() => {
             {item.name}
           </h3>
         </Link>
-        <p className="text-sm text-gray-500 mt-1">Unit Price: ₹{item.price}</p>
+        <p className="text-sm text-gray-600 mt-1">₹{item.price}</p>
       </div>
 
       {/* Quantity Controls */}
       <div className="flex items-center space-x-2">
         <button
-          onClick={() => setLocalQuantity(q => Math.max(1, q - 1))}
+          onClick={() => setLocalQuantity((q) => Math.max(1, q - 1))}
           disabled={item.quantity <= 1}
-          className="p-1.5 rounded-full border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-md hover:bg-gray-50 hover:border-gray-400 disabled:opacity-40 disabled:hover:bg-white transition-colors"
         >
-          <Minus size={16} />
+          <Minus size={16} strokeWidth={2.5} />
         </button>
-        
-        <span className="w-12 text-center font-medium">{localQuantity}</span>
-        
+
+        <span className="w-10 text-center font-medium text-gray-900">
+          {localQuantity}
+        </span>
+
         <button
-         onClick={() => setLocalQuantity(q => q + 1)}
-          className="p-1.5 rounded-full border border-gray-300 hover:bg-gray-100 transition-colors"
+          onClick={() => setLocalQuantity((q) => q + 1)}
+          className="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-md hover:bg-gray-50 hover:border-gray-400 transition-colors"
         >
-          <Plus size={16} />
+          <Plus size={16} strokeWidth={2.5} />
         </button>
       </div>
 
       {/* Price & Remove */}
-      <div className="flex items-center space-x-4">
-        <span className="text-lg font-bold text-gray-900 min-w-20 text-right">
-          ₹{item.price * item.quantity}
+      <div className="flex items-center justify-between sm:justify-end gap-6 sm:gap-8 w-full sm:w-auto">
+        {/* Price stays left or centered on mobile, right on desktop */}
+        <span className="text-lg font-semibold text-gray-900 whitespace-nowrap">
+          ₹{(item.price * item.quantity).toLocaleString("en-IN")}
         </span>
-        
+
+        {/* Trash moved away */}
         <button
           onClick={handleRemove}
           disabled={isDeleting}
-          className="p-2 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50"
+          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-40"
         >
           <Trash2 size={18} />
         </button>
