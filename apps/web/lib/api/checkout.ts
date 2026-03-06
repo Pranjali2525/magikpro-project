@@ -32,21 +32,21 @@ api.interceptors.request.use((config) => {
 });
 
 export const checkoutApi = {
-  createRazorpayOrder: async (brand: string): Promise<CreateRazorpayOrderResponse> => {
-    const response = await api.post('/checkout/razorpay/create', {}, {
+  createRazorpayOrder: async (brand: string,promoCode?: string): Promise<CreateRazorpayOrderResponse> => {
+    const response = await api.post('/checkout/razorpay/create', {promoCode}, {
       headers: { 'x-brand': brand }
     });
     return response.data;
   },
 
-  placeCodOrder: async (data: PlaceOrderInput, brand: string): Promise<PlaceOrderResponse> => {
+  placeCodOrder: async (data: PlaceOrderInput & { promoCode?: string }, brand: string): Promise<PlaceOrderResponse> => {
     const response = await api.post('/checkout/cod', data, {
       headers: { 'x-brand': brand }
     });
     return response.data;
   },
 
-  verifyRazorpayPayment: async (data: VerifyPaymentInput, brand: string): Promise<PlaceOrderResponse> => {
+  verifyRazorpayPayment: async (data: VerifyPaymentInput & { appliedPromo?: any }, brand: string): Promise<PlaceOrderResponse> => {
     const response = await api.post('/checkout/razorpay/verify', data, {
       headers: { 'x-brand': brand }
     });

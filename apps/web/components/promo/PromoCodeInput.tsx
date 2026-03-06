@@ -8,7 +8,11 @@ import { promoApi } from '../../lib/api/promos';
 interface PromoCodeInputProps {
   brand: string;
   cartTotal: number;
-  onApply: (discount: number, finalTotal: number) => void;
+  onApply: (discount: number, finalTotal: number, promoData: {
+    code: string;
+    discountType: string;
+    discountValue: number;
+  }) => void;  // ✅ Update to accept 3 arguments
   theme?: any;
 }
 
@@ -40,7 +44,15 @@ export default function PromoCodeInput({ brand, cartTotal, onApply, theme }: Pro
         setAppliedCode(code.toUpperCase());
         setSuccess(response.message || 'Promo code applied!');
         setDiscountInfo(response.data);
-        onApply(response.data.discountAmount, response.data.finalTotal);
+        onApply(
+    response.data.discountAmount, 
+    response.data.finalTotal,
+    {
+      code: response.data.code,
+      discountType: response.data.discountType,
+      discountValue: response.data.discountValue
+    }
+  );
         setCode('');
         
         // Auto-hide success after 3 seconds
@@ -58,7 +70,11 @@ export default function PromoCodeInput({ brand, cartTotal, onApply, theme }: Pro
   const handleRemove = () => {
     setAppliedCode('');
     setDiscountInfo(null);
-    onApply(0, cartTotal);
+    onApply(0, cartTotal,{
+    code: '',
+    discountType: 'fixed',
+    discountValue: 0
+  });
   };
 
   return (
@@ -122,6 +138,7 @@ export default function PromoCodeInput({ brand, cartTotal, onApply, theme }: Pro
       <AnimatePresence>
         {error && (
           <motion.div
+            key="error-message"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -134,6 +151,7 @@ export default function PromoCodeInput({ brand, cartTotal, onApply, theme }: Pro
 
         {success && (
           <motion.div
+            key="success-message"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}

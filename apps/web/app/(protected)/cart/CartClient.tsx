@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Cart } from "../../../types/cart";
 import { useCartContext } from "../../../lib/context/CartContext";
 import CartItemComponent from "../../../components/cart/CartItem";
@@ -24,6 +24,26 @@ export default function CartClient({
 }: CartClientProps) {
   const { cart, items, isLoading, refreshCart } = useCartContext();
   const router = useRouter();
+
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountAmount: number;
+    discountType: string;
+    discountValue: number;
+  } | null>(null);
+
+  const handleApplyPromo = (discountAmount: number, finalTotal: number, promoData: any) => {
+    setAppliedPromo({
+      code: promoData.code,
+      discountAmount,
+      discountType: promoData.discountType,
+      discountValue: promoData.discountValue
+    });
+  };
+
+  const handleRemovePromo = () => {
+    setAppliedPromo(null);
+  };
 
   const handleCheckout = () => {
     router.push("/checkout");
@@ -81,6 +101,10 @@ export default function CartClient({
               cart={cart}
               theme={theme}
               onCheckout={handleCheckout}
+              brand={brand}
+              appliedPromo={appliedPromo}
+              onApplyPromo={handleApplyPromo}
+              onRemovePromo={handleRemovePromo}
             />
           </div>
         </div>

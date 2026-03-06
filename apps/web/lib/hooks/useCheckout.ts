@@ -37,7 +37,10 @@ export function useCheckout() {
     });
   };
 
-  const initializeRazorpayPayment = async (selectedAddress: Address) => {
+  const initializeRazorpayPayment = async (
+    selectedAddress: Address,
+    appliedPromo?: { code: string; discountAmount: number } | null
+  ) => {
     try {
       setIsLoading(true);
       setError(null);
@@ -48,7 +51,7 @@ export function useCheckout() {
         return;
       }
 
-      const response = await checkoutApi.createRazorpayOrder(brand);
+      const response = await checkoutApi.createRazorpayOrder(brand,appliedPromo?.code);
       
       if (response.status !== 'success' || !response.data) {
         setError('Failed to create order');
@@ -72,6 +75,7 @@ export function useCheckout() {
               razorpay_order_id: paymentResponse.razorpay_order_id,
               razorpay_payment_id: paymentResponse.razorpay_payment_id,
               razorpay_signature: paymentResponse.razorpay_signature,
+              appliedPromo: appliedPromo
             }, brand);
 
             if (verifyResponse.status === 'success' && verifyResponse.data) {
@@ -93,6 +97,7 @@ export function useCheckout() {
         },
         notes: {
           address: selectedAddress.addressLine1,
+          promoCode: appliedPromo?.code || ''
         },
         theme: {
           color: brand === 'magikpro' ? '#3B82F6' : '#10B981',
@@ -114,7 +119,11 @@ export function useCheckout() {
     }
   };
 
-  const placeCodOrder = async (selectedAddress: Address, notes?: string) => {
+  const placeCodOrder = async (
+    selectedAddress: Address, 
+    notes?: string,
+    appliedPromo?: { code: string; discountAmount: number } | null
+  ) => {
     try {
       setIsLoading(true);
       setError(null);
@@ -123,6 +132,7 @@ export function useCheckout() {
         addressId: selectedAddress.id,
         paymentMethod: 'cod' as const,
         notes,
+        promoCode: appliedPromo?.code 
       };
 
       const response = await checkoutApi.placeCodOrder(orderData, brand);
