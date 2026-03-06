@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
-import Category from "../models/categoryModel";
+import Category from "../models/CategoryModel";
 
 
 export const createCategory = async (req: Request, res: Response) => {

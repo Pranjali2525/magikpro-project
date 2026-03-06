@@ -57,33 +57,11 @@ export default function ProductFilters({
   }, []);
 
   const categoryOptions = useMemo(() => {
-    if (brand.toLowerCase() === 'nutrinative') {
-      const fromApi = categories.map((item) => ({
-        label: item.name,
-        value: item.slug,
-      }));
-
-      const hasNut = fromApi.some((item) => item.label.toLowerCase() === 'nut' || item.value.toLowerCase() === 'nut');
-      if (!hasNut) {
-        fromApi.push({ label: 'Nut', value: 'nut' });
-      }
-
-      return fromApi;
-    }
-
-    const desired = ['Drink Mix', 'Supplements', 'Protein', 'Chocolate Flavour', 'Coffee Flavour'];
-
-    const normalize = (value: string) => value.toLowerCase().replace(/flavour/g, 'flavor').trim();
-
-    return desired.map((label) => {
-      const normalizedLabel = normalize(label);
-      const matched = categories.find((item) => normalize(item.name) === normalizedLabel);
-      return {
-        label,
-        value: matched?.slug || label.toLowerCase().replace(/\s+/g, '-'),
-      };
-    });
-  }, [brand, categories]);
+    return categories.map((item) => ({
+     label: item.name,
+     value: item.slug,
+    }));
+  }, [categories]);
 
   const priceOptions = [
     { label: '₹0 – ₹200', value: '0-200', min: 0, max: 200 },
