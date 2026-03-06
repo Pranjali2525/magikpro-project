@@ -8,17 +8,13 @@ import {
   ProductFilter,
 } from "../../../types/product";
 import { productApi } from "../../../lib/api/product";
+import { categoryApi } from "../../../lib/api/category"; 
 import ProductHero from "../../../components/products/ProductHero";
 import ProductGrid from "../../../components/products/ProductGrid";
 import ProductFilters from "../../../components/products/ProductFilters";
 import ProductPagination from "../../../components/products/ProductPagination";
 import { useDebounce } from "../../../lib/hooks/useDebounce";
 
-const LOCAL_KEYWORD_FILTERS: Record<string, string[]> = {
-  "chocolate-flavour": ["chocolate"],
-  "coffee-flavour": ["coffee"],
-};
-const LOCAL_FILTER_KEYS = Object.keys(LOCAL_KEYWORD_FILTERS);
 
 interface ProductsClientProps {
   initialProducts: ProductPreview[];
@@ -37,6 +33,7 @@ export default function ProductsClient({
 }: ProductsClientProps) {
   const [products, setProducts] = useState(initialProducts);
   const [pagination, setPagination] = useState(initialPagination);
+  const [categories, setCategories] = useState<Category[]>(initialCategories); 
   const [isLoading, setIsLoading] = useState(false);
   const [filters, setFilters] = useState<ProductFilter>({});
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -46,6 +43,23 @@ export default function ProductsClient({
   const [selectedSort, setSelectedSort] = useState<string>();
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 500);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      
+      try {
+        const fetchedCategories = await categoryApi.getCategories(brand);
+        if (fetchedCategories.length > 0) {
+          setCategories(fetchedCategories);
+        }
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+      }
+    };
+
+    fetchCategories();
+  }, [brand]);
+
 
   const fetchProducts = async () => {
     setIsLoading(true);
@@ -91,12 +105,10 @@ export default function ProductsClient({
         ? prev.filter((item) => item !== categorySlug)
         : [...prev, categorySlug];
 
-      const serverCategorySelections = next.filter((item) => !LOCAL_FILTER_KEYS.includes(item));
-      const shouldUseServerCategory = next.length === 1 && serverCategorySelections.length === 1;
 
       setFilters((existing) => ({
         ...existing,
-        category: shouldUseServerCategory ? serverCategorySelections[0] : undefined,
+        category: next.length === 1 ? next[0] : undefined,
       }));
       setPagination((existing) => ({ ...existing, page: 1 }));
 
@@ -161,18 +173,8 @@ export default function ProductsClient({
 
     if (selectedCategories.length > 0) {
       filtered = filtered.filter((product) => {
-        const content = `${product.name} ${product.description} ${product.category?.name || ""}`.toLowerCase();
         const productCategorySlug = product.category?.slug?.toLowerCase() || "";
-        const productCategoryName = product.category?.name?.toLowerCase() || "";
-
-        return selectedCategories.some((selected) => {
-          const keywords = LOCAL_KEYWORD_FILTERS[selected];
-          if (keywords) {
-            return keywords.some((keyword) => content.includes(keyword));
-          }
-
-          return productCategorySlug === selected || productCategoryName === selected.replace(/-/g, " ");
-        });
+        return selectedCategories.some((selected) => productCategorySlug === selected);
       });
     }
 
@@ -206,7 +208,7 @@ export default function ProductsClient({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <ProductFilters
           brand={brand}
-          categories={initialCategories}
+          categories={categories}
           selectedCategories={selectedCategories}
           selectedPrice={selectedPrice}
           selectedRating={selectedRating}
