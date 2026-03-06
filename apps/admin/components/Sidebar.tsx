@@ -23,7 +23,8 @@ const menu = [
     { name: "Orders", href: "/orders", icon: ShoppingCart },
     { name: "Blogs", href: "/blogs", icon: Newspaper },
     { name: "Leads", href: "/leads", icon: Users },
-    { name: "Users", href: "/users", icon: UserCircle }
+    { name: "Users", href: "/users", icon: UserCircle },
+    { name: "Promotions", href: "/promotions", icon: Newspaper }
 ];
 
 export default function Sidebar() {

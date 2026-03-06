@@ -17,6 +17,9 @@ import adminDashboardRoutes from "./routes/adminDashboard.routes";
 import adminLeadRoutes from "./routes/adminLead.routes";
 import adminEmailSettingsRoutes from './routes/adminEmailSettings.routes';
 import adminBannerRoutes from './routes/adminBanner.routes';
+import adminPromoRoutes from "./routes/adminPromo.routes";
+import adminAnnouncementRoutes from "./routes/adminAnnouncement.routes";
+import adminSettingsRoutes from "./routes/adminSettings.routes";
 
 import userMyOrderRoutes from './routes/userMyOrder.routes';
 import userBlogRoutes from "./routes/userBlog.routes";
@@ -32,6 +35,7 @@ import userPasswordResetRoutes from './routes/userPasswordReset.routes';
 import homeRoutes from './routes/home.routes';
 import userOrderInvoiceRoutes from './routes/userOrderInvoice.routes';
 import userCategoryRoutes from './routes/userCategory.routes';
+import userPromoRoutes from "./routes/userPromo.routes";
 
 
 dotenv.config();
@@ -80,6 +84,9 @@ app.use("/api/admin/dashboard", adminDashboardRoutes);
 app.use("/api/admin/leads", adminLeadRoutes);
 app.use('/api/admin/email-settings', adminEmailSettingsRoutes);
 app.use('/api/admin/banners', adminBannerRoutes);
+app.use("/api/admin/promos", adminPromoRoutes);
+app.use("/api/admin/announcements", adminAnnouncementRoutes);
+app.use("/api/admin/settings", adminSettingsRoutes);
 
 app.use('/api/orders', userMyOrderRoutes);
 app.use("/api/blogs", userBlogRoutes)
@@ -95,6 +102,7 @@ app.use('/api/password-reset', userPasswordResetRoutes);
 app.use('/api/home', homeRoutes);
 app.use('/api/invoice', userOrderInvoiceRoutes);
 app.use('/api/public/categories', userCategoryRoutes);
+app.use("/api/promos", userPromoRoutes);
 
 
 const PORT = process.env.PORT || 5000;
