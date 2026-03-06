@@ -7,6 +7,7 @@ import { LeadProvider, useLeads } from "../../contexts/LeadContext";
 import LeadTabs from "@/components/leads/LeadTabs";
 import LeadTable from "@/components/leads/LeadTable";
 import Pagination from "@/components/ui/Pagination";
+import ImportLeadsModal from "@/components/leads/ImportLeadsModal";
 
 function LeadsContent() {
   const { 
@@ -25,8 +26,10 @@ function LeadsContent() {
     addNote,
     convertLead,
     deleteLead,
-    fetchLeads
+    fetchLeads,
   } = useLeads();
+
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
   // Calculate counts for tabs
   const totalCounts = {
@@ -42,6 +45,16 @@ function LeadsContent() {
     fetchLeads();
   }
 };
+
+
+const handleImport = () => {
+    setImportModalOpen(true);
+  };
+
+  const handleImportSuccess = () => {
+    // Refresh the leads list
+      refreshLeads();
+  };
 
 
   return (
@@ -108,8 +121,17 @@ function LeadsContent() {
             onConvert={convertLead}
             onDelete={deleteLead}
             onUpdate={refreshLeads}
+            onImport={handleImport}           
           />
         )}
+
+   
+        <ImportLeadsModal
+          isOpen={importModalOpen}
+          onClose={() => setImportModalOpen(false)}
+          onSuccess={handleImportSuccess}
+        />
+     
 
         {pagination.total > 0 && (
       <Pagination

@@ -1,4 +1,5 @@
 import express from "express";
+import multer from "multer";
 import {
   getLeads,
   getLeadById,
@@ -12,15 +13,26 @@ import {
   exportLeadsCSV,
   getLeadStats
 } from "../controllers/AdminLeadController";
+import {
+  importLeads,
+  downloadSampleCSV
+} from "../controllers/AdminLeadImportController";
 import { protect } from "../middleware/adminAuth.middleware";
 
 const router = express.Router();
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 } 
+});
 
 router.use(protect);
 
 router.get("/stats", getLeadStats);
 
 router.get("/export/csv", exportLeadsCSV);
+
+router.get("/sample-csv", downloadSampleCSV);
+router.post("/import", upload.single('file'), importLeads);
 
 router.route("/")
   .get(getLeads);

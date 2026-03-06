@@ -153,5 +153,29 @@ export const leadService = {
       }
     });
     return response.json();
+  },
+
+  importLeads: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch(`${API_URL}/leads/import`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${getToken()}`
+      },
+      body: formData
+    });
+    return response.json();
+  },
+
+  // Download sample CSV template
+  downloadSampleCSV: async () => {
+    const response = await fetch(`${API_URL}/leads/sample-csv`, {
+      headers: {
+        Authorization: `Bearer ${getToken()}`
+      }
+    });
+    return response.blob();
   }
 };
