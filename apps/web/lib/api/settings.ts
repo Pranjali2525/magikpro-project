@@ -1,0 +1,21 @@
+import axios from 'axios';
+import { SettingsResponse } from '../../types/settings';
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+export const settingsApi = {
+  // Get site settings for current brand
+  getSettings: async (brand: string): Promise<SettingsResponse> => {
+    const response = await api.get('/public/settings', {
+      headers: { 'x-brand': brand }
+    });
+    return response.data;
+  },
+};
