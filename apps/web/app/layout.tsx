@@ -3,6 +3,7 @@ import { getTheme } from "../lib/getTheme";
 import { AuthProvider } from "../lib/context/AuthContext";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import AnnouncementBar from "../components/announcements/AnnouncementBar"; 
 import { CartProvider } from "../lib/context/CartContext";
 import { WishlistProvider } from '../lib/context/WishlistContext';
 import "./globals.css";
@@ -23,7 +24,13 @@ export default async function RootLayout({
         <AuthProvider brand={brand}>
           <CartProvider>
           <WishlistProvider>
-          <Navbar brand={brand} theme={theme} displayName={displayName} />
+            <div className="fixed top-0 left-0 right-0 z-50">
+                  <AnnouncementBar brand={brand} />
+                  <Navbar brand={brand} theme={theme} displayName={displayName} />
+                </div>
+          {/* <AnnouncementBar brand={brand} />
+          <Navbar brand={brand} theme={theme} displayName={displayName} /> */}
+          <div className="h-25"></div>
           <main>{children}</main>
           <Footer brand={brand} theme={theme} displayName={displayName} />
           </WishlistProvider>

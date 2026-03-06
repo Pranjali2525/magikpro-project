@@ -36,6 +36,8 @@ import homeRoutes from './routes/home.routes';
 import userOrderInvoiceRoutes from './routes/userOrderInvoice.routes';
 import userCategoryRoutes from './routes/userCategory.routes';
 import userPromoRoutes from "./routes/userPromo.routes";
+import userAnnouncementRoutes from './routes/userAnnouncement.routes';
+import userSettingsRoutes from './routes/userSiteSettings.routes';
 
 
 dotenv.config();
@@ -102,7 +104,9 @@ app.use('/api/password-reset', userPasswordResetRoutes);
 app.use('/api/home', homeRoutes);
 app.use('/api/invoice', userOrderInvoiceRoutes);
 app.use('/api/public/categories', userCategoryRoutes);
-app.use("/api/promos", userPromoRoutes);
+app.use('/api/public/announcements', userAnnouncementRoutes);
+app.use('/api/public/promos', userPromoRoutes);
+app.use('/api/public/settings', userSettingsRoutes);
 
 
 const PORT = process.env.PORT || 5000;
