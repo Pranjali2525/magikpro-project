@@ -13,7 +13,7 @@ interface LeadTableProps {
   onConvert: (id: string) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
   onUpdate?: () => void; 
-  selectedBrandId?: string;
+  onImport?: () => void; 
 }
 
 export default function LeadTable({
@@ -22,7 +22,8 @@ export default function LeadTable({
   onAddNote,
   onConvert,
   onDelete,
-  onUpdate, 
+  onUpdate,
+  onImport,
 }: LeadTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("");
@@ -154,6 +155,17 @@ export default function LeadTable({
                 />
               </svg>
             </div>
+
+            <button
+                onClick={onImport}
+                className="flex items-center space-x-2 px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-50"
+                title="Import Leads"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12" />
+                </svg>
+                <span>Import</span>
+              </button>
 
             {/* Export Button */}
             <button
@@ -428,11 +440,11 @@ export default function LeadTable({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t bg-gray-50">
+        {/* <div className="px-6 py-4 border-t bg-gray-50">
           <div className="text-sm text-gray-600">
             Showing {filteredLeads.length} of {leads.length} leads
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Modals */}

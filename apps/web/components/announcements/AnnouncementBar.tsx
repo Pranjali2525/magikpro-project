@@ -44,12 +44,12 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
         }}
       >
         <div className="absolute right-2 top-1/2 transform -translate-y-1/2 z-10 flex space-x-1">
-          <button
+          {/* <button
             onClick={() => setIsVisible(false)}
             className="p-1 hover:bg-black/10 rounded-full transition-colors"
           >
             <X size={16} />
-          </button>
+          </button> */}
         </div>
 
         <div className="marquee-container overflow-hidden whitespace-nowrap">
@@ -138,12 +138,12 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
         )}
 
         {/* Close button */}
-        <button
+        {/* <button
           onClick={() => setIsVisible(false)}
           className="absolute right-4 top-1/2 transform -translate-y-1/2 p-1 hover:bg-black/10 rounded-full transition-colors"
         >
           <X size={16} />
-        </button>
+        </button> */}
       </motion.div>
     </AnimatePresence>
   );
