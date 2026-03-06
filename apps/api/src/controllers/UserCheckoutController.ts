@@ -4,6 +4,8 @@ import Order from '../models/OrderModel';
 import Cart from '../models/CartModel';
 import Address from '../models/AddressModel';
 import Product from '../models/ProductModel';
+import PromoCode from '../models/PromoCodeModel'
+import SiteSettings from '../models/SiteSettingsModel';
 import { razorpayService } from '../services/razorpay.service';
 import { AuthRequest, CreateOrderInput, VerifyPaymentInput } from '../types/checkout.types';
 import emailService from '../services/email.service';
@@ -25,11 +27,31 @@ const formatOrder = (order: any): any => ({
   createdAt: order.createdAt,
 });
 
+const getSiteSettings = async (brandId: string) => {
+  let settings = await SiteSettings.findOne({ brandId });
+  
+  // Create default settings if not exists
+  if (!settings) {
+    settings = await SiteSettings.create({
+      brandId,
+      freeShippingEnabled: false,
+      freeShippingMinAmount: 500,
+      taxEnabled: true,
+      taxRate: 5, // Default 5% GST
+      currency: 'INR',
+      currencySymbol: '₹'
+    });
+  }
+  
+  return settings;
+};
+
 // ==================== CREATE RAZORPAY ORDER ====================
 export const createRazorpayOrder = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user?.id;
     const brandId = req.brand?.id;
+    const { promoCode } = req.body;
 
     if (!userId || !brandId) {
       return res.status(401).json({
@@ -48,11 +70,40 @@ export const createRazorpayOrder = async (req: AuthRequest, res: Response) => {
       });
     }
 
+    const settings = await getSiteSettings(brandId);
+
     // Calculate total
     const subtotal = cart.subtotal;
-    const tax = Math.round(subtotal * 0.18); // 18% GST
-    const shippingCost = subtotal > 500 ? 0 : 40;
-    const totalAmount = subtotal + tax + shippingCost;
+    const tax = settings.taxEnabled ? Math.round(subtotal * settings.taxRate / 100) : 0;
+    const shippingCost = (settings.freeShippingEnabled && subtotal >= settings.freeShippingMinAmount) ? 0  : 40;
+    let totalAmount = subtotal + tax + shippingCost;
+
+    let discountAmount = 0;
+    if (promoCode) {
+      // Validate promo code
+      const promo = await PromoCode.findOne({
+        code: promoCode.toUpperCase(),
+        brandId,
+        status: 'active',
+        startDate: { $lte: new Date() },
+        endDate: { $gte: new Date() }
+      });
+
+      if (promo) {
+        // Calculate discount
+        if (promo.discountType === 'percentage') {
+          discountAmount = (subtotal * promo.discountValue) / 100;
+          if (promo.maxDiscountAmount && discountAmount > promo.maxDiscountAmount) {
+            discountAmount = promo.maxDiscountAmount;
+          }
+        } else {
+          discountAmount = promo.discountValue;
+        }
+        
+        // Apply discount to total
+        totalAmount = subtotal + tax + shippingCost - discountAmount;
+      }
+    }
 
     // Create Razorpay order
     const razorpayOrder = await razorpayService.createOrder(
@@ -73,7 +124,10 @@ export const createRazorpayOrder = async (req: AuthRequest, res: Response) => {
           subtotal,
           tax,
           shippingCost,
+          discount: discountAmount,
           total: totalAmount,
+          taxRate: settings.taxRate,
+          taxEnabled: settings.taxEnabled
         }
       }
     });
@@ -99,7 +153,7 @@ export const placeRazorpayOrder = async (
     const userId = req.user?.id;
     const brandId = req.brand?.id;
     const brandSlug = req.brand?.slug;
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderId } = req.body;
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderId, appliedPromo } = req.body;
 
     if (!userId || !brandId || !brandSlug) {
       await session.abortTransaction();
@@ -157,11 +211,34 @@ export const placeRazorpayOrder = async (
       });
     }
 
+    const settings = await getSiteSettings(brandId);
+
     // Calculate totals
     const subtotal = cart.subtotal;
-    const tax = Math.round(subtotal * 0.18);
-    const shippingCost = subtotal > 500 ? 0 : 40;
-    const totalAmount = subtotal + tax + shippingCost;
+    const tax = settings.taxEnabled ? Math.round(subtotal * settings.taxRate / 100) : 0;
+    const shippingCost = (settings.freeShippingEnabled && subtotal >= settings.freeShippingMinAmount) ? 0 : 40;
+    
+    let discountAmount = 0;
+    if (appliedPromo?.code) {
+      const promo = await PromoCode.findOne({
+        code: appliedPromo.code.toUpperCase(),
+        brandId,
+        status: 'active'
+      });
+      
+      if (promo) {
+        if (promo.discountType === 'percentage') {
+          discountAmount = (subtotal * promo.discountValue) / 100;
+          if (promo.maxDiscountAmount && discountAmount > promo.maxDiscountAmount) {
+            discountAmount = promo.maxDiscountAmount;
+          }
+        } else {
+          discountAmount = promo.discountValue;
+        }
+      }
+    }
+    
+    const totalAmount = subtotal + tax + shippingCost - discountAmount;
 
     // Check stock for each item
     for (const item of cart.items) {
@@ -209,12 +286,12 @@ export const placeRazorpayOrder = async (
       subtotal,
       tax,
       shippingCost,
-      discount: 0,
+      discount: discountAmount,
       totalAmount,
       paymentStatus: 'paid',
       paymentMethod: 'razorpay',
       orderStatus: 'processing',
-      notes: `Payment ID: ${razorpay_payment_id}`,
+      notes: `Payment ID: ${razorpay_payment_id}${appliedPromo?.code ? ` | Promo: ${appliedPromo.code}` : ''}`,
     }], { session });
 
     // Clear cart
@@ -270,7 +347,7 @@ export const placeRazorpayOrder = async (
 
 // ==================== PLACE ORDER (CASH ON DELIVERY) ====================
 export const placeCodOrder = async (
-  req: AuthRequest<{}, {}, { addressId: string; notes?: string }>,
+  req: AuthRequest<{}, {}, { addressId: string; notes?: string; promoCode?: string }>,
   res: Response
 ) => {
   const session = await mongoose.startSession();
@@ -280,7 +357,7 @@ export const placeCodOrder = async (
     const userId = req.user?.id;
     const brandId = req.brand?.id;
     const brandSlug = req.brand?.slug;
-    const { addressId, notes } = req.body;
+    const { addressId, notes, promoCode } = req.body;
 
     if (!userId || !brandId || !brandSlug) {
       await session.abortTransaction();
@@ -319,11 +396,36 @@ export const placeCodOrder = async (
       });
     }
 
+    const settings = await getSiteSettings(brandId);
+
     // Calculate totals
     const subtotal = cart.subtotal;
-    const tax = Math.round(subtotal * 0.18);
-    const shippingCost = subtotal > 500 ? 0 : 40;
-    const totalAmount = subtotal + tax + shippingCost;
+    const tax = settings.taxEnabled ? Math.round(subtotal * settings.taxRate / 100) : 0;
+    const shippingCost = (settings.freeShippingEnabled && subtotal >= settings.freeShippingMinAmount) ? 0 : 40;
+    
+    let discountAmount = 0;
+    if (promoCode) {
+      const promo = await PromoCode.findOne({
+        code: promoCode.toUpperCase(),
+        brandId,
+        status: 'active',
+        startDate: { $lte: new Date() },
+        endDate: { $gte: new Date() }
+      });
+      
+      if (promo) {
+        if (promo.discountType === 'percentage') {
+          discountAmount = (subtotal * promo.discountValue) / 100;
+          if (promo.maxDiscountAmount && discountAmount > promo.maxDiscountAmount) {
+            discountAmount = promo.maxDiscountAmount;
+          }
+        } else {
+          discountAmount = promo.discountValue;
+        }
+      }
+    }
+    
+    const totalAmount = subtotal + tax + shippingCost - discountAmount;
 
     // Check stock for each item
     for (const item of cart.items) {
@@ -371,12 +473,12 @@ export const placeCodOrder = async (
       subtotal,
       tax,
       shippingCost,
-      discount: 0,
+      discount: discountAmount,
       totalAmount,
       paymentStatus: 'pending',
       paymentMethod: 'cash',
       orderStatus: 'pending',
-      notes,
+      notes : promoCode ? `Promo: ${promoCode}` : notes,
     }], { session });
 
     // Clear cart

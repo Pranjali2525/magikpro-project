@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Cart } from '../../../types/cart';
 import { Address } from '../../../types/address';
@@ -34,6 +34,23 @@ export default function CheckoutClient({
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'cod' | null>(null);
   const [notes, setNotes] = useState('');
 
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountAmount: number;
+    discountType: string;
+    discountValue: number;
+  } | null>(null);
+
+  // ✅ Load promo from sessionStorage on mount
+  useEffect(() => {
+    const savedPromo = sessionStorage.getItem('checkoutPromo');
+    if (savedPromo) {
+      setAppliedPromo(JSON.parse(savedPromo));
+      // Clear it after loading
+      sessionStorage.removeItem('checkoutPromo');
+    }
+  }, []);
+
   const router = useRouter();
   const {
     isLoading,
@@ -57,9 +74,9 @@ export default function CheckoutClient({
     if (!selectedAddress || !paymentMethod) return;
 
     if (paymentMethod === 'razorpay') {
-      await initializeRazorpayPayment(selectedAddress);
+      await initializeRazorpayPayment(selectedAddress, appliedPromo);
     } else {
-      await placeCodOrder(selectedAddress, notes);
+      await placeCodOrder(selectedAddress, notes, appliedPromo);
     }
   };
 
@@ -228,7 +245,7 @@ export default function CheckoutClient({
 
           {/* Right Column - Order Summary */}
           <div className="lg:col-span-1">
-            <OrderSummary cart={initialCart} theme={theme} />
+            <OrderSummary cart={initialCart} theme={theme} appliedPromo={appliedPromo} />
           </div>
         </div>
       </div>

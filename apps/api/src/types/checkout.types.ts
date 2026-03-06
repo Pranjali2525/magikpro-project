@@ -36,6 +36,10 @@ export interface VerifyPaymentInput {
   razorpay_payment_id: string;
   razorpay_signature: string;
   orderId: string;
+  appliedPromo?: {
+    code: string;
+    discountAmount: number;
+  };
 }
 
 export interface OrderResponse {
