@@ -2,7 +2,7 @@
 
 import { Brand } from "@/types/brand.types";
 import { useState } from "react";
-import { Mail } from "lucide-react";
+import { Edit, Mail } from "lucide-react";
 
 interface BrandsTableProps {
   brands: Brand[];
@@ -158,11 +158,11 @@ export default function BrandsTable({ brands, onEdit, onDelete, onView, onEmailS
                         e.stopPropagation();
                         onEdit(brand);
                       }}
-                      className="text-indigo-600 hover:text-indigo-900 mr-3"
+                      className="text-blue-600 hover:text-blue-900 mr-3"
                     >
-                      Edit
+                      <Edit size={18} />
                     </button>
-                    <button
+                    {/* <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDelete(brand._id, brand.name);
@@ -170,7 +170,7 @@ export default function BrandsTable({ brands, onEdit, onDelete, onView, onEmailS
                       className="text-red-600 hover:text-red-900"
                     >
                       Delete
-                    </button>
+                    </button> */}
                   </td>
                 </tr>
               ))

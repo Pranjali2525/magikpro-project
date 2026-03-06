@@ -67,7 +67,7 @@ function BrandsContent() {
           </div>
           
           {/* Create Button */}
-          <button
+          {/* <button
             onClick={handleCreate}
             className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
           >
@@ -75,7 +75,7 @@ function BrandsContent() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
             <span>Add Brand</span>
-          </button>
+          </button> */}
         </div>
 
         {/* Error Message */}
