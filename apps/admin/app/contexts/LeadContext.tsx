@@ -20,6 +20,8 @@ interface LeadContextType {
     total: number;
     pages: number;
   };
+  goToPage: (page: number) => void;
+  setPageSize: (size: number) => void;
   fetchLeads: (brandId?: string, page?: number) => Promise<void>;
   fetchBrands: () => Promise<void>;
   setSelectedBrand: (brand: Brand | null) => void;
@@ -48,6 +50,23 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
     total: 0,
     pages: 0
   });
+
+  const goToPage = (page: number) => {
+  if (selectedBrand) {
+    fetchLeads(selectedBrand._id, page);
+  } else {
+    fetchLeads(undefined, page);
+  }
+};
+
+const setPageSize = (size: number) => {
+  setPagination(prev => ({ ...prev, limit: size, page: 1 }));
+  if (selectedBrand) {
+    fetchLeads(selectedBrand._id, 1);
+  } else {
+    fetchLeads(undefined, 1);
+  }
+};
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -234,6 +253,8 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
         loading,
         error,
         pagination,
+        goToPage,
+        setPageSize,
         fetchLeads,
         fetchBrands,
         setSelectedBrand,

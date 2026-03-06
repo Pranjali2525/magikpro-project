@@ -428,11 +428,11 @@ export default function LeadTable({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t bg-gray-50">
+        {/* <div className="px-6 py-4 border-t bg-gray-50">
           <div className="text-sm text-gray-600">
             Showing {filteredLeads.length} of {leads.length} leads
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Modals */}

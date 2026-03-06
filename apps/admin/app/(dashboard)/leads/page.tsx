@@ -6,6 +6,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { LeadProvider, useLeads } from "../../contexts/LeadContext";
 import LeadTabs from "@/components/leads/LeadTabs";
 import LeadTable from "@/components/leads/LeadTable";
+import Pagination from "@/components/ui/Pagination";
 
 function LeadsContent() {
   const { 
@@ -17,6 +18,9 @@ function LeadsContent() {
     setSelectedBrand,
     loading,
     error,
+    pagination,      
+    goToPage,         
+    setPageSize,
     updateLeadStatus,
     addNote,
     convertLead,
@@ -106,6 +110,18 @@ function LeadsContent() {
             onUpdate={refreshLeads}
           />
         )}
+
+        {pagination.total > 0 && (
+      <Pagination
+        currentPage={pagination.page}
+        totalPages={pagination.pages}
+        totalItems={pagination.total}
+        pageSize={pagination.limit}
+        onPageChange={goToPage}
+        onPageSizeChange={setPageSize}
+        showPageSize={true}
+      />
+    )}
       </div>
     </Layout>
   );
