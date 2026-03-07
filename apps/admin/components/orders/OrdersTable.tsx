@@ -382,12 +382,6 @@ export default function OrdersTable({
           </table>
         </div>
 
-        {/* Footer */}
-        <div className="px-6 py-4 border-t bg-gray-50">
-          <div className="text-sm text-gray-600">
-            Showing {filteredOrders.length} of {orders.length} orders
-          </div>
-        </div>
       </div>
 
       {/* View Order Modal */}

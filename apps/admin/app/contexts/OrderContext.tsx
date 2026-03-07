@@ -19,6 +19,8 @@ interface OrderContextType {
     total: number;
     pages: number;
   };
+  goToPage: (page: number) => void;
+  setPageSize: (size: number) => void;
   fetchOrders: (brandId?: string, page?: number) => Promise<void>;
   fetchBrands: () => Promise<void>;
   setSelectedBrand: (brand: Brand | null) => void;
@@ -43,6 +45,24 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
     total: 0,
     pages: 0
   });
+
+  const goToPage = (page: number) => {
+  if (selectedBrand) {
+    fetchOrders(selectedBrand._id, page);
+  } else {
+    fetchOrders(undefined, page);
+  }
+};
+
+const setPageSize = (size: number) => {
+  setPagination(prev => ({ ...prev, limit: size, page: 1 }));
+  if (selectedBrand) {
+    fetchOrders(selectedBrand._id, 1);
+  } else {
+    fetchOrders(undefined, 1);
+  }
+};
+
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -176,6 +196,8 @@ export function OrderProvider({ children }: { children: React.ReactNode }) {
         loading,
         error,
         pagination,
+        goToPage,
+        setPageSize,
         fetchOrders,
         fetchBrands,
         setSelectedBrand,

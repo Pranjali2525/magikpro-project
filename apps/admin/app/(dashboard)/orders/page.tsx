@@ -7,6 +7,7 @@ import { OrderProvider, useOrders } from "../../contexts/OrderContext";
 import OrderTabs from "@/components/orders/OrderTabs";
 import OrdersTable from "@/components/orders/OrdersTable";
 import { Order } from "../../../types/order.types";
+import Pagination from "@/components/ui/Pagination";
 
 function OrdersContent() {
   const {
@@ -17,6 +18,8 @@ function OrdersContent() {
     setSelectedBrand,
     loading,
     error,
+    goToPage,       
+    setPageSize, 
     updateOrderStatus,
     deleteOrder,
     pagination,
@@ -119,7 +122,20 @@ function OrdersContent() {
             onStatusUpdate={updateOrderStatus}
             onDelete={deleteOrder}
           />
+          
         )}
+
+            {pagination.total > 0 && (
+              <Pagination
+                currentPage={pagination.page}
+                totalPages={pagination.pages}
+                totalItems={pagination.total}
+                pageSize={pagination.limit}
+                onPageChange={goToPage}
+                onPageSizeChange={setPageSize}
+                showPageSize={true}
+              />
+            )}
       </div>
     </Layout>
   );
