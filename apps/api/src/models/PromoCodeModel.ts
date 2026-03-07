@@ -52,7 +52,6 @@ const PromoCodeSchema = new Schema<IPromoCode>(
       required: true,
       uppercase: true,
       trim: true,
-      unique: true
     },
 
     description: {
