@@ -2,7 +2,7 @@
 
 import { ProductPreview } from "../../types/product";
 import Link from "next/link";
-import { Heart, ShoppingCart, Star, Eye } from "lucide-react";
+import { Heart, ShoppingCart, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -37,7 +37,6 @@ export default function ProductCard({
   const router = useRouter();
   const isMagikPro = theme.name === "magikpro";
   const primaryColor = theme.primary;
-  const secondaryColor = theme.secondary;
 
   // Get discount percentage (if you have original price)
   const discount = (product as any).originalPrice 
@@ -150,12 +149,6 @@ export default function ProductCard({
     }
   };
 
-  const handleQuickView = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    router.push(`/products/${product.slug}`);
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -171,28 +164,12 @@ export default function ProductCard({
     >
       {/* Image Container */}
       <div className="relative aspect-square bg-linear-to-br from-gray-50 to-gray-100">
-        {/* Discount Badge */}
-        {discount && discount > 0 && (
-          <div className="absolute top-3 left-3 z-10 bg-linear-to-r from-orange-500 to-red-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-lg">
-            {discount}% OFF
-          </div>
-        )}
-
-        {/* Out of Stock Overlay */}
-        {product.stock <= 0 && (
-          <div className="absolute inset-0 bg-black/60 z-10 flex items-center justify-center">
-            <span className="bg-red-500 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-lg">
-              Out of Stock
-            </span>
-          </div>
-        )}
-
         {/* Wishlist Button */}
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={handleWishlistClick}
           disabled={isWishlistLoading}
-          className="absolute top-3 right-3 z-20 p-2.5 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+          className="absolute top-3 left-3 z-20 p-2.5 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:shadow-xl hover:bg-white transition-all duration-300"
         >
           <Heart
             size={18}
@@ -200,6 +177,37 @@ export default function ProductCard({
               inWishlist ? "fill-red-500 text-red-500" : "text-gray-600"
             }`}
           />
+        </motion.button>
+
+        {/* Discount Badge */}
+        {discount && discount > 0 && (
+          <div className="absolute top-3 left-14 z-10 bg-linear-to-r from-orange-500 to-red-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-lg">
+            {discount}% OFF
+          </div>
+        )}
+
+        {/* Add to Cart CTA - hover reveal on desktop, always visible on mobile */}
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          onClick={handleAddToCart}
+          disabled={isAdding || product.stock <= 0}
+          className={`absolute top-3 right-3 z-20 inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur-sm transition-all duration-300
+            ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-100 md:opacity-0 md:-translate-y-1'}
+            ${product.stock <= 0
+              ? 'bg-gray-400/95 text-white cursor-not-allowed'
+              : isMagikPro
+                ? 'bg-blue-600/95 text-white hover:bg-blue-700 cursor-pointer'
+                : 'bg-emerald-600/95 text-white hover:bg-emerald-700 cursor-pointer'
+            }`}
+        >
+          {isAdding ? (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <>
+              <ShoppingCart size={14} />
+              <span>Add</span>
+            </>
+          )}
         </motion.button>
 
         {/* Product Image */}
@@ -231,35 +239,6 @@ export default function ProductCard({
           </div>
         )}
 
-        {/* Quick Action Buttons - Always Visible on Mobile, Appear on Hover for Desktop */}
-        <div className={`absolute bottom-2 left-3 right-3 flex gap-2 transition-all duration-300 z-20
-          ${isHovered ? 'opacity-100 translate-y-0' : 'opacity-100 md:opacity-0 md:translate-y-1'}`}
-        >
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={handleAddToCart}
-            disabled={isAdding || product.stock <= 0}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-lg
-              ${product.stock <= 0 
-                ? 'bg-gray-400 cursor-not-allowed' 
-                : isMagikPro
-                  ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
-                  : 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer'
-              } text-white transition-all`}
-          >
-            {isAdding ? (
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                <ShoppingCart size={16} />
-                <span className="hidden sm:inline">Add</span>
-              </>
-            )}
-          </motion.button>
-          
-          
-        </div>
       </div>
 
       {/* Content */}

@@ -102,7 +102,7 @@ export default function ProductFilters({
   const selectedSortLabel = sortOptions.find((item) => item.value === selectedSort)?.label;
 
   const activeFiltersCount = [selectedCategories.length > 0, selectedPrice, selectedRating, selectedAvailability, selectedSort].filter(Boolean).length;
-  const stickyTopClass = brand === 'nutrinative' ? 'top-28' : 'top-20';
+  const stickyTopClass = brand === 'nutrinative' || brand === 'magikpro' ? 'top-28' : 'top-20';
 
   return (
     <div className={`sticky ${stickyTopClass} z-30 mb-2`} ref={wrapperRef}>
