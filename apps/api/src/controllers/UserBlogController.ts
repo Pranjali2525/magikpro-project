@@ -56,6 +56,7 @@ export const getAllBlogs = async (req: BlogRequest, res: Response) => {
           slug: blog.slug,
           content: blog.content.substring(0, 200) + '...', // Preview
           featuredImage: blog.featuredImage,
+          featuredImages: blog.featuredImages || (blog.featuredImage ? [blog.featuredImage] : []),
           seo: blog.seo,
           createdAt: blog.createdAt,
           updatedAt: blog.updatedAt
@@ -128,7 +129,7 @@ export const getBlogBySlug = async (req: BlogRequest, res: Response) => {
     })
       .sort({ createdAt: -1 })
       .limit(3)
-      .select('title slug featuredImage createdAt');
+      .select('title slug featuredImage featuredImages createdAt');
 
     return res.status(200).json({
       status: 'success',
@@ -139,6 +140,7 @@ export const getBlogBySlug = async (req: BlogRequest, res: Response) => {
           slug: blog.slug,
           content: blog.content,
           featuredImage: blog.featuredImage,
+          featuredImages: blog.featuredImages || (blog.featuredImage ? [blog.featuredImage] : []),
           seo: blog.seo,
           createdAt: blog.createdAt,
           updatedAt: blog.updatedAt
@@ -148,6 +150,7 @@ export const getBlogBySlug = async (req: BlogRequest, res: Response) => {
           title: b.title,
           slug: b.slug,
           featuredImage: b.featuredImage,
+          featuredImages: b.featuredImages || (b.featuredImage ? [b.featuredImage] : []),
           createdAt: b.createdAt
         }))
       }

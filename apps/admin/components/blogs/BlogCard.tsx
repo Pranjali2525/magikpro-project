@@ -10,6 +10,7 @@ interface BlogCardProps {
 }
 
 export default function BlogCard({ blog, onEdit, onDelete, onView }: BlogCardProps) {
+  const primaryImage = blog.featuredImages?.[0] || blog.featuredImage;
   
   const handleDelete = () => {
     if (confirm(`Are you sure you want to delete "${blog.title}"?`)) {
@@ -42,10 +43,10 @@ export default function BlogCard({ blog, onEdit, onDelete, onView }: BlogCardPro
         className="h-48 bg-gray-100 cursor-pointer overflow-hidden"
         onClick={() => onView(blog)}
       >
-        {blog.featuredImage ? (
+        {primaryImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={blog.featuredImage}
+            src={primaryImage}
             alt={blog.title}
             className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
           />

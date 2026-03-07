@@ -4,6 +4,7 @@ export interface Blog {
   slug: string;
   content: string;
   featuredImage: string;
+  featuredImages?: string[];
   seo: {
     title: string;
     description: string;
@@ -18,6 +19,7 @@ export interface BlogPreview {
   slug: string;
   content: string;
   featuredImage: string;
+  featuredImages?: string[];
   createdAt: string;
 }
 
@@ -26,6 +28,7 @@ export interface RelatedBlog {
   title: string;
   slug: string;
   featuredImage: string;
+  featuredImages?: string[];
   createdAt: string;
 }
 

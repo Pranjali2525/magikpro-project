@@ -28,41 +28,68 @@ export default function BlogModal({
     title: "",
     content: "",
     featuredImage: "",
+    featuredImages: [] as string[],
     seo: {
       title: "",
       description: ""
     }
   });
+  const [imagesText, setImagesText] = useState("");
+  const [previewIndex, setPreviewIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const normalizeImages = (imageUrls: string[]): string[] =>
+    Array.from(new Set(imageUrls.map((img) => img.trim()).filter(Boolean)));
 
   // Populate form when editing
   useEffect(() => {
     if (blog && mode === "edit") {
+      const initialImages = normalizeImages([
+        ...(blog.featuredImages || []),
+        blog.featuredImage || ""
+      ]);
+
       setFormData({
         brandId: blog.brandId?._id || "",
         title: blog.title || "",
         content: blog.content || "",
-        featuredImage: blog.featuredImage || "",
+        featuredImage: initialImages[0] || "",
+        featuredImages: initialImages,
         seo: {
           title: blog.seo?.title || "",
           description: blog.seo?.description || ""
         }
       });
+      setImagesText(initialImages.join("\n"));
     } else {
       setFormData({
         brandId: defaultBrandId || "",
         title: "",
         content: "",
         featuredImage: "",
+        featuredImages: [],
         seo: {
           title: "",
           description: ""
         }
       });
+      setImagesText("");
     }
+    setPreviewIndex(0);
     setErrors({});
   }, [blog, mode, isOpen, defaultBrandId]);
+
+  const handleImagesTextChange = (value: string) => {
+    setImagesText(value);
+    const parsedImages = normalizeImages(value.split("\n"));
+    setFormData((prev) => ({
+      ...prev,
+      featuredImages: parsedImages,
+      featuredImage: parsedImages[0] || ""
+    }));
+    setPreviewIndex(0);
+  };
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -81,7 +108,14 @@ export default function BlogModal({
     if (!validateForm()) return;
     
     setLoading(true);
-    const success = await onSubmit(formData);
+    const normalizedImages = normalizeImages(formData.featuredImages);
+    const payload = {
+      ...formData,
+      featuredImages: normalizedImages,
+      featuredImage: normalizedImages[0] || ""
+    };
+
+    const success = await onSubmit(payload);
     setLoading(false);
     
     if (success) {
@@ -160,27 +194,62 @@ export default function BlogModal({
               {errors.title && <p className="text-red-500 text-xs mt-1">{errors.title}</p>}
             </div>
 
-            {/* Featured Image */}
+            {/* Featured Images */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Featured Image URL
+                Blog Image URLs
               </label>
-              <input
-                type="url"
-                value={formData.featuredImage}
-                onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value })}
+              <textarea
+                rows={4}
+                value={imagesText}
+                onChange={(e) => handleImagesTextChange(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="https://example.com/image.jpg"
+                placeholder={`https://example.com/image-1.jpg\nhttps://example.com/image-2.jpg\nhttps://example.com/image-3.jpg`}
               />
-              {formData.featuredImage && (
-                <div className="mt-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img 
-                    src={formData.featuredImage} 
-                    alt="Preview" 
-                    className="h-20 w-20 object-cover rounded-lg border"
-                    onError={(e) => (e.currentTarget.style.display = 'none')}
-                  />
+
+              {formData.featuredImages.length > 0 && (
+                <div className="mt-3 rounded-lg border border-gray-200 p-3">
+                  <div className="mb-2 flex items-center justify-between text-xs text-gray-500">
+                    <span>{formData.featuredImages.length} image(s) added</span>
+                    <span>
+                      {previewIndex + 1} / {formData.featuredImages.length}
+                    </span>
+                  </div>
+
+                  <div className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={formData.featuredImages[previewIndex]}
+                      alt={`Preview ${previewIndex + 1}`}
+                      className="h-40 w-full rounded-lg border object-cover"
+                      onError={(e) => (e.currentTarget.style.display = "none")}
+                    />
+
+                    {formData.featuredImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewIndex((prev) => (prev === 0 ? formData.featuredImages.length - 1 : prev - 1))}
+                          className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1.5 shadow hover:bg-white"
+                          aria-label="Previous image"
+                        >
+                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewIndex((prev) => (prev === formData.featuredImages.length - 1 ? 0 : prev + 1))}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1.5 shadow hover:bg-white"
+                          aria-label="Next image"
+                        >
+                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                          </svg>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
