@@ -10,6 +10,7 @@ interface BlogViewModalProps {
 
 export default function BlogViewModal({ isOpen, onClose, blog }: BlogViewModalProps) {
   if (!isOpen || !blog) return null;
+  const primaryImage = blog.featuredImages?.[0] || blog.featuredImage;
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -49,11 +50,11 @@ export default function BlogViewModal({ isOpen, onClose, blog }: BlogViewModalPr
           {/* Content */}
           <div className="p-6">
             {/* Featured Image */}
-            {blog.featuredImage && (
+            {primaryImage && (
               <div className="mb-6 rounded-lg overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={blog.featuredImage}
+                  src={primaryImage}
                   alt={blog.title}
                   className="w-full max-h-96 object-cover"
                 />

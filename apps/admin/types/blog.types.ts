@@ -10,6 +10,7 @@ export interface Blog {
   slug: string;
   content: string;
   featuredImage: string;
+  featuredImages?: string[];
   seo: {
     title: string;
     description: string;
@@ -23,6 +24,7 @@ export interface BlogFormData {
   title: string;
   content: string;
   featuredImage: string;
+  featuredImages: string[];
   seo: {
     title: string;
     description: string;

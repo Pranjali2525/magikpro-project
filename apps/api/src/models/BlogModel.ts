@@ -6,6 +6,7 @@ export interface IBlog extends Document {
   slug: string;
   content: string;
   featuredImage: string;
+  featuredImages: string[];
   seo: {
     title: string;
     description: string;
@@ -43,6 +44,11 @@ const BlogSchema = new Schema<IBlog>(
     featuredImage: {
       type: String,
       default: ""
+    },
+
+    featuredImages: {
+      type: [String],
+      default: []
     },
 
     seo: {
