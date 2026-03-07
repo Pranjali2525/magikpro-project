@@ -97,5 +97,24 @@ export const orderService = {
       }
     });
     return response.json();
-  }
+  },
+
+  getProductsByBrand: async (brandId: string) => {
+  const response = await fetch(`${API_URL}/products?brandId=${brandId}&limit=1000`, {
+    headers: { Authorization: `Bearer ${getToken()}` }
+  });
+  return response.json();
+},
+
+createOrder: async (orderData: any) => {
+  const response = await fetch(`${API_URL}/orders`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getToken()}`
+    },
+    body: JSON.stringify(orderData)
+  });
+  return response.json();
+},
 };

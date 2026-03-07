@@ -2,6 +2,7 @@ import express from "express";
 import {
   getOrders,
   getOrderById,
+  createOrder,
   updateOrderStatus,
   updateOrder,
   deleteOrder,
@@ -16,7 +17,8 @@ router.use(protect);
 router.get("/stats", getOrderStats);
 
 router.route("/")
-  .get(getOrders);
+  .get(getOrders)
+  .post(createOrder);
 
 router.route("/:id")
   .get(getOrderById)
