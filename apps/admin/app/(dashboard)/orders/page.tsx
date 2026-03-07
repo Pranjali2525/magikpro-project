@@ -8,6 +8,7 @@ import OrderTabs from "@/components/orders/OrderTabs";
 import OrdersTable from "@/components/orders/OrdersTable";
 import { Order } from "../../../types/order.types";
 import Pagination from "@/components/ui/Pagination";
+import CreateOrderModal from "@/components/orders/CreateOrderModal";
 
 function OrdersContent() {
   const {
@@ -20,10 +21,13 @@ function OrdersContent() {
     error,
     goToPage,       
     setPageSize, 
+    fetchOrders,
     updateOrderStatus,
     deleteOrder,
     pagination,
   } = useOrders();
+
+  const [createModalOpen, setCreateModalOpen] = useState(false);
 
   const [allOrders, setAllOrders] = useState<Order[]>([]);
   const hasLoadedAll = useRef(false);
@@ -56,6 +60,15 @@ function OrdersContent() {
       (o) =>
         o.brandId?.name === "Nutrinative" || o.brandId?.slug === "nutrinative",
     ).length,
+  };
+
+  const handleCreateSuccess = () => {
+    // Refresh orders list
+    if (selectedBrand) {
+      fetchOrders(selectedBrand._id, pagination.page);
+    } else {
+      fetchOrders(undefined, pagination.page);
+    }
   };
 
   return (
@@ -102,6 +115,8 @@ function OrdersContent() {
           </div>
         )}
 
+        <div className="flex justify-between items-center">
+
         {/* Brand Tabs */}
         <OrderTabs
           brands={brands}
@@ -110,6 +125,18 @@ function OrdersContent() {
           counts={totalCounts}
           loading={loading}
         />
+
+        <button
+            onClick={() => setCreateModalOpen(true)}
+            className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Create Order</span>
+          </button>
+
+        </div>  
 
         {/* Orders Table */}
         {loading && orders.length === 0 ? (
@@ -137,6 +164,15 @@ function OrdersContent() {
               />
             )}
       </div>
+
+      <CreateOrderModal
+        isOpen={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        brands={brands}
+        selectedBrand={selectedBrand}
+        onSuccess={handleCreateSuccess}
+      />
+      
     </Layout>
   );
 }
