@@ -6,13 +6,15 @@ import { useState, useRef, useEffect } from "react";
 import { 
   User, 
   LogOut, 
-  Settings, 
   Bell, 
-  Search,
   ChevronDown
 } from "lucide-react";
 
-export default function Navbar() {
+interface NavbarProps {
+  isSidebarCollapsed: boolean;
+}
+
+export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -55,10 +57,13 @@ export default function Navbar() {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
-    <nav className="bg-white/90 backdrop-blur-md ml-64 fixed top-0 left-0 right-0 z-50 border-b border-gray-100">
+    <nav
+      className={`bg-white/90 backdrop-blur-md fixed top-0 left-0 right-0 z-50 border-b border-gray-100 transition-[margin] duration-500 ease-in-out ${
+        isSidebarCollapsed ? "ml-16" : "ml-64"
+      }`}
+    >
       <div className="px-6 py-3 flex items-center justify-end gap-4">
-        
-        
+        <div className="flex items-center gap-4">
 
         {/* Notifications */}
         <div className="relative" ref={notificationsRef}>
@@ -203,6 +208,7 @@ export default function Navbar() {
               </button>
             </div>
           )}
+        </div>
         </div>
       </div>
     </nav>

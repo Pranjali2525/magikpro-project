@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAddresses } from '../../../lib/hooks/useAddresses';
 import { Address } from '../../../types/address';
 import AddressList from './components/AddressList';
@@ -17,6 +18,8 @@ interface AddressClientProps {
 }
 
 export default function AddressClient({ theme, brand }: AddressClientProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(null);
@@ -33,6 +36,19 @@ export default function AddressClient({ theme, brand }: AddressClientProps) {
 
   const isMagikPro = theme.name === 'magikpro';
   const brandColor = isMagikPro ? 'blue' : 'emerald';
+  const shouldOpenAddAddress = searchParams.get('addNew') === '1';
+  const returnTo = searchParams.get('returnTo');
+  const safeReturnTo =
+    returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//')
+      ? returnTo
+      : null;
+
+  useEffect(() => {
+    if (shouldOpenAddAddress) {
+      setSelectedAddress(null);
+      setIsFormModalOpen(true);
+    }
+  }, [shouldOpenAddAddress]);
 
   const handleAddAddress = () => {
     setSelectedAddress(null);
@@ -64,6 +80,9 @@ export default function AddressClient({ theme, brand }: AddressClientProps) {
       await updateAddress(selectedAddress.id, data);
     } else {
       await createAddress(data);
+      if (safeReturnTo) {
+        router.push(safeReturnTo);
+      }
     }
   };
 

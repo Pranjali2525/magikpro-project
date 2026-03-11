@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Brand } from "@/types/brand.types";
 
 interface LeadTabsProps {
@@ -25,7 +26,7 @@ export default function LeadTabs({
   const magikproBrand = brands.find(b => b.name === "MagikPro" || b.slug === "magikpro");
   const nutrinativeBrand = brands.find(b => b.name === "Nutrinative" || b.slug === "nutrinative");
 
-  if (loading) {
+  if (loading && brands.length===0) {
     return (
       <div className="border-b border-gray-200">
         <nav className="flex space-x-8">
@@ -80,9 +81,11 @@ export default function LeadTabs({
           >
             <div className="flex items-center space-x-2">
               {magikproBrand.logo ? (
-                <img 
+                <Image
                   src={magikproBrand.logo} 
                   alt={magikproBrand.name}
+                  width={20}
+                  height={20}
                   className="w-5 h-5 rounded-full"
                 />
               ) : (
@@ -114,9 +117,11 @@ export default function LeadTabs({
           >
             <div className="flex items-center space-x-2">
               {nutrinativeBrand.logo ? (
-                <img 
+                <Image
                   src={nutrinativeBrand.logo} 
                   alt={nutrinativeBrand.name}
+                  width={20}
+                  height={20}
                   className="w-5 h-5 rounded-full"
                 />
               ) : (

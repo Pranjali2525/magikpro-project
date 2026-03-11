@@ -99,31 +99,33 @@ const handleImport = () => {
           </div>
         )}
 
-        {/* Brand Tabs */}
-        <LeadTabs 
-          brands={brands}
-          selectedBrand={selectedBrand}
-          onSelectBrand={setSelectedBrand}
-          counts={totalCounts}
-          loading={loading}
-        />
-
-        {/* Leads Table */}
-        {loading && leads.length === 0 ? (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          </div>
-        ) : (
-          <LeadTable
-            leads={leads}
-            onStatusUpdate={updateLeadStatus}
-            onAddNote={addNote}
-            onConvert={convertLead}
-            onDelete={deleteLead}
-            onUpdate={refreshLeads}
-            onImport={handleImport}           
+        <div className="space-y-0">
+          {/* Brand Tabs */}
+          <LeadTabs 
+            brands={brands}
+            selectedBrand={selectedBrand}
+            onSelectBrand={setSelectedBrand}
+            counts={totalCounts}
+            loading={loading}
           />
-        )}
+
+          {/* Leads Table */}
+          {loading && leads.length === 0 ? (
+            <div className="flex justify-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            </div>
+          ) : (
+            <LeadTable
+              leads={leads}
+              onStatusUpdate={updateLeadStatus}
+              onAddNote={addNote}
+              onConvert={convertLead}
+              onDelete={deleteLead}
+              onUpdate={refreshLeads}
+              onImport={handleImport}           
+            />
+          )}
+        </div>
 
    
         <ImportLeadsModal

@@ -10,9 +10,10 @@ interface PromoTableProps {
   onStatusToggle: (id: string) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
   onEdit: (promo: PromoCode) => void;
+  onCreate?: () => void;
 }
 
-export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit }: PromoTableProps) {
+export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, onCreate }: PromoTableProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
 
@@ -79,6 +80,16 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit }:
             <option value="inactive">Inactive</option>
             <option value="expired">Expired</option>
           </select>
+
+          <button
+            onClick={onCreate}
+            className="flex items-center justify-center space-x-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Create Promo Code</span>
+          </button>
         </div>
       </div>
 
