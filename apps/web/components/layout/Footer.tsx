@@ -67,7 +67,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
               </div>
               <span className="text-xl font-bold text-gray-900">{displayName}</span>
             </div>
-            
+
             <p className="text-gray-600 text-sm leading-relaxed">
               {isMagikPro
                 ? "Your trusted partner for innovative tech solutions and premium products."
@@ -234,7 +234,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
           <p className="text-sm text-gray-500 mb-4 sm:mb-0">
             © {currentYear} {displayName}. All rights reserved.
           </p>
-          
+
           <div className="flex items-center space-x-4">
             <CreditCard size={20} className="text-gray-400" />
             <span className="text-sm text-gray-500">We accept:</span>
@@ -253,16 +253,16 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
             Privacy Policy
           </Link>
           <span>•</span>
-          <Link href="/terms-conditions" className="hover:text-gray-600 transition-colors">
-            Terms & Conditions
+          <Link href="/shipping-policy" className="hover:text-gray-600 transition-colors">
+            Shipping Policy
+          </Link>
+          <span>•</span>
+          <Link href="/terms-of-service" className="hover:text-gray-600 transition-colors">
+            Terms of service
           </Link>
           <span>•</span>
           <Link href="/refund-policy" className="hover:text-gray-600 transition-colors">
             Refund Policy
-          </Link>
-          <span>•</span>
-          <Link href="/sitemap" className="hover:text-gray-600 transition-colors">
-            Sitemap
           </Link>
         </div>
       </div>
