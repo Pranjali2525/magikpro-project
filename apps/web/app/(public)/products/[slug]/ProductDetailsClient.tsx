@@ -58,6 +58,7 @@ export default function ProductDetailsClient({
 
   const { addToCart, isUpdating } = useCartContext();
   const [isAdding, setIsAdding] = useState(false);
+  const [isBuyingNow, setIsBuyingNow] = useState(false);
   const [cartMessage, setCartMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -94,6 +95,39 @@ export default function ProductDetailsClient({
     } else {
       setCartMessage({ type: "error", text: result.message });
     }
+  };
+
+  const handleBuyNow = () => {
+    if (!isAuthenticated) {
+      setShowLoginMessage(true);
+      setTimeout(() => setShowLoginMessage(false), 3000);
+      setTimeout(() => {
+        router.push("/login?callbackUrl=" + window.location.pathname);
+      }, 1500);
+      return;
+    }
+
+    if (availableStock === 0) {
+      setCartMessage({ type: "error", text: "Product is out of stock" });
+      return;
+    }
+
+    const addAndGoToCart = async () => {
+      setIsBuyingNow(true);
+      setCartMessage(null);
+
+      const result = await addToCart(product.id, quantity);
+
+      if (result.success) {
+        router.push("/cart");
+      } else {
+        setCartMessage({ type: "error", text: result.message });
+      }
+
+      setIsBuyingNow(false);
+    };
+
+    addAndGoToCart();
   };
 
   const handleWishlistClick = async () => {
@@ -318,6 +352,19 @@ export default function ProductDetailsClient({
                     </span>
                   </>
                 )}
+              </button>
+              <button
+                onClick={handleBuyNow}
+                disabled={isBuyingNow || availableStock === 0}
+                className={`flex-1 py-3 px-6 rounded-lg border font-semibold transition-all transform hover:scale-105 shadow-lg ${
+                  availableStock === 0
+                    ? "border-gray-300 text-gray-400 cursor-not-allowed"
+                    : isMagikPro
+                    ? "border-blue-600 text-blue-600 hover:bg-blue-50"
+                    : "border-emerald-600 text-emerald-600 hover:bg-emerald-50"
+                }`}
+              >
+                {isBuyingNow ? "Processing..." : "Buy Now"}
               </button>
               <button
                 onClick={handleWishlistClick}

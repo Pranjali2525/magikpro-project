@@ -6,9 +6,9 @@ import { useState, useRef, useEffect } from "react";
 import { 
   User, 
   LogOut, 
-  Bell, 
   ChevronDown
 } from "lucide-react";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 interface NavbarProps {
   isSidebarCollapsed: boolean;
@@ -18,17 +18,12 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const notificationsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
-      }
-      if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
-        setIsNotificationsOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -48,14 +43,6 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
     await logout();
   };
 
-  const notifications = [
-    { id: 1, title: "New order received", time: "5 min ago", read: false },
-    { id: 2, title: "Product review pending", time: "1 hour ago", read: false },
-    { id: 3, title: "Weekly report ready", time: "3 hours ago", read: true },
-  ];
-
-  const unreadCount = notifications.filter(n => !n.read).length;
-
   return (
     <nav
       className={`bg-white/90 backdrop-blur-md fixed top-0 left-0 right-0 z-50 border-b border-gray-100 transition-[margin] duration-500 ease-in-out ${
@@ -65,50 +52,7 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
       <div className="px-6 py-3 flex items-center justify-end gap-4">
         <div className="flex items-center gap-4">
 
-        {/* Notifications */}
-        <div className="relative" ref={notificationsRef}>
-          <button
-            onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-            className="relative p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-all duration-200 cursor-pointer"
-          >
-            <Bell className="w-5 h-5" />
-            {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
-            )}
-          </button>
-
-          {/* Notifications Dropdown */}
-          {isNotificationsOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50">
-              <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-gray-700">Notifications</h3>
-                {unreadCount > 0 && (
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-full">
-                    {unreadCount} new
-                  </span>
-                )}
-              </div>
-              <div className="max-h-96 overflow-y-auto">
-                {notifications.map((notification) => (
-                  <div
-                    key={notification.id}
-                    className={`px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors ${
-                      !notification.read ? "bg-blue-50/30" : ""
-                    }`}
-                  >
-                    <p className="text-sm font-medium text-gray-700">{notification.title}</p>
-                    <p className="text-xs text-gray-400 mt-1">{notification.time}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="px-4 py-2 border-t border-gray-100">
-                <button className="text-xs text-blue-600 hover:text-blue-700 font-medium">
-                  View all notifications
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        <NotificationBell />
 
         {/* User Menu */}
         <div className="relative" ref={dropdownRef}>

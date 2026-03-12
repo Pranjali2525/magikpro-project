@@ -42,8 +42,12 @@ export default function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps)
                 isCollapsed ? "w-16" : "w-64"
             }`}
         >
-            <div className={`border-b border-gray-100 ${isCollapsed ? "pl-2 pr-2 py-3" : "pl-3 pr-2 py-3"}`}>
-                <div className="relative flex items-center justify-start gap-4">
+            <div className={`border-b border-gray-100 ${isCollapsed ? "px-2 py-3" : "pl-3 pr-2 py-3"}`}>
+                <div
+                    className={`relative flex items-center ${
+                        isCollapsed ? "justify-center" : "justify-start gap-4"
+                    }`}
+                >
                     <button
                         onClick={onToggleCollapse}
                         className="inline-flex p-1.5 text-gray-600 bg-white hover:bg-blue-50 hover:text-blue-600 rounded-lg border border-transparent hover:border-blue-100 shadow-sm hover:shadow-md transition-all duration-300 ease-out cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-200 active:scale-95"

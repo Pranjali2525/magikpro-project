@@ -60,6 +60,7 @@ export default function ProductForm({
     // Format data for API
     const submitData = {
       ...formData,
+      categoryId: formData.categoryId || undefined,
       price: parseFloat(formData.price as string),
       stock: parseInt(formData.stock as string),
       images: formData.images.split("\n").filter((img: any) => img.trim()),
@@ -110,10 +111,9 @@ export default function ProductForm({
           {/* Category Dropdown */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Category <span className="text-red-500">*</span>
+              Category
             </label>
             <select
-              required
               value={formData.categoryId}
               onChange={(e) =>
                 setFormData({ ...formData, categoryId: e.target.value })

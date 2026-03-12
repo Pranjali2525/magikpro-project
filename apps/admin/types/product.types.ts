@@ -9,7 +9,7 @@ export interface Product {
   name: string;
   slug: string;
   description: string;
-  categoryId: {
+  categoryId?: {
     _id: string;
     name: string;
   };
@@ -51,7 +51,7 @@ export interface ProductFormData {
   brandId: string;
   name: string;
   description: string;
-  categoryId: string;
+  categoryId?: string;
   price: number;
   stock: number;
   images: string[];
