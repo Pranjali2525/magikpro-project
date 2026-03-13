@@ -8,23 +8,23 @@ interface LegalLayoutProps {
   children: React.ReactNode;
   title: string;
   description?: string;
-  icon?: 'privacy' | 'terms' | 'refund';
+  icon?: 'privacy' | 'terms' | 'refund' | 'shipping';
   theme: any;
   lastUpdated?: string;
 }
 
-export default function LegalLayout({ 
-  children, 
-  title, 
-  description, 
+export default function LegalLayout({
+  children,
+  title,
+  description,
   icon = 'terms',
   theme,
   lastUpdated = 'February 28, 2026'
 }: LegalLayoutProps) {
   const isMagikPro = theme.name === 'magikpro';
-  
+
   const getIcon = () => {
-    switch(icon) {
+    switch (icon) {
       case 'privacy':
         return <Shield size={32} className={isMagikPro ? 'text-blue-600' : 'text-emerald-600'} />;
       case 'refund':
@@ -61,9 +61,8 @@ export default function LegalLayout({
           className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 mb-8"
         >
           <div className="flex items-start space-x-4">
-            <div className={`p-3 rounded-xl ${
-              isMagikPro ? 'bg-blue-50' : 'bg-emerald-50'
-            }`}>
+            <div className={`p-3 rounded-xl ${isMagikPro ? 'bg-blue-50' : 'bg-emerald-50'
+              }`}>
               {getIcon()}
             </div>
             <div className="flex-1">
@@ -105,8 +104,8 @@ export default function LegalLayout({
         >
           <p>
             For any questions regarding our policies, please{' '}
-            <Link 
-              href="/contact" 
+            <Link
+              href="/contact"
               className="font-medium hover:underline"
               style={{ color: theme.primary }}
             >
