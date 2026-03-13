@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import Product from '../models/ProductModel';
 import Brand from '../models/BrandModel';
 import Category from '../models/CategoryModel';
+import { getTopProducts } from '../services/analytics.service';
 import mongoose from 'mongoose';
 
 interface ProductRequest extends Request {
@@ -322,6 +323,31 @@ export const getProductsByCategory = async (req: ProductRequest, res: Response) 
     return res.status(500).json({
       status: 'error',
       message: 'Failed to fetch products'
+    });
+  }
+};
+
+
+export const getTopSellingProducts = async (req: ProductRequest, res: Response) => {
+  try {
+
+    const brandId = req.brand?.id;
+
+    const products = await getTopProducts(5, brandId);
+
+    const cleanedProducts = products.map(({ totalSold, revenue, ...rest }) => rest);
+
+    res.status(200).json({
+      success: true,
+      data: cleanedProducts
+    });
+
+  } catch (error) {
+    console.error("Top products error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server error"
     });
   }
 };
