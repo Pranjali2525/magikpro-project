@@ -32,7 +32,6 @@ export const getTopProducts = async (limit = 5, brandId?: string) => {
 
         { $unwind: "$product" },
 
-        // remove analytics fields
         {
             $project: {
                 _id: 1,
