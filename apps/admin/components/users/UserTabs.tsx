@@ -26,7 +26,7 @@ export default function UserTabs({
   const magikproBrand = brands.find(b => b.name === "MagikPro" || b.slug === "magikpro");
   const nutrinativeBrand = brands.find(b => b.name === "Nutrinative" || b.slug === "nutrinative");
 
-  if (loading) {
+  if (loading && brands.length === 0) {
     return (
       <div className="border-b border-gray-200">
         <nav className="flex space-x-8">

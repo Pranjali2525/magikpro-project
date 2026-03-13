@@ -43,6 +43,7 @@ export default function ProductFilters({
   onPriceChange,
 }: ProductFiltersProps) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [stickyTop, setStickyTop] = useState(112);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,6 +55,26 @@ export default function ProductFilters({
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const header = document.getElementById('global-header');
+    if (!header) return;
+
+    const updateStickyTop = () => {
+      setStickyTop(header.offsetHeight);
+    };
+
+    updateStickyTop();
+
+    const observer = new ResizeObserver(updateStickyTop);
+    observer.observe(header);
+    window.addEventListener('resize', updateStickyTop);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateStickyTop);
+    };
   }, []);
 
   const categoryOptions = useMemo(() => {
@@ -102,10 +123,8 @@ export default function ProductFilters({
   const selectedSortLabel = sortOptions.find((item) => item.value === selectedSort)?.label;
 
   const activeFiltersCount = [selectedCategories.length > 0, selectedPrice, selectedRating, selectedAvailability, selectedSort].filter(Boolean).length;
-  const stickyTopClass = brand === 'nutrinative' || brand === 'magikpro' ? 'top-28' : 'top-20';
-
   return (
-    <div className={`sticky ${stickyTopClass} z-30 mb-2`} ref={wrapperRef}>
+    <div className="sticky z-30 mb-2" style={{ top: `${stickyTop}px` }} ref={wrapperRef} data-brand={brand}>
       <div className="bg-white py-3">
         <div className="flex flex-col gap-2 pb-1 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 overflow-x-auto sm:gap-4">

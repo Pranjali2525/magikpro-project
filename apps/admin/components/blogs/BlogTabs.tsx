@@ -11,7 +11,7 @@ interface BlogTabsProps {
 
 export default function BlogTabs({ brands, selectedBrand, onSelectBrand, loading = false }: BlogTabsProps) {
   
-  if (loading) {
+  if (loading && brands.length === 0) {
     return (
       <div className="border-b border-gray-200">
         <nav className="flex space-x-8">

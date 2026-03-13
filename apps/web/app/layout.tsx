@@ -24,14 +24,13 @@ export default async function RootLayout({
         <AuthProvider brand={brand}>
           <CartProvider>
           <WishlistProvider>
-            <div className="fixed top-0 left-0 right-0 z-50">
+            <div id="global-header" className="fixed top-0 left-0 right-0 z-50">
                   <AnnouncementBar brand={brand} />
                   <Navbar brand={brand} theme={theme} displayName={displayName} />
                 </div>
           {/* <AnnouncementBar brand={brand} />
           <Navbar brand={brand} theme={theme} displayName={displayName} /> */}
-          <div className="h-25"></div>
-          <main>{children}</main>
+          <main style={{ paddingTop: 'var(--global-header-height, 100px)' }}>{children}</main>
           <Footer brand={brand} theme={theme} displayName={displayName} />
           </WishlistProvider>
           </CartProvider>

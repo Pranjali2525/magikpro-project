@@ -21,6 +21,13 @@ export default function AddressSelector({
   const [showAll, setShowAll] = useState(false);
   const isMagikPro = theme.name === 'magikpro';
   const displayAddresses = showAll ? addresses : addresses.slice(0, 2);
+  const addAddressHref = {
+    pathname: '/addresses',
+    query: {
+      addNew: '1',
+      returnTo: '/checkout',
+    },
+  };
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -44,7 +51,7 @@ export default function AddressSelector({
           Please add an address to continue with checkout
         </p>
         <Link
-          href="/addresses"
+          href={addAddressHref}
           className="inline-flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           <Plus size={18} />
@@ -59,7 +66,7 @@ export default function AddressSelector({
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">Select Delivery Address</h3>
         <Link
-          href="/addresses"
+          href={addAddressHref}
           className="text-sm text-blue-600 hover:text-blue-700 flex items-center space-x-1"
         >
           <Plus size={16} />

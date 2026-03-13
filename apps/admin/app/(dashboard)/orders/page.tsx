@@ -115,42 +115,41 @@ function OrdersContent() {
           </div>
         )}
 
-        <div className="flex justify-between items-center">
+        <div className="space-y-2">
+          <div className="flex justify-between items-center">
+            {/* Brand Tabs */}
+            <OrderTabs
+              brands={brands}
+              selectedBrand={selectedBrand}
+              onSelectBrand={setSelectedBrand}
+              counts={totalCounts}
+              loading={loading}
+            />
 
-        {/* Brand Tabs */}
-        <OrderTabs
-          brands={brands}
-          selectedBrand={selectedBrand}
-          onSelectBrand={setSelectedBrand}
-          counts={totalCounts}
-          loading={loading}
-        />
-
-        <button
-            onClick={() => setCreateModalOpen(true)}
-            className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Create Order</span>
-          </button>
-
-        </div>  
-
-        {/* Orders Table */}
-        {loading && orders.length === 0 ? (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <button
+              onClick={() => setCreateModalOpen(true)}
+              className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Create Order</span>
+            </button>
           </div>
-        ) : (
-          <OrdersTable
-            orders={orders}
-            onStatusUpdate={updateOrderStatus}
-            onDelete={deleteOrder}
-          />
-          
-        )}
+
+          {/* Orders Table */}
+          {loading && orders.length === 0 ? (
+            <div className="flex justify-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            </div>
+          ) : (
+            <OrdersTable
+              orders={orders}
+              onStatusUpdate={updateOrderStatus}
+              onDelete={deleteOrder}
+            />
+          )}
+        </div>
 
             {pagination.total > 0 && (
               <Pagination
