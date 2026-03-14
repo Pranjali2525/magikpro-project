@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { getTheme } from '../../../lib/getTheme';
-import AuthTabs from '../../../components/auth/AuthTabs';
 import { AuthProvider } from '../../../lib/context/AuthContext';
+import SignupForm from '../../../components/auth/SignupForm';
 
 export default async function SignupPage() {
   const headerList = await headers();
@@ -10,12 +10,8 @@ export default async function SignupPage() {
 
   return (
     <>
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Create Account</h1>
-        <p className="text-gray-600">Join {theme.displayName} today</p>
-      </div>
       
-      <AuthTabs theme={theme} initialTab="signup" />
+      <SignupForm theme={theme} />
     </>
   );
 }

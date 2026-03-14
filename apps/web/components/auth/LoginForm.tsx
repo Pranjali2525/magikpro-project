@@ -1,139 +1,204 @@
 'use client';
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import React, { useState, FormEvent } from 'react';
+import { motion } from 'framer-motion';
+import Tilt from 'react-parallax-tilt';
+import { useRouter } from 'next/navigation';
+import {
+  Mail,
+  MailCheck,
+  MailX,
+  Lock,
+  Loader2,
+} from 'lucide-react';
+import { FaGoogle, FaFacebook, FaTwitter } from 'react-icons/fa';
 import { useAuth } from '../../lib/context/AuthContext';
-import { loginSchema, LoginFormValues } from '../../lib/validations/authSchema';
-import { Mail, Lock, AlertCircle, EyeOff, Eye } from 'lucide-react';
-import Link from 'next/link';
 
-interface LoginFormProps {
-  theme: any;
-  onToggle: () => void;
+interface Props {
+  theme?: any;
+  brand?: 'magikpro' | 'nutrinative';
+  onToggle?: () => void; 
 }
 
-export default function LoginForm({ theme, onToggle }: LoginFormProps) {
-  const [error, setError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const { login, isLoading } = useAuth();
-  const isMagikPro = theme.name === 'magikpro';
+/* PASSWORD STRENGTH */
 
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-  });
+const getStrength = (p: string) => {
+  let s = 0;
+  if (p.length >= 8) s++;
+  if (/[A-Z]/.test(p)) s++;
+  if (/[0-9]/.test(p)) s++;
+  if (/[^A-Za-z0-9]/.test(p)) s++;
+  return s;
+};
 
-  const onSubmit = async (data: LoginFormValues) => {
+const levels = [
+  { label: 'Very Weak', color: 'bg-red-400' },
+  { label: 'Weak', color: 'bg-orange-400' },
+  { label: 'Fair', color: 'bg-yellow-400' },
+  { label: 'Good', color: 'bg-lime-400' },
+  { label: 'Strong', color: 'bg-emerald-500' },
+];
+
+export default function LoginForm({
+  theme,
+  brand = 'magikpro',
+  onToggle,
+}: Props) {
+
+  const router = useRouter();
+  const { login } = useAuth();
+
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [showPassword,setShowPassword]=useState(false);
+  const [loading,setLoading]=useState(false);
+
+  const sky =
+    theme?.background ??
+    'linear-gradient(#87CEEB,#e0f2fe)';
+
+   const primaryColor = theme?.primary || "#3B82F6";
+
+  const emailValid =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  const strength = getStrength(password);
+  // typed and ensure fallback never undefined
+  const strengthLevel: {label: string; color: string;} =
+    levels[strength] ?? levels[0]!;
+
+  const handleSubmit = async (e:FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
     try {
-      setError(null);
-      await login(data.email, data.password);
-    } catch (err: any) {
-      setError(err.message || 'Invalid email or password. Please try again.');
+      await login(email,password);
+      router.push('/dashboard');
+    } catch (err:any) {
+      alert(err?.message || 'Login failed');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      {error && (
-        <div className="p-4 bg-red-50 border-l-4 border-red-500 rounded-lg flex items-start space-x-3">
-          <AlertCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-red-800">Login Failed</p>
-            <p className="text-sm text-red-600 mt-0.5">{error}</p>
+    <main className="relative min-h-screen flex items-center justify-center overflow-hidden">
+
+      <div className="absolute inset-0" style={{ background: sky }} />
+
+      <img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9"
+        className="absolute top-0 w-full opacity-40 object-cover"/>
+
+      <img src="https://images.unsplash.com/photo-1499346030926-9a72daac6c63"
+        className="absolute bottom-0 w-full opacity-70 object-cover"/>
+
+      <Tilt glareEnable glareMaxOpacity={0.35}>
+        <motion.div className="w-120 rounded-[44px] p-10 bg-white/70 backdrop-blur-2xl shadow-2xl z-10">
+
+          {/* TOGGLE */}
+          <div className="relative flex bg-gray-200 rounded-2xl p-1 mb-6">
+            <motion.div layout className="absolute left-1 top-1 bottom-1 w-1/2 bg-white rounded-xl shadow"/>
+            <button className="w-1/2 py-2 font-semibold z-10">
+              Login
+            </button>
+            <button
+              onClick={onToggle ?? (()=>router.push('/signup'))}
+              className="w-1/2 py-2 z-10"
+            >
+              Register
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setError(null)}
-            className="text-red-400 hover:text-red-600"
-          >
-            ×
-          </button>
-        </div>
-      )}
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Email</label>
-        <div className="relative">
-          <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            {...register('email')}
-            type="email"
-            placeholder="Enter your email"
-            className={`w-full pl-10 pr-4 py-3 text-black border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-              errors.email 
-                ? 'border-red-500 focus:ring-red-200' 
-                : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
-            }`}
-          />
-        </div>
-        {errors.email && (
-          <p className="text-sm text-red-500">{errors.email.message}</p>
-        )}
-      </div>
+          <h2 className="text-3xl text-center font-semibold mb-6">
+            Welcome Back
+          </h2>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Password</label>
-        <div className="relative">
-          <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            {...register('password')}
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Enter your password"
-            className={`w-full pl-10 pr-4 py-3 border text-black rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-              errors.password 
-                ? 'border-red-500 focus:ring-red-200' 
-                : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
-            }`}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-          >
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
-        </div>
-        {errors.password && (
-          <p className="text-sm text-red-500">{errors.password.message}</p>
-        )}
-      </div>
+          <form onSubmit={handleSubmit} className="space-y-5">
 
-      <div className="flex items-center justify-between">
-        <label className="flex items-center space-x-2">
-          <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-          <span className="text-sm text-gray-600">Remember me</span>
-        </label>
-        <Link href="/forgot-password" className={`text-sm ${
-          isMagikPro ? 'text-blue-600 hover:text-blue-700' : 'text-emerald-600 hover:text-emerald-700'
-        }`}>
-          Forgot password?
-        </Link>
-      </div>
+            {/* EMAIL */}
+            <div className="relative">
+              <Mail className="absolute left-4 top-4 text-gray-500"/>
+              <input
+                required
+                value={email}
+                onChange={(e)=>setEmail(e.target.value)}
+                placeholder="Email"
+                className="w-full pl-11 pr-10 p-3.5 rounded-2xl bg-white/80 border"
+              />
+              {email && (
+                <div className="absolute right-4 top-4">
+                  {emailValid ? <MailCheck/> : <MailX/>}
+                </div>
+              )}
+            </div>
 
-      <button
-        type="submit"
-        disabled={isLoading}
-        className={`w-full py-3 px-4 rounded-lg text-white font-semibold transition-all ${
-          isMagikPro 
-            ? 'bg-blue-600 hover:bg-blue-700' 
-            : 'bg-emerald-600 hover:bg-emerald-700'
-        } ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
-      >
-        {isLoading ? 'Signing in...' : 'Sign In'}
-      </button>
+            {/* PASSWORD */}
+            <div className="relative">
+              <Lock className="absolute left-4 top-4 text-gray-500"/>
+              <input
+                type={showPassword?'text':'password'}
+                value={password}
+                onChange={(e)=>setPassword(e.target.value)}
+                placeholder="Password"
+                className="w-full pl-11 pr-10 p-3.5 rounded-2xl bg-white/80 border"
+              />
+              <button type="button"
+                onClick={()=>setShowPassword(!showPassword)}
+                className="absolute right-4 top-4">
+              </button>
+            </div>
 
-      <p className="text-center text-sm text-gray-600">
-        Don't have an account?{' '}
-        <button
-          type="button"
-          onClick={onToggle}
-          className={`font-semibold ${
-            isMagikPro ? 'text-blue-600 hover:text-blue-700' : 'text-emerald-600 hover:text-emerald-700'
-          }`}
-        >
-          Sign up
-        </button>
-      </p>
-    </form>
+            {/* STRENGTH */}
+            {password && (
+              <div>
+                <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                  <motion.div
+                    animate={{width:`${(strength+1)*20}%`}}
+                    className={`h-full ${strengthLevel.color}`}
+                  />
+                </div>
+                <p className="text-sm mt-1">{strengthLevel.label}</p>
+              </div>
+            )}
+
+            <p
+              onClick={()=>router.push('/forgot-password')}
+              className="text-right text-sm cursor-pointer text-blue-600"
+            >
+              Forgot password?
+            </p>
+
+            <motion.button
+              whileHover={{scale:1.03}}
+              whileTap={{scale:0.96}}
+              style={{ backgroundColor: primaryColor }}
+              className={`w-full py-4 rounded-2xl text-white shadow-lg`}
+            >
+              {loading
+                ? <Loader2 className="animate-spin mx-auto"/>
+                : 'Sign In'}
+            </motion.button>
+
+            {/* SOCIAL */}
+            <div className="flex justify-center gap-6">
+              {[FaGoogle,FaFacebook,FaTwitter].map((Icon,i)=>(
+                <motion.button
+                  key={i}
+                  type="button"
+                  whileHover={{
+                    scale:1.2,
+                    boxShadow:'0 0 25px rgba(59,130,246,0.7)'
+                  }}
+                  className="p-4 rounded-2xl bg-white/80 border"
+                >
+                  <Icon size={20}/>
+                </motion.button>
+              ))}
+            </div>
+
+          </form>
+        </motion.div>
+      </Tilt>
+    </main>
   );
 }
