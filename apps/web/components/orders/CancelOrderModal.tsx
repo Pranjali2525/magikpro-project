@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, AlertTriangle } from 'lucide-react';
+import { X, AlertTriangle, XCircle } from 'lucide-react';
 import Button from '../../components/ui/Button';
 
 interface CancelOrderModalProps {
@@ -22,7 +22,6 @@ export default function CancelOrderModal({
 }: CancelOrderModalProps) {
   const [isCancelling, setIsCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const isMagikPro = theme.name === 'magikpro';
 
   const handleConfirm = async () => {
     try {
@@ -48,73 +47,71 @@ export default function CancelOrderModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
             onClick={onClose}
           />
 
           {/* Modal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            className="relative bg-white rounded-2xl shadow-xl w-full max-w-md"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="relative bg-white rounded-2xl shadow-xl w-full max-w-sm border border-gray-100 overflow-hidden"
           >
-            <div className="p-6">
-              {/* Close Button */}
-              <button
-                onClick={onClose}
-                className="absolute right-4 top-4 p-1 hover:bg-gray-100 rounded-full"
-              >
-                <X size={20} className="text-gray-500" />
-              </button>
+            {/* Close */}
+            <button
+              onClick={onClose}
+              className="absolute top-4 right-4 p-1.5 hover:bg-gray-100 rounded-lg transition-colors text-gray-400 hover:text-gray-600 z-10"
+            >
+              <X size={15} />
+            </button>
 
+            {/* Content */}
+            <div className="px-6 pt-8 pb-6 text-center">
               {/* Icon */}
-              <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
-                <AlertTriangle size={32} className="text-red-500" />
+              <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-5">
+                <AlertTriangle size={22} className="text-red-500" />
               </div>
 
-              {/* Title */}
-              <h3 className="text-xl font-bold text-center text-gray-900 mb-2">
-                Cancel Order
-              </h3>
-              
-              {/* Message */}
-              <p className="text-gray-600 text-center mb-6">
-                Are you sure you want to cancel order <span className="font-semibold">#{orderNumber}</span>? This action cannot be undone.
+              <h3 className="text-base font-bold text-gray-900 mb-1.5">Cancel Order?</h3>
+              <p className="text-sm text-gray-400 leading-relaxed mb-5">
+                You're about to cancel order{' '}
+                <span className="font-semibold text-gray-700">#{orderNumber}</span>.
+                This action cannot be undone.
               </p>
+
+              {/* Refund notice */}
+              <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mb-5 text-left">
+                <p className="text-xs text-amber-700 font-medium leading-relaxed">
+                  If payment was made, your refund will be processed within 5–7 business days to your original payment method.
+                </p>
+              </div>
 
               {/* Error */}
               {error && (
-                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+                <div className="mb-4 flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-100 rounded-xl text-sm text-red-600 text-left">
+                  <XCircle size={14} className="flex-shrink-0" />
                   {error}
                 </div>
               )}
 
-              {/* Warning */}
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-6">
-                <p className="text-sm text-yellow-700">
-                  If payment was made, refund will be processed within 5-7 business days.
-                </p>
-              </div>
-
               {/* Actions */}
-              <div className="flex space-x-3">
-                <button
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
                   onClick={onClose}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                  fullWidth
+                  className="text-sm font-semibold rounded-xl"
                 >
                   Keep Order
-                </button>
+                </Button>
                 <button
                   onClick={handleConfirm}
                   disabled={isCancelling}
-                  className={`flex-1 px-4 py-2 rounded-lg text-white font-medium transition-colors ${
-                    isMagikPro
-                      ? 'bg-red-600 hover:bg-red-700'
-                      : 'bg-red-600 hover:bg-red-700'
-                  } disabled:opacity-50 disabled:cursor-not-allowed`}
+                  className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isCancelling ? 'Cancelling...' : 'Yes, Cancel'}
+                  {isCancelling ? 'Cancelling…' : 'Yes, Cancel'}
                 </button>
               </div>
             </div>
