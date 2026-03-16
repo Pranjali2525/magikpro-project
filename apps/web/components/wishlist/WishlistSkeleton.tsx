@@ -1,28 +1,26 @@
 export default function WishlistSkeleton() {
   return (
-    <div className="bg-white rounded-2xl overflow-hidden border border-gray-200 animate-pulse">
-      {/* Image */}
-      <div className="aspect-square bg-gray-200" />
-
-      {/* Content */}
-      <div className="p-4 space-y-3">
-        {/* Title */}
-        <div className="h-5 w-3/4 bg-gray-200 rounded" />
-        <div className="h-5 w-1/2 bg-gray-200 rounded" />
-
-        {/* Price and Stock */}
-        <div className="flex items-center justify-between">
-          <div className="h-6 w-20 bg-gray-200 rounded" />
-          <div className="h-5 w-16 bg-gray-200 rounded-full" />
+    <div className="bg-white rounded-2xl overflow-hidden border border-gray-200">
+      <div className="animate-pulse">
+        {/* Image Area */}
+        <div className="relative aspect-square bg-gray-200">
+          {/* Title placeholder inside image area */}
+          <div className="absolute bottom-4 left-4 right-4 h-5 bg-gray-300/70 rounded-md" />
         </div>
 
-        {/* Date */}
-        <div className="h-3 w-24 bg-gray-200 rounded" />
-
-        {/* Buttons */}
-        <div className="flex space-x-2">
-          <div className="h-9 flex-1 bg-gray-200 rounded" />
-          <div className="h-9 w-16 bg-gray-200 rounded" />
+        {/* Content Area */}
+        <div className="p-4 space-y-4">
+          {/* Price and Stock */}
+          <div className="flex items-center justify-between">
+            <div className="h-7 w-24 bg-gray-200 rounded-md" />
+            <div className="h-4 w-16 bg-gray-200 rounded-md" />
+          </div>
+  
+          {/* Date */}
+          <div className="h-3 w-28 bg-gray-200 rounded-md" />
+  
+          {/* Button */}
+          <div className="h-10 w-full bg-gray-200 rounded-lg" />
         </div>
       </div>
     </div>
