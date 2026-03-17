@@ -23,7 +23,8 @@ export default function ProductCard({
   theme,
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
+  const [baseImageLoaded, setBaseImageLoaded] = useState(false);
+  const [hoverImageLoaded, setHoverImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlistContext();
@@ -37,10 +38,29 @@ export default function ProductCard({
   const router = useRouter();
   const isMagikPro = theme.name === "magikpro";
   const primaryColor = theme.primary;
+  const formatWholePrice = (value: number) => Math.round(Number(value));
+  const originalPrice = product.originalPrice;
+  const reviewCount = Number(product.reviewCount || 0);
+  const parsedRating = Number(product.rating);
+  const ratingLabel =
+    reviewCount > 0 && Number.isFinite(parsedRating)
+      ? parsedRating.toFixed(1)
+      : "4.5";
+  const hoverImagePosition = Number(product.hoverImageIndex);
+  const hoverIndex = Number.isInteger(hoverImagePosition) && hoverImagePosition >= 1
+    ? hoverImagePosition - 1
+    : null;
+  const hasValidHoverImage =
+    hoverIndex !== null &&
+    hoverIndex >= 0 &&
+    hoverIndex < (product.images?.length || 0) &&
+    !!product.images?.[hoverIndex];
+  const baseImage = product.images?.[0];
+  const hoverImage = hasValidHoverImage ? product.images[hoverIndex as number] : null;
 
   // Get discount percentage (if you have original price)
-  const discount = (product as any).originalPrice 
-    ? Math.round((((product as any).originalPrice - product.price) / (product as any).originalPrice) * 100)
+  const discount = originalPrice
+    ? Math.round(((originalPrice - product.price) / originalPrice) * 100)
     : null;
 
   const handleCardClick = (e: React.MouseEvent) => {
@@ -152,15 +172,26 @@ export default function ProductCard({
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
-      className="group relative bg-white rounded-2xl overflow-hidden border border-gray-200/80 hover:border-gray-300 transition-all duration-300 hover:shadow-2xl hover:shadow-gray-200/50 cursor-pointer"
+      animate={{
+        opacity: 1,
+        y: 0,
+        scale: isHovered ? 1.02 : 1,
+        boxShadow: isHovered
+          ? `0 26px 38px -12px ${primaryColor}35`
+          : "0 6px 10px -3px rgb(0 0 0 / 0.08)",
+      }}
+      whileHover={{ y: -6, scale: 1.02 }}
+      transition={{
+        opacity: { duration: 0.35, delay: index * 0.05, ease: "easeOut" },
+        y: { type: "spring", stiffness: 220, damping: 24, mass: 0.75 },
+        scale: { type: "spring", stiffness: 220, damping: 24, mass: 0.75 },
+        boxShadow: { duration: 0.28, ease: "easeInOut" },
+      }}
+      className="group relative bg-white rounded-2xl overflow-hidden border border-gray-200/80 hover:border-gray-300 transition-colors duration-300 cursor-pointer will-change-transform transform-gpu"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={handleCardClick}
-      style={{
-        boxShadow: isHovered ? `0 20px 30px -10px ${primaryColor}30` : '0 4px 6px -1px rgb(0 0 0 / 0.05)',
-      }}
+      style={{ transformOrigin: "center center" }}
     >
       {/* Image Container */}
       <div className="relative aspect-square bg-linear-to-br from-gray-50 to-gray-100">
@@ -210,21 +241,52 @@ export default function ProductCard({
           )}
         </motion.button>
 
+        {/* Details CTA - static and always visible */}
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none opacity-100">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 text-white text-[11px] font-medium px-3 py-1.5 backdrop-blur-sm border border-white/20 shadow-lg">
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M15 3h6v6" />
+              <path d="M10 14 21 3" />
+              <path d="M21 14v7H3V3h7" />
+            </svg>
+            <span>View Product</span>
+          </span>
+        </div>
+
         {/* Product Image */}
         {product.images && product.images.length > 0 && !imageError ? (
           <>
-            {!imageLoaded && (
+            {!baseImageLoaded && (
               <div className="absolute inset-0 bg-gray-200 animate-pulse" />
             )}
             <img
-              src={product.images[0]}
+              src={baseImage}
               alt={product.name}
-              onLoad={() => setImageLoaded(true)}
+              onLoad={() => setBaseImageLoaded(true)}
               onError={() => setImageError(true)}
-              className={`w-full h-full object-cover transition-all duration-700 group-hover:scale-110 ${
-                imageLoaded ? 'opacity-100' : 'opacity-0'
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                isHovered && hasValidHoverImage ? 'opacity-0' : baseImageLoaded ? 'opacity-100' : 'opacity-0'
               }`}
             />
+            {hoverImage && (
+              <img
+                src={hoverImage}
+                alt={`${product.name} hover`}
+                onLoad={() => setHoverImageLoaded(true)}
+                onError={() => setImageError(true)}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                  isHovered && hoverImageLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            )}
           </>
         ) : (
           <div className="w-full h-full flex items-center justify-center">
@@ -242,67 +304,68 @@ export default function ProductCard({
       </div>
 
       {/* Content */}
-      <div className="p-4">
+      <div className="p-3">
         {/* Category and Rating */}
-        <div className="flex items-center justify-between mb-2">
-          {product.category && (
-            <div onClick={(e) => e.stopPropagation()}>
+        <div className="grid grid-cols-3 items-center gap-1 mb-1.5">
+          <div className="justify-self-start min-w-0" onClick={(e) => e.stopPropagation()}>
+            {product.category ? (
               <Link
                 href={`/products/category/${product.category.slug}`}
                 className="text-xs font-medium text-gray-500 hover:text-gray-900 transition-colors uppercase tracking-wider"
               >
                 {product.category.name}
               </Link>
-            </div>
-          )}
-          
+            ) : null}
+          </div>
+
+          <div className="justify-self-center">
+            {product.price > 499 && (
+              <div className="inline-flex items-center gap-1 text-[11px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-100 whitespace-nowrap">
+                <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                </svg>
+                Free Shipping
+              </div>
+            )}
+          </div>
+
           {/* Rating */}
-          <div className="flex items-center gap-1 bg-yellow-50 px-2 py-1 rounded-full">
-            <Star size={12} className="fill-yellow-400 text-yellow-400" />
-            <span className="text-xs font-medium text-gray-700">
-              {(product as any).rating || "4.5"}
+          <div className="justify-self-end flex items-center gap-1 bg-yellow-50 px-2 py-0.5 rounded-full border border-yellow-100">
+            <Star size={11} className="fill-yellow-400 text-yellow-400" />
+            <span className="text-[11px] font-semibold text-gray-700">
+              {ratingLabel}
             </span>
           </div>
         </div>
 
         {/* Product Name */}
-        <h3 className="text-base font-semibold text-gray-900 mb-2 line-clamp-2 min-h-12">
+        <h3 className="text-base font-semibold text-gray-900 mb-1 line-clamp-2 min-h-10">
           {product.name}
         </h3>
 
         {/* Price Section */}
-        <div className="flex items-end justify-between">
-          <div>
-            <span className="text-xl font-bold text-gray-900">
-              ₹{product.price}
-            </span>
-            {(product as any).originalPrice && (product as any).originalPrice > product.price && (
-              <span className="ml-2 text-sm text-gray-400 line-through">
-                ₹{(product as any).originalPrice}
+        <div className="flex items-end justify-between gap-2">
+          <div className="min-w-0">
+            {originalPrice && originalPrice !== product.price && (
+              <span className="mr-2 text-lg font-semibold text-gray-400 line-through">
+                ₹{formatWholePrice(originalPrice)}
               </span>
             )}
+            <span className="text-lg font-bold text-gray-900">
+              ₹{formatWholePrice(product.price)}
+            </span>
           </div>
-          
+
           {/* Stock Status Dot */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
             <div className={`w-2 h-2 rounded-full ${
               product.stock > 0 ? 'bg-green-500 animate-pulse' : 'bg-red-500'
             }`} />
             <span className="text-xs text-gray-500">
-              {product.stock > 0 ? 'In Stock' : 'Out'}
+              {product.stock > 0 ? 'In Stock' : 'Out of stock'}
             </span>
           </div>
         </div>
-
-        {/* Free Shipping Badge */}
-        {product.price > 499 && (
-          <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
-            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-            </svg>
-            Free Shipping
-          </div>
-        )}
       </div>
     </motion.div>
   );

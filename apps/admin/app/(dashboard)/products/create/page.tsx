@@ -49,12 +49,15 @@ function CreateProductContent() {
       const response = await productService.createProduct(formData);
       
       if (response.success) {
+        window.alert("Product created successfully");
         router.push("/products");
       } else {
         setError(response.message || "Failed to create product");
+        window.alert(response.message || "Failed to create product");
       }
     } catch (err: any) {
       setError(err.message || "Something went wrong");
+      window.alert(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }

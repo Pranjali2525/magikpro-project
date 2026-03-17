@@ -24,7 +24,9 @@ export interface FeaturedProduct {
   name: string;
   slug: string;
   price: number;
+  originalPrice?: number;
   images: string[];
+  hoverImageIndex?: number;
   description: string;
   stock: number;
   category?: {

@@ -91,9 +91,13 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
       const response = await productService.deleteProduct(id);
       if (response.success) {
         setProducts(products.filter(p => p._id !== id));
+        window.alert("Product deleted successfully");
+      } else {
+        window.alert(response.message || "Failed to delete product");
       }
     } catch (error) {
       console.error("Error deleting product:", error);
+      window.alert("Something went wrong while deleting product");
     }
   };
 

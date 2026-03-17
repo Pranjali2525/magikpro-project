@@ -4,7 +4,11 @@ export interface Product {
   slug: string;
   description: string;
   price: number;
+  originalPrice?: number;
+  rating?: number | string;
+  reviewCount?: number;
   images: string[];
+  hoverImageIndex?: number;
   stock: number;
   ingredients?: string[];
   benefits?: string[];
@@ -30,7 +34,11 @@ export interface ProductPreview {
   slug: string;
   description: string;
   price: number;
+  originalPrice?: number;
+  rating?: number | string;
+  reviewCount?: number;
   images: string[];
+  hoverImageIndex?: number;
   category?: {
     id: string;
     name: string;

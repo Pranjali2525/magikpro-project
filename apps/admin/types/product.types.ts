@@ -14,8 +14,10 @@ export interface Product {
     name: string;
   };
   price: number;
+  originalPrice?: number;
   stock: number;
   images: string[];
+  hoverImageIndex?: number;
   ingredients?: string[];
   benefits?: string[];
   usageInstructions?: string;
@@ -25,6 +27,8 @@ export interface Product {
     fat?: string;
     carbs?: string;
   };
+  rating?: number;
+  reviewCount?: number;
   seo?: {
     title?: string;
     description?: string;
@@ -53,8 +57,10 @@ export interface ProductFormData {
   description: string;
   categoryId?: string;
   price: number;
+  originalPrice?: number;
   stock: number;
   images: string[];
+  hoverImageIndex?: number;
   ingredients: string[];
   benefits: string[];
   usageInstructions?: string;

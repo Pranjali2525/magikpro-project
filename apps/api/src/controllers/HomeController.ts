@@ -44,7 +44,7 @@ export const getHomeData = async (req: Request, res: Response) => {
       })
       .sort({ createdAt: -1 })
       .limit(8)
-      .select('name slug price images description stock')
+      .select('name slug price originalPrice images description stock hoverImageIndex')
       .populate('categoryId', 'name slug')
       .lean(),
 
@@ -79,7 +79,9 @@ export const getHomeData = async (req: Request, res: Response) => {
       name: product.name,
       slug: product.slug,
       price: product.price,
+      originalPrice: product.originalPrice,
       images: product.images,
+      hoverImageIndex: product.hoverImageIndex,
       description: product.description.substring(0, 100) + '...',
       stock: product.stock,
       category: product.categoryId ? {
