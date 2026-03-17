@@ -5,7 +5,7 @@ import { Order, OrderStatus } from '../../../types/orders';
 import { useOrders } from '../../../lib/hooks/useOrders';
 import OrderStats from '../../../components/orders/OrderStats';
 import OrdersList from '../../../components/orders/OrdersList';
-import { Search, Filter } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface OrdersClientProps {
   initialOrders: Order[];
@@ -15,12 +15,12 @@ interface OrdersClientProps {
   brand: string;
 }
 
-export default function OrdersClient({ 
-  initialOrders, 
-  initialStats, 
-  initialPagination, 
+export default function OrdersClient({
+  initialOrders,
+  initialStats,
+  initialPagination,
   theme,
-  brand 
+  brand,
 }: OrdersClientProps) {
   const {
     orders,
@@ -34,74 +34,83 @@ export default function OrdersClient({
 
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Use initial data if hook data is not loaded yet
   const displayOrders = orders.length > 0 ? orders : initialOrders;
   const displayStats = stats.total > 0 ? stats : initialStats;
+  const displayPagination = pagination.total > 0 ? pagination : initialPagination;
 
-  // Filter orders by search
-  const filteredOrders = displayOrders.filter(order => 
+  const filteredOrders = displayOrders.filter((order) =>
     order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const isMagikPro = theme.name === 'magikpro';
+  const accentColor = isMagikPro ? '#2563EB' : '#059669';
+  const focusRing = isMagikPro ? 'focus:ring-blue-200 focus:border-blue-400' : 'focus:ring-emerald-200 focus:border-emerald-400';
+  const pageBtn = isMagikPro
+    ? 'border-blue-200 text-blue-700 hover:bg-blue-50 disabled:opacity-40'
+    : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-40';
+
   return (
-    <div className="min-h-screen bg-gray-50 pt-5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
+    <div className="min-h-screen bg-[#F7F8FA]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        {/* Page header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">My Orders</h1>
-          <p className="text-gray-600 mt-1">
-            Track and manage your orders
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">My Orders</h1>
+          <p className="text-sm text-gray-400 mt-1">Track and manage your purchases</p>
         </div>
 
-        {/* Stats Cards */}
-        <OrderStats 
+        {/* Stats */}
+        <OrderStats
           stats={displayStats}
           selectedStatus={selectedStatus}
           onStatusChange={setSelectedStatus}
           theme={theme}
         />
 
-        {/* Search Bar */}
-        <div className="mb-6">
-          <div className="relative max-w-md">
+        {/* Search */}
+        <div className="mb-6 mt-6">
+          <div className="relative max-w-sm">
+            <Search
+              size={15}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            />
             <input
               type="text"
               placeholder="Search by order number..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
+              className={`w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 ${focusRing} transition-colors placeholder:text-gray-300`}
             />
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
           </div>
         </div>
 
-        {/* Orders List */}
-        <OrdersList 
-          orders={filteredOrders}
-          isLoading={isLoading}
-          theme={theme}
-        />
+        {/* Orders list */}
+        <OrdersList orders={filteredOrders} isLoading={isLoading} theme={theme} />
 
         {/* Pagination */}
-        {pagination.pages > 1 && (
-          <div className="flex justify-center mt-8 space-x-2">
+        {displayPagination.pages > 1 && (
+          <div className="flex items-center justify-center gap-3 mt-10">
             <button
-              onClick={() => handlePageChange(pagination.page - 1)}
-              disabled={pagination.page === 1}
-              className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
+              onClick={() => handlePageChange(displayPagination.page - 1)}
+              disabled={displayPagination.page === 1}
+              className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border rounded-xl transition-colors disabled:cursor-not-allowed ${pageBtn}`}
             >
+              <ChevronLeft size={15} />
               Previous
             </button>
-            <span className="px-4 py-2 text-gray-700">
-              Page {pagination.page} of {pagination.pages}
+
+            <span className="text-sm text-gray-400 font-medium px-2">
+              Page <span className="text-gray-700 font-semibold">{displayPagination.page}</span> of{' '}
+              <span className="text-gray-700 font-semibold">{displayPagination.pages}</span>
             </span>
+
             <button
-              onClick={() => handlePageChange(pagination.page + 1)}
-              disabled={pagination.page === pagination.pages}
-              className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
+              onClick={() => handlePageChange(displayPagination.page + 1)}
+              disabled={displayPagination.page === displayPagination.pages}
+              className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border rounded-xl transition-colors disabled:cursor-not-allowed ${pageBtn}`}
             >
               Next
+              <ChevronRight size={15} />
             </button>
           </div>
         )}

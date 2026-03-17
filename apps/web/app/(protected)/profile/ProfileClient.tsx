@@ -8,7 +8,7 @@ import ChangePasswordModal from './components/ChangePasswordModal';
 import ActivitySummary from './components/ActivitySummary';
 import Button from '../../../components/ui/Button';
 import Card, { CardBody } from '../../../components/ui/Card';
-import { Key, RefreshCw, AlertCircle } from 'lucide-react';
+import { Key, RefreshCw, AlertCircle, ChevronRight } from 'lucide-react';
 
 interface ProfileClientProps {
   theme: any;
@@ -22,97 +22,92 @@ export default function ProfileClient({ theme, brand }: ProfileClientProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 pt-20 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div
+          className={`animate-spin rounded-full h-10 w-10 border-[3px] border-t-transparent ${isMagikPro ? 'border-blue-600' : 'border-emerald-600'
+            }`}
+        />
       </div>
     );
   }
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen bg-gray-50 pt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <Card>
-            <CardBody className="text-center py-12">
-              <AlertCircle className="mx-auto h-12 w-12 text-red-500 mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Failed to load profile</h3>
-              <p className="text-gray-500 mb-4">{error || 'Something went wrong'}</p>
-              <Button onClick={refreshProfile} variant="primary">
-                <RefreshCw size={16} className="mr-2" />
-                Try Again
-              </Button>
-            </CardBody>
-          </Card>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center max-w-sm w-full">
+          <div className="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="text-red-500" size={24} />
+          </div>
+          <h3 className="text-base font-semibold text-gray-900 mb-1">Couldn't load profile</h3>
+          <p className="text-sm text-gray-400 mb-6">{error || 'Something went wrong. Please try again.'}</p>
+          <Button onClick={refreshProfile} variant="primary" className="w-full justify-center">
+            <RefreshCw size={15} className="mr-2" />
+            Try Again
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
+    <div className="min-h-screen bg-[#F7F8FA]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        {/* Page title */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
-          <p className="text-gray-500">Manage your personal information and account settings</p>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">My Account</h1>
+          <p className="text-sm text-gray-400 mt-1">Manage your profile and account preferences</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column - Profile Header & Activity */}
-          <div className="lg:col-span-2 space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          {/* Left (main) */}
+          <div className="lg:col-span-2 space-y-6">
             <ProfileHeader profile={profile} theme={theme} />
             <ProfileForm profile={profile} theme={theme} onUpdate={refreshProfile} />
           </div>
 
-          {/* Right Column - Activity & Actions */}
+          {/* Right (sidebar) */}
           <div className="space-y-6">
             <ActivitySummary theme={theme} />
-            
-            <Card>
-              <CardBody>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Account Actions</h3>
-                <div className="space-y-3">
-                  <Button
-                    variant="outline"
-                    fullWidth
-                    onClick={() => setIsPasswordModalOpen(true)}
-                    className="justify-center"
-                  >
-                    <Key size={16} className="mr-2" />
-                    Change Password
-                  </Button>
-                  <Button
-                    variant="outline"
-                    fullWidth
-                    className="justify-center text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
-                  >
-                    Delete Account
-                  </Button>
-                </div>
-              </CardBody>
-            </Card>
 
-            <Card>
-              <CardBody>
-                <h3 className="text-sm font-medium text-gray-500 mb-2">Account Details</h3>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Member since</span>
-                    <span className="text-gray-900 font-medium">
-                      {new Date(profile.createdAt).toLocaleDateString()}
-                    </span>
+            {/* Account Actions */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100">
+                <h3 className="text-sm font-semibold text-gray-900">Account Settings</h3>
+              </div>
+              <div className="divide-y divide-gray-100">
+                <button
+                  onClick={() => setIsPasswordModalOpen(true)}
+                  className="w-full flex items-center justify-between px-5 py-3.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors group"
+                >
+                  <div className="flex items-center gap-3">
+                    <Key size={15} className="text-gray-400 group-hover:text-gray-600 transition-colors" />
+                    <span className="font-medium">Change Password</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Account type</span>
-                    <span className="text-gray-900 font-medium capitalize">{profile.role}</span>
+                  <ChevronRight size={14} className="text-gray-300 group-hover:text-gray-500 transition-colors" />
+                </button>
+              </div>
+            </div>
+
+            {/* Account Details */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100">
+                <h3 className="text-sm font-semibold text-gray-900">Account Details</h3>
+              </div>
+              <div className="px-5 py-4 space-y-3">
+                {[
+                  { label: 'Member since', value: new Date(profile.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' }) },
+                  { label: 'Account type', value: profile.role },
+                  { label: 'Brand', value: profile.brand },
+                ].map(({ label, value }) => (
+                  <div key={label} className="flex items-center justify-between">
+                    <span className="text-xs text-gray-400 font-medium">{label}</span>
+                    <span className="text-xs text-gray-700 font-semibold capitalize">{value}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Brand</span>
-                    <span className="text-gray-900 font-medium capitalize">{profile.brand}</span>
-                  </div>
-                </div>
-              </CardBody>
-            </Card>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
