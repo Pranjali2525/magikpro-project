@@ -1,14 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Mail, ArrowLeft, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
+import {
+  Mail,
+  ArrowLeft,
+  AlertCircle,
+  CheckCircle,
+  Loader2,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
+import Tilt from 'react-parallax-tilt';
 import { passwordResetApi } from '../../lib/api/passwordReset';
+
+/* ================= VALIDATION ================= */
 
 const forgotPasswordSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -18,19 +26,58 @@ type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
 interface ForgotPasswordFormProps {
   theme: any;
-  brand: string;
+  brand?: string; // ✅ make optional (important fix)
 }
 
-export default function ForgotPasswordForm({ theme, brand }: ForgotPasswordFormProps) {
+export default function ForgotPasswordForm({
+  theme,
+  brand,
+}: ForgotPasswordFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
-  
-  const isMagikPro = theme.name === 'magikpro';
-  const primaryColor = theme.primary;
 
-  const { register, handleSubmit, formState: { errors } } = useForm<ForgotPasswordFormData>({
+  /* ================= BRAND FIX ================= */
+
+  // ✅ ALWAYS guarantee brand exists
+  const safeBrand = brand || theme?.name || 'magikpro';
+
+  const isMagikPro = safeBrand === 'magikpro';
+
+  const primaryButton = isMagikPro
+    ? 'bg-gradient-to-r from-blue-500 to-indigo-600'
+    : 'bg-gradient-to-r from-emerald-500 to-green-600';
+
+  /* ================= SKY PHASE ================= */
+
+  const [phase, setPhase] =
+    useState<'sunrise' | 'day' | 'sunset' | 'night'>('day');
+
+  useEffect(() => {
+    const h = new Date().getHours();
+
+    if (h >= 5 && h < 9) setPhase('sunrise');
+    else if (h >= 9 && h < 17) setPhase('day');
+    else if (h >= 17 && h < 20) setPhase('sunset');
+    else setPhase('night');
+  }, []);
+
+  const sky =
+    phase === 'night'
+      ? 'linear-gradient(#020617,#0f172a)'
+      : phase === 'sunset'
+      ? 'linear-gradient(#fb923c,#fde68a)'
+      : phase === 'sunrise'
+      ? 'linear-gradient(#fca5a5,#93c5fd)'
+      : 'linear-gradient(#87CEEB,#e0f2fe)';
+
+  /* ================= FORM ================= */
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
   });
 
@@ -39,156 +86,165 @@ export default function ForgotPasswordForm({ theme, brand }: ForgotPasswordFormP
     setError(null);
 
     try {
+      console.log('Sending reset email:', {
+        email: data.email,
+        brand: safeBrand,
+      });
+
       const response = await passwordResetApi.forgotPassword(
         { email: data.email },
-        brand
+        safeBrand // ✅ FIXED
       );
 
-      if (response.status === 'success') {
+      if (response?.status === 'success') {
         setIsSubmitted(true);
       } else {
-        setError(response.message || 'Something went wrong');
+        setError(response?.message || 'Something went wrong');
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to send reset email');
+      console.error(err);
+      setError(
+        err?.response?.data?.message || 'Failed to send reset email'
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (isSubmitted) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-white rounded-2xl shadow-xl p-8 text-center"
-      >
-        <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <CheckCircle size={40} className="text-green-500" />
-        </div>
-        
-        <h2 className="text-2xl font-bold text-gray-900 mb-3">Check Your Email</h2>
-        
-        <p className="text-gray-600 mb-6">
-          We've sent a password reset link to your email address. The link will expire in 1 hour.
-        </p>
-
-        <div className="bg-gray-50 rounded-lg p-4 mb-6">
-          <p className="text-sm text-gray-500">
-            Didn't receive the email? Check your spam folder or{' '}
-            <button
-              onClick={() => setIsSubmitted(false)}
-              className="text-blue-600 hover:underline font-medium"
-            >
-              try again
-            </button>
-          </p>
-        </div>
-
-        <Link
-          href="/login"
-          className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors"
-        >
-          <ArrowLeft size={16} />
-          <span>Back to Login</span>
-        </Link>
-      </motion.div>
-    );
-  }
+  /* ================= UI ================= */
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-2xl shadow-xl p-8"
-    >
-      {/* Header */}
-      <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Forgot Password?</h1>
-        <p className="text-gray-600">
-          Enter your email address and we'll send you a link to reset your password.
-        </p>
+    <main className="relative w-screen min-h-screen flex items-center justify-center overflow-hidden">
+      {/* BACKGROUND */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <div className="absolute inset-0" style={{ background: sky }} />
+
+        <img
+          src="https://images.unsplash.com/photo-1502082553048-f009c37129b9"
+          className="absolute top-0 w-full h-full object-cover opacity-40"
+          alt=""
+        />
+
+        <img
+          src="https://images.unsplash.com/photo-1499346030926-9a72daac6c63"
+          className="absolute bottom-0 w-full h-full object-cover opacity-70"
+          alt=""
+        />
       </div>
 
-      {/* Error Message */}
-      {error && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start space-x-3"
+      {/* CENTER */}
+        <Tilt glareEnable glareMaxOpacity={0.35}>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full max-w-xl mx-4 rounded-[44px] p-10 bg-white/70 backdrop-blur-2xl shadow-2xl z-10"
         >
-          <AlertCircle size={18} className="text-red-500 shrink-0 mt-0.5" />
-          <span className="text-sm text-red-600">{error}</span>
-        </motion.div>
-      )}
+            {isSubmitted ? (
+              /* SUCCESS */
+              <div className="text-center">
+                <CheckCircle
+                  size={70}
+                  className="text-green-500 mx-auto mb-6"
+                />
 
-      {/* Form */}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Email Field */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Email Address
-          </label>
-          <div className="relative">
-            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-            <input
-              type="email"
-              {...register('email')}
-              className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-                errors.email
-                  ? 'border-red-500 focus:ring-red-200'
-                  : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
-              }`}
-              placeholder="Enter your email"
-              disabled={isLoading}
-            />
-          </div>
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
-          )}
-        </div>
+                <h2 className="text-2xl font-semibold mb-3">
+                  Check Your Email
+                </h2>
 
-        {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={isLoading}
-          className={`w-full py-3 px-4 rounded-lg text-white font-semibold transition-all transform hover:scale-[1.02] shadow-lg flex items-center justify-center space-x-2 ${
-            isMagikPro
-              ? 'bg-blue-600 hover:bg-blue-700'
-              : 'bg-emerald-600 hover:bg-emerald-700'
-          } disabled:opacity-50 disabled:cursor-not-allowed`}
-          style={{
-            backgroundColor: primaryColor,
-          }}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 size={18} className="animate-spin" />
-              <span>Sending...</span>
-            </>
-          ) : (
-            <span>Send Reset Link</span>
-          )}
-        </button>
+                <p className="text-gray-600 mb-6">
+                  We've sent a password reset link. It expires in 1 hour.
+                </p>
 
-        {/* Back to Login Link */}
-        <div className="text-center">
-          <Link
-            href="/login"
-            className="inline-flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Login</span>
-          </Link>
-        </div>
-      </form>
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-2 text-gray-700 hover:text-black"
+                >
+                  <ArrowLeft size={16} />
+                  Back to Login
+                </Link>
+              </div>
+            ) : (
+              <>
+                {/* HEADER */}
+                <div className="text-center mb-8">
+                  <h1 className="text-3xl font-semibold mb-2">
+                    Forgot Password?
+                  </h1>
+                  <p className="text-gray-600">
+                    Enter your email to receive a reset link.
+                  </p>
+                </div>
 
-      {/* Security Note */}
-      <div className="mt-6 pt-6 border-t border-gray-200">
-        <p className="text-xs text-gray-400 text-center">
-          For security reasons, password reset links expire after 1 hour.
-        </p>
-      </div>
-    </motion.div>
+                {/* ERROR */}
+                {error && (
+                  <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex gap-3">
+                    <AlertCircle
+                      size={18}
+                      className="text-red-500 mt-0.5"
+                    />
+                    <span className="text-sm text-red-600">{error}</span>
+                  </div>
+                )}
+
+                {/* FORM */}
+                <form
+                  onSubmit={handleSubmit(onSubmit)}
+                  className="space-y-6"
+                >
+                  {/* EMAIL */}
+                  <div className="relative">
+                    <Mail
+                      className="absolute left-4 top-4 text-gray-500"
+                      size={18}
+                    />
+                    <input
+                      type="email"
+                      {...register('email')}
+                      placeholder="Email"
+                      disabled={isLoading}
+                      className={`w-full pl-11 p-3.5 rounded-2xl bg-white/80 border ${
+                        errors.email
+                          ? 'border-red-500'
+                          : 'border-gray-300'
+                      }`}
+                    />
+                  </div>
+
+                  {errors.email && (
+                    <p className="text-sm text-red-500">
+                      {errors.email.message}
+                    </p>
+                  )}
+
+                  {/* BUTTON */}
+                  <motion.button
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
+                    disabled={isLoading}
+                    className={`w-full py-4 rounded-2xl text-white font-semibold flex justify-center shadow-lg ${primaryButton}`}
+                  >
+                    {isLoading ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      'Send Reset Link'
+                    )}
+                  </motion.button>
+
+                  {/* BACK */}
+                  <div className="text-center">
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-black"
+                    >
+                      <ArrowLeft size={14} />
+                      Back to Login
+                    </Link>
+                  </div>
+                </form>
+              </>
+            )}
+          </motion.div>
+        </Tilt>
+    </main>
   );
 }

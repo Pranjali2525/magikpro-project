@@ -2,8 +2,8 @@
 
 import { Cart } from '../../types/cart';
 import Link from 'next/link';
-import { ShoppingBag, ArrowRight, Tag, Shield, Truck, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { ShoppingBag, ArrowRight, ShieldCheck, Truck, Sparkles, CheckCircle, Tag, X, ArrowLeft } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import PromoCodeInput from '../promo/PromoCodeInput';
 import { useSiteSettings } from '../../lib/hooks/useSiteSettings';
 
@@ -31,9 +31,12 @@ export default function CartSummary({
   onApplyPromo,
   onRemovePromo  
 }: CartSummaryProps) {
-  const [couponCode, setCouponCode] = useState('');
-  const [couponApplied, setCouponApplied] = useState(false);
-  const isMagikPro = theme.name === 'magikpro';
+
+  // Handle client-side only rendering for dates to prevent hydration mismatch
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { settings, calculateShipping, calculateTax, formatCurrency } = useSiteSettings(brand);
 
@@ -59,94 +62,145 @@ export default function CartSummary({
   }
 };
 
+  const freeShippingMin = settings?.freeShippingMinAmount || 500;
+  const toFreeShipping = Math.max(0, freeShippingMin - subtotal);
+  const primaryColor = theme?.primary || '#2563eb';
+
+  const deliveryDateRange = mounted ? (() => {
+    const start = new Date();
+    start.setDate(start.getDate() + 3);
+    const end = new Date();
+    end.setDate(end.getDate() + 5);
+    const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return `${fmt(start)} - ${fmt(end)}`;
+  })() : '...';
+
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sticky top-24">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-        <ShoppingBag size={18} className="mr-2" />
-        Order Summary
-      </h2>
+    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sticky top-24">
+      <div className="mb-6 pb-4 border-b border-slate-100">
+        <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2.5">
+          <ShoppingBag size={22} strokeWidth={2} style={{ color: primaryColor }} />
+          Order Summary
+        </h2>
+      </div>
 
-      {/* Price Breakdown */}
-      <div className="space-y-3 mb-4">
-        <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Subtotal ({cart.totalItems} items)</span>
-          <span className="font-medium text-gray-900">{formatCurrency(subtotal)}</span>
+      <div className="space-y-3 text-sm mb-6">
+        <div className="flex justify-between text-slate-600">
+          <span>Subtotal</span>
+          <span className="font-medium text-slate-900">{formatCurrency(subtotal)}</span>
         </div>
-
-        <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Shipping</span>
-          {shipping === 0 ? (
-            <span className="text-green-600 font-medium flex items-center">
-              <Truck size={14} className="mr-1" />
-              Free
-            </span>
+        <div className="flex justify-between text-slate-600">
+          <span>Shipping</span>
+          {shipping <= 0 ? (
+            <span className="font-medium text-emerald-600 flex items-center gap-1"><Sparkles size={12} /> Free</span>
           ) : (
-            <span className="font-medium text-gray-900">{formatCurrency(shipping)}</span>
+            <span className="font-medium text-slate-900">{formatCurrency(shipping)}</span>
           )}
         </div>
-
-        <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Tax</span>
-          <span className="font-medium text-gray-900">{formatCurrency(tax)}</span>
+        <div className="flex justify-between text-slate-600">
+          <span>Tax</span>
+          <span className="font-medium text-slate-900">{formatCurrency(tax)}</span>
         </div>
 
         {discount > 0 && (
-          <div className="flex justify-between text-sm text-green-600">
-            <span className="flex items-center">
-              <Sparkles size={14} className="mr-1" />
-              Discount ({appliedPromo?.code})
-            </span>
+          <div className="flex justify-between text-emerald-600 font-medium bg-emerald-50/50 rounded-lg px-2 py-1.5 -mx-2 border border-emerald-100">
+            <span className="flex items-center gap-1"><Sparkles size={14} /> Discount</span>
             <span>-{formatCurrency(discount)}</span>
           </div>
         )}
+      </div>
 
-        <div className="border-t border-gray-200 pt-3 mt-3">
-          <div className="flex justify-between">
-            <span className="text-base font-semibold text-gray-900">Total</span>
-            <span className="text-xl font-bold" style={{ color: theme.primary }}>{formatCurrency(total)}</span>
+      <div className="border-t border-dashed border-slate-200 pt-4 mb-6">
+        <div className="flex justify-between items-end">
+          <div>
+            <span className="text-base font-bold text-slate-800">Total Amount</span>
+            <p className="text-xs text-slate-400 mt-1">Inclusive of all taxes</p>
           </div>
-          <p className="text-xs text-gray-500 mt-1">Inclusive of all taxes</p>
+          <span className="text-3xl font-bold tracking-tight" style={{ color: primaryColor }}>{formatCurrency(total)}</span>
         </div>
       </div>
 
-      {/* Coupon Code */}
-       <div className="mb-4">
-        <PromoCodeInput
-          brand={brand}
-          cartTotal={subtotal}
-          onApply={handleApplyPromo}
-          theme={theme}
-        />
+      <div className="mb-6">
+        {toFreeShipping > 0 && settings?.freeShippingEnabled ? (
+          <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div className="flex items-center gap-2 text-xs text-slate-600 mb-2">
+              <Truck size={14} />
+              <span>Add <strong className="text-slate-900">{formatCurrency(toFreeShipping)}</strong> for free shipping</span>
+            </div>
+            <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+              <div 
+                className="h-full rounded-full transition-all duration-500"
+                style={{ 
+                  width: `${Math.min(100, (subtotal / freeShippingMin) * 100)}%`,
+                  backgroundColor: primaryColor 
+                }}
+              />
+            </div>
+          </div>
+        ) : settings?.freeShippingEnabled && (
+            <div className="bg-emerald-50 rounded-xl p-3 border border-emerald-100 flex items-center justify-center gap-2 text-xs text-emerald-700 font-medium shadow-sm">
+              <CheckCircle size={14} />
+              <span className="font-semibold">You've unlocked FREE shipping!</span>
+            </div>
+        )}
       </div>
 
-      {/* Checkout Button */}
+      <div className="mb-6">
+        {appliedPromo ? (
+          <div className="bg-emerald-50/40 rounded-xl p-3 border-2 border-dashed border-emerald-200 text-sm relative group transition-colors hover:bg-emerald-50/60">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                 <div className="bg-emerald-100 text-emerald-600 p-1.5 rounded-md">
+                    <Tag size={16} />
+                 </div>
+                 <div>
+                    <p className="text-[10px] uppercase tracking-wider font-semibold text-emerald-800">Coupon Applied</p>
+                    <p className="font-mono font-bold text-emerald-700 text-base leading-none mt-0.5">{appliedPromo.code}</p>
+                 </div>
+              </div>
+              <button 
+                onClick={onRemovePromo} 
+                className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all"
+                title="Remove coupon"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <PromoCodeInput brand={brand} cartTotal={subtotal} onApply={handleApplyPromo} theme={theme} />
+        )}
+      </div>
+
       <button
         onClick={handleProceedToCheckout}
-        className={`w-full py-3 px-4 rounded-lg text-white font-semibold transition-colors mb-4 flex items-center justify-center space-x-2 shadow-md ${isMagikPro ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+        style={{ backgroundColor: primaryColor, boxShadow: `0 4px 14px 0 ${primaryColor}40` }}
+        className="group w-full rounded-xl py-4 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:opacity-90 flex items-center justify-center gap-2 overflow-hidden relative"
       >
-        <span>Proceed to Checkout</span>
-        <ArrowRight size={18} />
+        Proceed to Checkout <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
       </button>
 
-      {/* Features */}
-      <div className="space-y-2 pt-4 border-t border-gray-200">
-        <div className="flex items-center text-sm text-gray-600">
-          <Truck size={16} className="mr-2 text-gray-400" />
-          <span>
-            {settings?.freeShippingEnabled 
-              ? `Free shipping on orders above ${formatCurrency(settings.freeShippingMinAmount)}`
-              : 'Free shipping on orders above ₹500'}
-          </span>
+      <div className="text-center mt-4">
+        <Link 
+          href="/products" 
+          className="text-sm font-medium text-slate-500 hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 group/link"
+        >
+          <ArrowLeft size={14} className="transition-transform group-hover/link:-translate-x-1" />
+          Continue Shopping
+        </Link>
+      </div>
+
+      <div className="mt-6 space-y-3 pt-6 border-t border-slate-100">
+        <div className="flex items-start gap-3 text-xs text-slate-500">
+            <ShieldCheck size={16} className="shrink-0 text-emerald-500" />
+            <span className="leading-relaxed">Guaranteed safe & secure checkout.</span>
         </div>
-        <div className="flex items-center text-sm text-gray-600">
-          <Shield size={16} className="mr-2 text-gray-400" />
-          <span>Secure payment & COD available</span>
-        </div>
-        <div className="flex items-center text-sm text-gray-600">
-          <Tag size={16} className="mr-2 text-gray-400" />
-          <span>7 days easy returns</span>
+        <div className="flex items-start gap-3 text-xs text-slate-500">
+            <Truck size={16} className="shrink-0 text-slate-400" />
+            <span className="leading-relaxed">Estimated delivery: <span className="font-semibold text-slate-700">{deliveryDateRange}</span></span>
         </div>
       </div>
     </div>
+
   );
-}
+}   

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, ShoppingBag } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, Sparkles, TrendingDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface EmptyWishlistProps {
@@ -9,72 +9,138 @@ interface EmptyWishlistProps {
 }
 
 export default function EmptyWishlist({ theme }: EmptyWishlistProps) {
-  const isMagikPro = theme.name === 'magikpro';
+  const isMagikPro = theme?.name === 'magikpro';
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring" as const,
+        stiffness: 50
+      }
+    }
+  };
+
+  const themeColors = isMagikPro 
+    ? {
+        text: 'text-blue-600',
+        border: 'border-blue-100',
+        button: 'bg-blue-600 hover:bg-blue-700',
+        iconBg: 'bg-blue-100',
+        gradientFrom: 'from-blue-50',
+        blob: 'bg-blue-500/10'
+      }
+    : {
+        text: 'text-emerald-600',
+        border: 'border-emerald-100',
+        button: 'bg-emerald-600 hover:bg-emerald-700',
+        iconBg: 'bg-emerald-100',
+        gradientFrom: 'from-emerald-50',
+        blob: 'bg-emerald-500/10'
+      };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="text-center py-16 px-4"
-    >
-      <div className="relative inline-block">
-        <div className={`w-24 h-24 rounded-full ${
-          isMagikPro ? 'bg-blue-50' : 'bg-emerald-50'
-        } flex items-center justify-center mx-auto mb-6`}>
-          <Heart size={48} className={isMagikPro ? 'text-blue-200' : 'text-emerald-200'} />
-        </div>
-        <div className="absolute -top-2 -right-2 w-10 h-10 bg-red-500 rounded-full flex items-center justify-center text-white text-sm font-bold animate-bounce">
-          0
-        </div>
-      </div>
+    <div className="min-h-[60vh] flex items-center justify-center w-full py-12 px-4">
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="max-w-3xl w-full text-center"
+      >
+        {/* Main Illustration */}
+        <motion.div variants={itemVariants} className="relative mb-10 inline-block">
+          {/* Background Glow */}
+          <div className={`absolute inset-0 ${themeColors.blob} blur-3xl rounded-full scale-150 animate-pulse`} />
+          
+          <div className={`
+            relative w-32 h-32 md:w-40 md:h-40 rounded-4xl 
+            bg-linear-to-br ${themeColors.gradientFrom} to-white 
+            border ${themeColors.border} shadow-xl 
+            flex items-center justify-center 
+            rotate-3 transform transition-transform hover:rotate-6 duration-500 mx-auto
+          `}>
+            <Heart 
+              size={64} 
+              className={themeColors.text} 
+              strokeWidth={1.5}
+            />
+             <motion.div 
+                className="absolute -top-4 -right-4"
+                animate={{ y: [0, -5, 0], rotate: [0, 5, 0] }}
+                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+             >
+               <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-100">
+                 <Sparkles size={24} className="text-yellow-400 fill-yellow-400" />
+               </div>
+             </motion.div>
+          </div>
+        </motion.div>
 
-      <h2 className="text-2xl font-bold text-gray-900 mb-3">
-        Your wishlist is empty
-      </h2>
-      
-      <p className="text-gray-500 mb-8 max-w-md mx-auto">
-        Save your favorite items here and come back to them anytime!
-      </p>
+        {/* Content */}
+        <motion.div variants={itemVariants} className="space-y-4 mb-10">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">
+            Your wishlist is waiting
+          </h2>
+          <p className="text-gray-500 text-lg max-w-lg mx-auto leading-relaxed">
+            Keep track of the products you love. Add items to your wishlist and we'll remember them for you until you're ready.
+          </p>
+        </motion.div>
 
-      <div className="flex flex-col sm:flex-row gap-4 justify-center">
-        <Link
-          href="/products"
-          className={`inline-flex items-center justify-center space-x-2 px-6 py-3 rounded-lg text-white font-semibold transition-all transform hover:scale-105 shadow-lg ${
-            isMagikPro ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'
-          }`}
+        {/* Primary Action */}
+        <motion.div variants={itemVariants} className="mb-16">
+          <Link
+            href="/products"
+            className={`
+              group inline-flex items-center gap-3 px-8 py-4 rounded-full 
+              text-white font-semibold text-lg
+              shadow-lg hover:shadow-xl hover:-translate-y-1 
+              transition-all duration-300
+              ${themeColors.button}
+            `}
+          >
+            <ShoppingBag size={20} />
+            Start Shopping
+            <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
+          </Link>
+        </motion.div>
+
+        {/* Feature Grid */}
+        <motion.div 
+          variants={itemVariants}
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-gray-100"
         >
-          <ShoppingBag size={18} />
-          <span>Browse Products</span>
-        </Link>
-      </div>
-
-      {/* Feature Highlights */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mx-auto mt-12 pt-8 border-t border-gray-200">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-            <Heart size={20} className="text-gray-600" />
-          </div>
-          <h3 className="font-medium text-gray-900 mb-1">Save Favorites</h3>
-          <p className="text-sm text-gray-500">Heart the items you love</p>
-        </div>
-        <div className="text-center">
-          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-            <ShoppingBag size={20} className="text-gray-600" />
-          </div>
-          <h3 className="font-medium text-gray-900 mb-1">Quick Cart</h3>
-          <p className="text-sm text-gray-500">Move items to cart anytime</p>
-        </div>
-        <div className="text-center">
-          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-            <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-          </div>
-          <h3 className="font-medium text-gray-900 mb-1">Track Prices</h3>
-          <p className="text-sm text-gray-500">Get notified on price drops</p>
-        </div>
-      </div>
-    </motion.div>
+          {[
+            { icon: Heart, title: 'Save Favorites', desc: 'Curate your own personal collection' },
+            { icon: ShoppingBag, title: 'Quick Access', desc: 'Easily move items to your cart' },
+            { icon: TrendingDown, title: 'Price Drops', desc: 'Get notified when prices go down' }
+          ].map((feature, idx) => (
+            <div key={idx} className="group p-5 rounded-2xl hover:bg-gray-50 transition-colors duration-300 text-center md:text-left flex flex-col items-center md:items-start">
+              <div className={`
+                w-12 h-12 rounded-xl ${themeColors.iconBg} ${themeColors.text}
+                flex items-center justify-center mb-4 
+                group-hover:scale-110 transition-transform duration-300
+              `}>
+                <feature.icon size={24} strokeWidth={2} />
+              </div>
+              <h3 className="font-bold text-gray-900 mb-1">{feature.title}</h3>
+              <p className="text-sm text-gray-500 leading-snug">{feature.desc}</p>
+            </div>
+          ))}
+        </motion.div>
+      </motion.div>
+    </div>
   );
 }

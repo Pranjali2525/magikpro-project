@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Address, AddressFormData, AddressType } from '../../../../types/address';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, MapPin, Home, Briefcase } from 'lucide-react';
+import { X, Home, Briefcase, MapPin } from 'lucide-react';
 import Input from '../../../../components/ui/Input';
 import Button from '../../../../components/ui/Button';
 
@@ -27,7 +27,7 @@ const addressSchema = z.object({
 
 export type AddressFormDataFromSchema = z.infer<typeof addressSchema>;
 
-interface AddressFormModalProps {
+interface AddressFormModalProps{
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: AddressFormData) => Promise<void>;
@@ -35,12 +35,12 @@ interface AddressFormModalProps {
   theme: any;
 }
 
-export default function AddressFormModal({ 
-  isOpen, 
-  onClose, 
-  onSubmit, 
+export default function AddressFormModal({
+  isOpen,
+  onClose,
+  onSubmit,
   address,
-  theme 
+  theme
 }: AddressFormModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +58,7 @@ export default function AddressFormModal({
       city: '',
       state: '',
       pincode: '',
-      country: 'India', 
+      country: 'India',
       type: 'home',
       isDefault: false,
     },
@@ -77,7 +77,7 @@ export default function AddressFormModal({
         city: address.city,
         state: address.state,
         pincode: address.pincode,
-        country: address.country || 'India',
+        country: address.country ?? 'India',
         type: address.type,
         isDefault: address.isDefault || false,
       });
@@ -127,11 +127,13 @@ export default function AddressFormModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 overflow-y-auto">
+      <div className="fixed inset-0 z-50 overflow-y-auto" aria-modal="true" role="dialog">
         <div className="flex items-center justify-center min-h-screen px-4 py-8">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            role="presentation"
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
@@ -141,14 +143,15 @@ export default function AddressFormModal({
           {/* Modal */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ duration: 0.3, type: 'spring', damping: 20, stiffness: 100 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            className="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto focus:outline-none"
           >
             {/* Header */}
             <div className={`sticky top-0 bg-white px-6 py-4 border-b border-gray-200 flex items-center justify-between z-10 ${
-              isMagikPro ? 'bg-blue-50' : 'bg-emerald-50'
-            }`}>
+                isMagikPro ? 'bg-blue-50' : 'bg-emerald-50'
+              }`}>
               <h2 className="text-xl font-semibold text-gray-900">
                 {address ? 'Edit Address' : 'Add New Address'}
               </h2>
@@ -162,7 +165,7 @@ export default function AddressFormModal({
 
             {/* Form */}
             <form onSubmit={handleSubmit(handleFormSubmit)} className="p-6 space-y-6">
-              {error && (
+              {error &&(
                 <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
                   {error}
                 </div>
@@ -212,7 +215,7 @@ export default function AddressFormModal({
                   error={errors.landmark?.message}
                   placeholder="Nearby landmark"
                 />
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Input
                     label="City"
@@ -251,50 +254,50 @@ export default function AddressFormModal({
                     type="button"
                     onClick={() => setValue('type', 'home')}
                     className={`p-4 rounded-xl border-2 transition-all ${
-                      selectedType === 'home'
-                        ? `border-${brandColor}-500 bg-${brandColor}-50`
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                        selectedType === 'home'
+                          ? `border-${brandColor}-500 bg-${brandColor}-50`
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <Home className={`mx-auto mb-2 ${
-                      selectedType === 'home' ? `text-${brandColor}-600` : 'text-gray-400'
-                    }`} size={24} />
+                        selectedType === 'home' ? `text-${brandColor}-600` : 'text-gray-400'
+                      }`} size={24} />
                     <span className={`text-sm font-medium ${
-                      selectedType === 'home' ? `text-${brandColor}-600` : 'text-gray-600'
-                    }`}>Home</span>
+                        selectedType === 'home' ? `text-${brandColor}-600` : 'text-gray-600'
+                      }`}>Home</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setValue('type', 'office')}
                     className={`p-4 rounded-xl border-2 transition-all ${
-                      selectedType === 'office'
-                        ? `border-${brandColor}-500 bg-${brandColor}-50`
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                        selectedType === 'office'
+                          ? `border-${brandColor}-500 bg-${brandColor}-50`
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <Briefcase className={`mx-auto mb-2 ${
-                      selectedType === 'office' ? `text-${brandColor}-600` : 'text-gray-400'
-                    }`} size={24} />
+                        selectedType === 'office' ? `text-${brandColor}-600` : 'text-gray-400'
+                      }`} size={24} />
                     <span className={`text-sm font-medium ${
-                      selectedType === 'office' ? `text-${brandColor}-600` : 'text-gray-600'
-                    }`}>Office</span>
+                        selectedType === 'office' ? `text-${brandColor}-600` : 'text-gray-600'
+                      }`}>Office</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setValue('type', 'other')}
                     className={`p-4 rounded-xl border-2 transition-all ${
-                      selectedType === 'other'
-                        ? `border-${brandColor}-500 bg-${brandColor}-50`
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                        selectedType === 'other'
+                          ? `border-${brandColor}-500 bg-${brandColor}-50`
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <MapPin className={`mx-auto mb-2 ${
-                      selectedType === 'other' ? `text-${brandColor}-600` : 'text-gray-400'
-                    }`} size={24} />
+                        selectedType === 'other' ? `text-${brandColor}-600` : 'text-gray-400'
+                      }`} size={24} />
                     <span className={`text-sm font-medium ${
-                      selectedType === 'other' ? `text-${brandColor}-600` : 'text-gray-600'
+                        selectedType === 'other' ? `text-${brandColor}-600` : 'text-gray-600'
                     }`}>Other</span>
                   </button>
                 </div>
@@ -329,7 +332,7 @@ export default function AddressFormModal({
                   className={isMagikPro ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'}
                 >
                   {address ? 'Update Address' : 'Save Address'}
-                </Button>
+                </Button >
               </div>
             </form>
           </motion.div>

@@ -1,189 +1,259 @@
 'use client';
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import React, { useState, FormEvent } from 'react';
+import { motion } from 'framer-motion';
+import Tilt from 'react-parallax-tilt';
+import { useRouter } from 'next/navigation';
+import {
+  Mail,
+  MailCheck,
+  MailX,
+  Lock,
+  User,
+  Loader2,
+} from 'lucide-react';
+import { FaGoogle, FaFacebook, FaTwitter } from 'react-icons/fa';
 import { useAuth } from '../../lib/context/AuthContext';
-import { signupSchema, SignupFormValues } from '../../lib/validations/authSchema';
-import { Mail, Lock, User, AlertCircle, EyeOff, Eye } from 'lucide-react';
-import Link from 'next/link';
 
-interface SignupFormProps {
-  theme: any;
-  onToggle: () => void;
+interface Props {
+  theme?: any;
+  brand?: 'magikpro' | 'nutrinative';
+  onToggle?: () => void;
 }
 
-export default function SignupForm({ theme, onToggle }: SignupFormProps) {
-  const [error, setError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false); 
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const { signup, isLoading } = useAuth();
-  const isMagikPro = theme.name === 'magikpro';
+/* ================= PASSWORD STRENGTH ================= */
 
-  const { register, handleSubmit, formState: { errors } } = useForm<SignupFormValues>({
-    resolver: zodResolver(signupSchema),
+const getStrength = (p: string) => {
+  let s = 0;
+  if (p.length >= 8) s++;
+  if (/[A-Z]/.test(p)) s++;
+  if (/[0-9]/.test(p)) s++;
+  if (/[^A-Za-z0-9]/.test(p)) s++;
+  return s;
+};
+
+const levels = [
+  { label: 'Very Weak', color: 'bg-red-400' },
+  { label: 'Weak', color: 'bg-orange-400' },
+  { label: 'Fair', color: 'bg-yellow-400' },
+  { label: 'Good', color: 'bg-lime-400' },
+  { label: 'Strong', color: 'bg-emerald-500' },
+];
+
+export default function SignupForm({
+  theme,
+  brand = 'magikpro',
+  onToggle,
+}: Props) {
+  const router = useRouter();
+  const { signup } = useAuth();
+
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirm: '',
   });
 
-  const onSubmit = async (data: SignupFormValues) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const sky = theme?.background ?? 'linear-gradient(#87CEEB,#e0f2fe)';
+
+  /* ================= BRAND BUTTON ================= */
+
+ const primaryColor = theme?.primary || "#3B82F6";
+
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email);
+
+  const strength = getStrength(form.password);
+
+  const strengthLevel =
+    levels[Math.min(strength, levels.length - 1)] ?? levels[0]!;
+
+  /* ================= SUBMIT ================= */
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+
+    if (form.password !== form.confirm) {
+      alert('Passwords do not match');
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      setError(null);
-      await signup(data.name, data.email, data.password);
+      await signup(form.name, form.email, form.password);
+      router.push('/login');
     } catch (err: any) {
-      setError(err.message);
+      alert(err?.message || 'Signup failed');
+    } finally {
+      setLoading(false);
     }
   };
 
+  /* ================= UI ================= */
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      {error && (
-        <div className="p-4 bg-red-50 border-l-4 border-red-500 rounded-lg flex items-start space-x-3">
-          <AlertCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-red-800">Signup Failed</p>
-            <p className="text-sm text-red-600 mt-0.5">{error}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setError(null)}
-            className="text-red-400 hover:text-red-600"
-          >
-            ×
-          </button>
-        </div>
-      )}
+    <main className="relative w-screen min-h-screen flex items-center justify-center overflow-hidden">
+      {/* BACKGROUND */}
+      <div className="absolute inset-0" style={{ background: sky }} />
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Full Name</label>
-        <div className="relative">
-          <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            {...register('name')}
-            type="text"
-            placeholder="Enter your full name"
-            className={`w-full pl-10 pr-4 text-black py-3 border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-              errors.name 
-                ? 'border-red-500 focus:ring-red-200' 
-                : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
-            }`}
-          />
-        </div>
-        {errors.name && (
-          <p className="text-sm text-red-500">{errors.name.message}</p>
-        )}
-      </div>
+      <img
+        src="https://images.unsplash.com/photo-1502082553048-f009c37129b9"
+        className="absolute top-0 w-full opacity-40 object-cover"
+        alt=""
+      />
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Email</label>
-        <div className="relative">
-          <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            {...register('email')}
-            type="email"
-            placeholder="Enter your email"
-            className={`w-full pl-10 text-black pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-              errors.email 
-                ? 'border-red-500 focus:ring-red-200' 
-                : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
-            }`}
-          />
-        </div>
-        {errors.email && (
-          <p className="text-sm text-red-500">{errors.email.message}</p>
-        )}
-      </div>
+      <img
+        src="https://images.unsplash.com/photo-1499346030926-9a72daac6c63"
+        className="absolute bottom-0 w-full opacity-70 object-cover"
+        alt=""
+      />
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Password</label>
-        <div className="relative">
-          <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            {...register('password')}
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Create a password"
-            className={`w-full pl-10 pr-4 py-3 text-black border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-              errors.password 
-                ? 'border-red-500 focus:ring-red-200' 
-                : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
-            }`}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-          >
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
-        </div>
-        {errors.password && (
-          <p className="text-sm text-red-500">{errors.password.message}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">Confirm Password</label>
-        <div className="relative">
-          <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            {...register('confirmPassword')}
-            type={showConfirmPassword ? 'text' : 'password'}
-            placeholder="Confirm your password"
-            className={`w-full pl-10 pr-4 py-3 text-black border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-              errors.confirmPassword 
-                ? 'border-red-500 focus:ring-red-200' 
-                : `border-gray-300 focus:ring-${isMagikPro ? 'blue' : 'emerald'}-200 focus:border-${isMagikPro ? 'blue' : 'emerald'}-500`
-            }`}
-          />
-          <button
-            type="button"
-            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-          >
-            {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
-        </div>
-        {errors.confirmPassword && (
-          <p className="text-sm text-red-500">{errors.confirmPassword.message}</p>
-        )}
-      </div>
-
-      <div className="flex items-start space-x-2">
-        <input
-          type="checkbox"
-          className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-          required
-        />
-        <span className="text-sm text-gray-600">
-          I agree to the{' '}
-          <Link href="/terms-conditions" className={isMagikPro ? 'text-blue-600' : 'text-emerald-600'}>Terms of Service</Link>
-          {' '}and{' '}
-          <Link href="/privacy-policy" className={isMagikPro ? 'text-blue-600' : 'text-emerald-600'}>Privacy Policy</Link>
-        </span>
-      </div>
-
-      <button
-        type="submit"
-        disabled={isLoading}
-        className={`w-full py-3 px-4 rounded-lg text-white font-semibold transition-all ${
-          isMagikPro 
-            ? 'bg-blue-600 hover:bg-blue-700' 
-            : 'bg-emerald-600 hover:bg-emerald-700'
-        } ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
-      >
-        {isLoading ? 'Creating account...' : 'Create Account'}
-      </button>
-
-      <p className="text-center text-sm text-gray-600">
-        Already have an account?{' '}
-        <button
-          type="button"
-          onClick={onToggle}
-          className={`font-semibold ${
-            isMagikPro ? 'text-blue-600 hover:text-blue-700' : 'text-emerald-600 hover:text-emerald-700'
-          }`}
+      <Tilt glareEnable glareMaxOpacity={0.35}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-4xl mx-4 rounded-[44px] p-12 bg-white/70 backdrop-blur-2xl shadow-2xl z-10"
         >
-          Sign in
-        </button>
-      </p>
-    </form>
+          {/* TOGGLE */}
+          <div className="relative flex bg-gray-200 rounded-2xl p-1 mb-6">
+            <motion.div
+              layout
+              animate={{ x: '100%' }}
+              className="absolute left-1 top-1 bottom-1 w-1/2 bg-white rounded-xl shadow"
+            />
+
+            <button
+              onClick={onToggle ?? (() => router.push('/login'))}
+              className="w-1/2 py-2 z-10"
+            >
+              Login
+            </button>
+
+            <button className="w-1/2 py-2 font-semibold z-10">
+              Register
+            </button>
+          </div>
+
+          <h2 className="text-3xl text-center font-semibold mb-6">
+            Create Account
+          </h2>
+
+          <form onSubmit={handleSubmit} className="space-y-6 w-full">
+            {/* NAME */}
+            <div className="relative">
+              <User className="absolute left-4 top-4 text-gray-500" />
+              <input
+                placeholder="Full Name"
+                value={form.name}
+                onChange={(e) =>
+                  setForm({ ...form, name: e.target.value })
+                }
+                className="w-full pl-11 p-3.5 rounded-2xl bg-white/80 border"
+              />
+            </div>
+
+            {/* EMAIL */}
+            <div className="relative">
+              <Mail className="absolute left-4 top-4 text-gray-500" />
+              <input
+                placeholder="Email"
+                value={form.email}
+                onChange={(e) =>
+                  setForm({ ...form, email: e.target.value })
+                }
+                className="w-full pl-11 pr-10 p-3.5 rounded-2xl bg-white/80 border"
+              />
+
+              {form.email && (
+                <div className="absolute right-4 top-4">
+                  {emailValid ? <MailCheck /> : <MailX />}
+                </div>
+              )}
+            </div>
+
+            {/* PASSWORD */}
+            <div className="relative">
+              <Lock className="absolute left-4 top-4 text-gray-500" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Password"
+                value={form.password}
+                onChange={(e) =>
+                  setForm({ ...form, password: e.target.value })
+                }
+                className="w-full pl-11 pr-10 p-3.5 rounded-2xl bg-white/80 border"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-4"
+              />
+            </div>
+
+            {/* CONFIRM PASSWORD */}
+            <div className="relative">
+              <Lock className="absolute left-4 top-4 text-gray-500" />
+              <input
+                type="password"
+                placeholder="Confirm Password"
+                value={form.confirm}
+                onChange={(e) =>
+                  setForm({ ...form, confirm: e.target.value })
+                }
+                className="w-full pl-11 p-3.5 rounded-2xl bg-white/80 border"
+              />
+            </div>
+
+            {/* STRENGTH BAR */}
+            {form.password && (
+              <div>
+                <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                  <motion.div
+                    animate={{ width: `${(strength + 1) * 20}%` }}
+                    className={`h-full ${strengthLevel.color}`}
+                  />
+                </div>
+                <p className="text-sm mt-1">{strengthLevel.label}</p>
+              </div>
+            )}
+
+            {/* SUBMIT */}
+            <motion.button
+  type="submit"
+  whileHover={{ scale: 1.03 }}
+  whileTap={{ scale: 0.96 }}
+  style={{ backgroundColor: primaryColor }}
+  className={`w-full py-4 rounded-2xl text-white shadow-lg`}
+>
+              {loading ? (
+                <Loader2 className="animate-spin mx-auto" />
+              ) : (
+                'Create Account'
+              )}
+            </motion.button>
+
+            {/* SOCIAL */}
+            <div className="flex justify-center gap-6">
+              {[FaGoogle, FaFacebook, FaTwitter].map((Icon, i) => (
+                <motion.button
+                  key={i}
+                  whileHover={{
+                    scale: 1.2,
+                    boxShadow: '0 0 25px rgba(16,185,129,0.7)',
+                  }}
+                  className="p-4 rounded-2xl bg-white/80 border"
+                >
+                  <Icon size={20} />
+                </motion.button>
+              ))}
+            </div>
+          </form>
+        </motion.div>
+      </Tilt>
+    </main>
   );
 }
