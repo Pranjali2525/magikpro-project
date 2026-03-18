@@ -30,8 +30,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <ProductDetailsClient 
         product={product} 
         relatedProducts={relatedProducts || []} 
-        theme={theme} 
-        brand={brand} 
+        theme={theme}
+        brand={brand}
       />
     );
   } catch (error) {

@@ -38,6 +38,7 @@ import userCategoryRoutes from './routes/userCategory.routes';
 import userPromoRoutes from "./routes/userPromo.routes";
 import userAnnouncementRoutes from './routes/userAnnouncement.routes';
 import userSettingsRoutes from './routes/userSiteSettings.routes';
+import userReviewRoutes from './routes/userReview.routes';
 
 
 dotenv.config();
@@ -107,6 +108,7 @@ app.use('/api/public/categories', userCategoryRoutes);
 app.use('/api/public/announcements', userAnnouncementRoutes);
 app.use('/api/public/promos', userPromoRoutes);
 app.use('/api/public/settings', userSettingsRoutes);
+app.use('/api/reviews', userReviewRoutes);
 
 
 const PORT = process.env.PORT || 5000;

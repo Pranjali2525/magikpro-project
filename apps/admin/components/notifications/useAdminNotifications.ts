@@ -21,6 +21,15 @@ const CLEANUP_INTERVAL_MS = 60 * 1000;
 const FOLLOW_UP_DUE_WINDOW_MS = 24 * 60 * 60 * 1000;
 const PROMO_EXPIRY_WINDOW_MS = 48 * 60 * 60 * 1000;
 const STOCK_REMINDER_INTERVAL_MS = 8 * 60 * 60 * 1000;
+const extractReviewSignal = (notificationId: string): { productId: string; count: number } | null => {
+  const match = /^review-(.+?)-(\d+)$/.exec(notificationId);
+  if (!match) return null;
+
+  return {
+    productId: match[1],
+    count: Number(match[2]) || 0
+  };
+};
 
 type BrandLite = {
   _id: string;
@@ -120,6 +129,7 @@ export function useAdminNotifications() {
   const knownFollowUpAlertKeysRef = useRef<Set<string>>(new Set());
   const knownPromoAlertKeysRef = useRef<Set<string>>(new Set());
   const knownAnnouncementAlertKeysRef = useRef<Set<string>>(new Set());
+  const knownProductReviewCountRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
     for (const notification of initialNotificationsRef.current) {
@@ -147,6 +157,15 @@ export function useAdminNotifications() {
       }
       if (notification.id.startsWith("announcement-")) {
         knownAnnouncementAlertKeysRef.current.add(notification.id);
+      }
+      if (notification.id.startsWith("review-")) {
+        const signal = extractReviewSignal(notification.id);
+        if (signal) {
+          const previous = knownProductReviewCountRef.current.get(signal.productId) || 0;
+          if (signal.count > previous) {
+            knownProductReviewCountRef.current.set(signal.productId, signal.count);
+          }
+        }
       }
     }
 
@@ -332,6 +351,21 @@ export function useAdminNotifications() {
     []
   );
 
+  const mapReviewNotification = useCallback((product: Product, currentCount: number, delta: number): AdminNotification => {
+    return {
+      id: `review-${product._id}-${currentCount}`,
+      type: "review",
+      title: "New product review",
+      message:
+        delta > 1
+          ? `${product.name} received ${delta} new reviews`
+          : `${product.name} received a new review`,
+      createdAt: new Date().toISOString(),
+      read: false,
+      link: "/products"
+    };
+  }, []);
+
   const syncNotifications = useCallback(async () => {
     try {
       const [ordersResult, leadsResult, productsResult, promosResult, brandsResult] = await Promise.allSettled([
@@ -377,6 +411,7 @@ export function useAdminNotifications() {
       const followUpNotifications: AdminNotification[] = [];
       const promoNotifications: AdminNotification[] = [];
       const announcementNotifications: AdminNotification[] = [];
+      const reviewNotifications: AdminNotification[] = [];
       const now = Date.now();
 
       for (const order of orders) {
@@ -515,13 +550,33 @@ export function useAdminNotifications() {
       }
       knownAnnouncementAlertKeysRef.current = currentAnnouncementAlertKeys;
 
+      for (const product of products) {
+        const currentCount = Number((product as Product & { reviewCount?: number }).reviewCount || 0);
+        if (currentCount < 0) continue;
+
+        const previousCount = knownProductReviewCountRef.current.get(product._id);
+        if (previousCount === undefined) {
+          knownProductReviewCountRef.current.set(product._id, currentCount);
+          continue;
+        }
+
+        if (currentCount > previousCount) {
+          const delta = currentCount - previousCount;
+          if (hasCompletedInitialSyncRef.current) {
+            reviewNotifications.push(mapReviewNotification(product, currentCount, delta));
+          }
+          knownProductReviewCountRef.current.set(product._id, currentCount);
+        }
+      }
+
       const incoming = [
         ...newOrderNotifications,
         ...newLeadNotifications,
         ...stockNotifications,
         ...followUpNotifications,
         ...promoNotifications,
-        ...announcementNotifications
+        ...announcementNotifications,
+        ...reviewNotifications
       ].sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
@@ -542,6 +597,7 @@ export function useAdminNotifications() {
     mapOutOfStockNotification,
     mapPromoExpiryNotification,
     mapPromoUsageNotification,
+    mapReviewNotification,
     mergeNotifications
   ]);
 

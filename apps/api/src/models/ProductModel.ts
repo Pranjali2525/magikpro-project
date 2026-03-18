@@ -7,8 +7,12 @@ export interface IProduct extends Document {
   description: string;
   categoryId: mongoose.Types.ObjectId;
   price: number;
+  originalPrice?: number;
+  rating?: number;
+  reviewCount?: number;
   stock: number;
   images: string[];
+  hoverImageIndex?: number;
   ingredients: string[];
   benefits: string[];
   usageInstructions?: string;
@@ -59,6 +63,22 @@ const ProductSchema = new Schema<IProduct>({
     required: true,
     min: 0
   },
+  originalPrice: {
+    type: Number,
+    min: 0,
+    required: false
+  },
+  rating: {
+    type: Number,
+    min: 0,
+    max: 5,
+    default: 0
+  },
+  reviewCount: {
+    type: Number,
+    min: 0,
+    default: 0
+  },
   stock: {
     type: Number,
     // required: true,
@@ -70,6 +90,12 @@ const ProductSchema = new Schema<IProduct>({
     type: String,
     required: true
   }],
+
+  hoverImageIndex: {
+    type: Number,
+    min: 0,
+    required: false
+  },
 
   ingredients: [String],
   benefits: [String],

@@ -4,7 +4,8 @@ export type AdminNotificationType =
   | "stock"
   | "followup"
   | "promo"
-  | "announcement";
+  | "announcement"
+  | "review";
 
 export interface AdminNotification {
   id: string;

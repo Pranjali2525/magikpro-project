@@ -43,6 +43,7 @@ export default function ProductFilters({
   onPriceChange,
 }: ProductFiltersProps) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [pinnedMenu, setPinnedMenu] = useState<string | null>(null);
   const [stickyTop, setStickyTop] = useState(112);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -76,6 +77,7 @@ export default function ProductFilters({
       window.removeEventListener('resize', updateStickyTop);
     };
   }, []);
+
 
   const categoryOptions = useMemo(() => {
     return categories.map((item) => ({
@@ -125,10 +127,11 @@ export default function ProductFilters({
   const activeFiltersCount = [selectedCategories.length > 0, selectedPrice, selectedRating, selectedAvailability, selectedSort].filter(Boolean).length;
   return (
     <div className="sticky z-30 mb-2" style={{ top: `${stickyTop}px` }} ref={wrapperRef} data-brand={brand}>
-      <div className="bg-white py-3">
-        <div className="flex flex-col gap-2 pb-1 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
+      <div className="bg-white py-2">
+        <div className="flex flex-col gap-1 pb-0 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 overflow-x-auto sm:gap-4">
             <DropdownPill
+              menuKey="category"
               label="Category"
               value={selectedCategoryLabel}
               isOpen={openMenu === 'category'}
@@ -140,6 +143,8 @@ export default function ProductFilters({
                   active={selectedCategories.includes(item.value)}
                   onClick={() => {
                     onCategoryToggle(item.value);
+                    setOpenMenu(null);
+                    setPinnedMenu(null);
                   }}
                 >
                   {item.label}
@@ -148,6 +153,7 @@ export default function ProductFilters({
             </DropdownPill>
 
             <DropdownPill
+              menuKey="price"
               label="Price"
               value={selectedPriceLabel}
               isOpen={openMenu === 'price'}
@@ -161,6 +167,7 @@ export default function ProductFilters({
                     onPricePresetChange(item.value);
                     onPriceChange(item.min, item.max);
                     setOpenMenu(null);
+                    setPinnedMenu(null);
                   }}
                 >
                   {item.label}
@@ -169,6 +176,7 @@ export default function ProductFilters({
             </DropdownPill>
 
             <DropdownPill
+              menuKey="rating"
               label="Rating"
               value={selectedRatingLabel}
               isOpen={openMenu === 'rating'}
@@ -181,6 +189,7 @@ export default function ProductFilters({
                   onClick={() => {
                     onRatingChange(item.value);
                     setOpenMenu(null);
+                    setPinnedMenu(null);
                   }}
                 >
                   {item.label}
@@ -189,6 +198,7 @@ export default function ProductFilters({
             </DropdownPill>
 
             <DropdownPill
+              menuKey="availability"
               label="Availability"
               value={selectedAvailabilityLabel}
               isOpen={openMenu === 'availability'}
@@ -201,6 +211,7 @@ export default function ProductFilters({
                   onClick={() => {
                     onAvailabilityChange(item.value);
                     setOpenMenu(null);
+                    setPinnedMenu(null);
                   }}
                 >
                   {item.label}
@@ -209,6 +220,7 @@ export default function ProductFilters({
             </DropdownPill>
 
             <DropdownPill
+              menuKey="sort"
               label="Sort By"
               value={selectedSortLabel}
               isOpen={openMenu === 'sort'}
@@ -221,6 +233,7 @@ export default function ProductFilters({
                   onClick={() => {
                     onSortChange(item.value);
                     setOpenMenu(null);
+                    setPinnedMenu(null);
                   }}
                 >
                   {item.label}
@@ -276,12 +289,14 @@ export default function ProductFilters({
   );
 
   function DropdownPill({
+    menuKey,
     label,
     value,
     isOpen,
     onToggle,
     children,
   }: {
+    menuKey: string;
     label: string;
     value?: string;
     isOpen: boolean;
@@ -316,11 +331,32 @@ export default function ProductFilters({
     }, [isOpen]);
 
     return (
-      <div className="relative shrink-0">
+      <div
+        className="relative shrink-0"
+        onMouseLeave={() => {
+          if (!pinnedMenu) {
+            setOpenMenu(null);
+          }
+        }}
+      >
         <button
           ref={buttonRef}
-          onClick={onToggle}
-          className={`flex min-w-max items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+          onClick={() => {
+            if (pinnedMenu === menuKey) {
+              setPinnedMenu(null);
+              setOpenMenu(null);
+              return;
+            }
+
+            setPinnedMenu(menuKey);
+            setOpenMenu(menuKey);
+          }}
+          onMouseEnter={() => {
+            if (!pinnedMenu) {
+              setOpenMenu(menuKey);
+            }
+          }}
+          className={`flex min-w-max items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
             isOpen || value
               ? 'border-gray-300 bg-gray-100 text-gray-800'
               : 'border-transparent bg-transparent text-gray-600 hover:border-gray-200 hover:bg-gray-50 hover:text-gray-800'

@@ -30,8 +30,10 @@ export default function ProductForm({
     description: initialData?.description || "",
     categoryId: initialData?.categoryId?._id || "",
     price: initialData?.price || "",
+    originalPrice: initialData?.originalPrice || "",
     stock: initialData?.stock || "",
     images: initialData?.images?.join("\n") || "",
+    hoverImageIndex: initialData?.hoverImageIndex?.toString() || "",
     ingredients: initialData?.ingredients?.join("\n") || "",
     benefits: initialData?.benefits?.join("\n") || "",
     usageInstructions: initialData?.usageInstructions || "",
@@ -57,13 +59,36 @@ export default function ProductForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    const parsedPrice = Number(formData.price);
+    const normalizedPrice = Number.isFinite(parsedPrice) && parsedPrice >= 0
+      ? Math.round(parsedPrice)
+      : 0;
+
+    const parsedOriginalPrice = Number(formData.originalPrice);
+    const normalizedOriginalPrice =
+      formData.originalPrice === ""
+        ? undefined
+        : Number.isFinite(parsedOriginalPrice) && parsedOriginalPrice >= 0
+          ? Math.round(parsedOriginalPrice)
+          : undefined;
+
+    const parsedHoverImageIndex = Number(formData.hoverImageIndex);
+    const hoverImageIndex =
+      formData.hoverImageIndex === ""
+        ? undefined
+        : Number.isInteger(parsedHoverImageIndex) && parsedHoverImageIndex >= 1
+          ? parsedHoverImageIndex
+          : undefined;
+
     // Format data for API
     const submitData = {
       ...formData,
       categoryId: formData.categoryId || undefined,
-      price: parseFloat(formData.price as string),
+      price: normalizedPrice,
+      originalPrice: normalizedOriginalPrice,
       stock: parseInt(formData.stock as string),
       images: formData.images.split("\n").filter((img: any) => img.trim()),
+      hoverImageIndex,
       ingredients: formData.ingredients
         .split("\n")
         .filter((item: any) => item.trim()),
@@ -173,7 +198,7 @@ export default function ProductForm({
               type="number"
               required
               min="0"
-              step="0.01"
+              step="1"
               value={formData.price}
               onChange={(e) =>
                 setFormData({ ...formData, price: e.target.value })
@@ -181,6 +206,26 @@ export default function ProductForm({
               className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="2499"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Original Price (₹)
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={formData.originalPrice}
+              onChange={(e) =>
+                setFormData({ ...formData, originalPrice: e.target.value })
+              }
+              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="450"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Used as cut-line price on product card.
+            </p>
           </div>
 
           <div>
@@ -215,6 +260,25 @@ export default function ProductForm({
           className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
         />
+        <div className="mt-3">
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Hover Image Index
+          </label>
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={formData.hoverImageIndex}
+            onChange={(e) =>
+              setFormData({ ...formData, hoverImageIndex: e.target.value })
+            }
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="e.g., 3"
+          />
+          <p className="text-xs text-gray-500 mt-1">
+            Enter image position to show on product card hover (1 = first image, 2 = second).
+          </p>
+        </div>
       </div>
 
       {/* Ingredients & Benefits */}

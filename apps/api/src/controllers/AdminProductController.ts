@@ -12,8 +12,10 @@ export const createProduct = async (req: Request, res: Response) => {
       description,
       categoryId,
       price,
+      originalPrice,
       stock,
       images,
+      hoverImageIndex,
       ingredients,
       benefits,
       usageInstructions,
@@ -21,7 +23,29 @@ export const createProduct = async (req: Request, res: Response) => {
       seo
     } = req.body;
 
-    if (!brandId || !name || !price || !description) {
+    const parsedHoverImageIndex = Number(hoverImageIndex);
+    const normalizedHoverImageIndex =
+      hoverImageIndex === undefined || hoverImageIndex === null || hoverImageIndex === ""
+        ? undefined
+        : Number.isInteger(parsedHoverImageIndex) && parsedHoverImageIndex >= 1
+          ? parsedHoverImageIndex
+          : undefined;
+
+    const parsedPrice = Number(price);
+    const normalizedPrice =
+      Number.isFinite(parsedPrice) && parsedPrice >= 0
+        ? Math.round(parsedPrice)
+        : undefined;
+
+    const parsedOriginalPrice = Number(originalPrice);
+    const normalizedOriginalPrice =
+      originalPrice === undefined || originalPrice === null || originalPrice === ""
+        ? undefined
+        : Number.isFinite(parsedOriginalPrice) && parsedOriginalPrice >= 0
+          ? Math.round(parsedOriginalPrice)
+          : undefined;
+
+    if (!brandId || !name || normalizedPrice === undefined || !description) {
       return res.status(400).json({
         success: false,
         message: "Missing required fields: brandId, name, price, description"
@@ -54,9 +78,11 @@ export const createProduct = async (req: Request, res: Response) => {
       name,
       description,
       categoryId,
-      price,
+      price: normalizedPrice,
+      originalPrice: normalizedOriginalPrice,
       stock: stock || 0,
       images: images || [],
+      hoverImageIndex: normalizedHoverImageIndex,
       ingredients: ingredients || [],
       benefits: benefits || [],
       usageInstructions: usageInstructions || "",
@@ -235,6 +261,34 @@ export const updateProduct = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updates = req.body;
+
+    if (Object.prototype.hasOwnProperty.call(updates, "hoverImageIndex")) {
+      const parsedHoverImageIndex = Number(updates.hoverImageIndex);
+      updates.hoverImageIndex =
+        updates.hoverImageIndex === undefined || updates.hoverImageIndex === null || updates.hoverImageIndex === ""
+          ? undefined
+          : Number.isInteger(parsedHoverImageIndex) && parsedHoverImageIndex >= 1
+            ? parsedHoverImageIndex
+            : undefined;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, "originalPrice")) {
+      const parsedOriginalPrice = Number(updates.originalPrice);
+      updates.originalPrice =
+        updates.originalPrice === undefined || updates.originalPrice === null || updates.originalPrice === ""
+          ? undefined
+          : Number.isFinite(parsedOriginalPrice) && parsedOriginalPrice >= 0
+            ? Math.round(parsedOriginalPrice)
+            : undefined;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, "price")) {
+      const parsedPrice = Number(updates.price);
+      updates.price =
+        Number.isFinite(parsedPrice) && parsedPrice >= 0
+          ? Math.round(parsedPrice)
+          : updates.price;
+    }
 
     if (!mongoose.Types.ObjectId.isValid(id  as string)) {
       return res.status(400).json({

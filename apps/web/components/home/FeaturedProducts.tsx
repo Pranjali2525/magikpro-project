@@ -30,7 +30,9 @@ export default function FeaturedProducts({
     name: product.name,
     slug: product.slug,
     price: product.price,
+    originalPrice: product.originalPrice,
     images: product.images,
+    hoverImageIndex: product.hoverImageIndex,
     description: product.description,
     stock: product.stock,
     category: product.category

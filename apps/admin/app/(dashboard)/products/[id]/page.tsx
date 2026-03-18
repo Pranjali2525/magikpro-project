@@ -76,12 +76,15 @@ function EditProductContent() {
       const response = await productService.updateProduct(productId, formData);
       
       if (response.success) {
+        window.alert("Product edited successfully");
         router.push("/products");
       } else {
         setError(response.message || "Failed to update product");
+        window.alert(response.message || "Failed to update product");
       }
     } catch (err: any) {
       setError(err.message || "Something went wrong");
+      window.alert(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }

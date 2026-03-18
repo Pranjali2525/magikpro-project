@@ -6,6 +6,7 @@ import {
   Megaphone,
   PackageX,
   Percent,
+  Star,
   ShoppingCart,
   X,
   UserRound,
@@ -86,6 +87,8 @@ export default function NotificationBell() {
         return <Percent className="w-4 h-4 text-violet-600" />;
       case "announcement":
         return <Megaphone className="w-4 h-4 text-cyan-600" />;
+      case "review":
+        return <Star className="w-4 h-4 text-amber-600" />;
       default:
         return <Bell className="w-4 h-4 text-gray-600" />;
     }
@@ -105,6 +108,8 @@ export default function NotificationBell() {
         return "Promo";
       case "announcement":
         return "Announcement";
+      case "review":
+        return "Review";
       default:
         return "Alert";
     }
@@ -141,6 +146,11 @@ export default function NotificationBell() {
         return {
           iconBg: "bg-cyan-100",
           badge: "bg-cyan-100 text-cyan-700"
+        };
+      case "review":
+        return {
+          iconBg: "bg-amber-100",
+          badge: "bg-amber-100 text-amber-700"
         };
       default:
         return {

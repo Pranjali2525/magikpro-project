@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   ProductPreview,
   Pagination,
@@ -12,6 +12,7 @@ import { categoryApi } from "../../../lib/api/category";
 import ProductHero from "../../../components/products/ProductHero";
 import ProductGrid from "../../../components/products/ProductGrid";
 import ProductFilters from "../../../components/products/ProductFilters";
+import ProductTrustSection from "../../../components/products/ProductTrustSection";
 import ProductPagination from "../../../components/products/ProductPagination";
 import { useDebounce } from "../../../lib/hooks/useDebounce";
 
@@ -43,6 +44,8 @@ export default function ProductsClient({
   const [selectedSort, setSelectedSort] = useState<string>();
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 500);
+  const trustSectionRef = useRef<HTMLDivElement | null>(null);
+  const [isTrustVisible, setIsTrustVisible] = useState(false);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -96,6 +99,19 @@ export default function ProductsClient({
     setSelectedSort(undefined);
     setSearchQuery("");
   }, [brand, initialProducts, initialPagination]);
+
+  useEffect(() => {
+    if (!trustSectionRef.current) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsTrustVisible(Boolean(entry?.isIntersecting)),
+      { rootMargin: "0px 0px -20% 0px", threshold: 0.1 }
+    );
+
+    observer.observe(trustSectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
 
   const handleCategoryToggle = (categorySlug: string) => {
     if (!categorySlug) return;
@@ -198,6 +214,25 @@ export default function ProductsClient({
     return filtered;
   }, [products, selectedCategories, selectedRating, selectedAvailability]);
 
+
+  const trustImageSrc = useMemo(() => {
+    if (displayedProducts.length === 0) return undefined;
+
+    const pickImage = (product: ProductPreview) => {
+      const hoverIndex = Number(product.hoverImageIndex);
+      const hasHover = Number.isInteger(hoverIndex) && hoverIndex >= 1;
+      const imageIndex = hasHover ? hoverIndex - 1 : 0;
+      return product.images?.[imageIndex] || product.images?.[0];
+    };
+
+    for (const product of displayedProducts) {
+      const image = pickImage(product);
+      if (image) return image;
+    }
+
+    return undefined;
+  }, [displayedProducts]);
+
   return (
     <div className="min-h-screen bg-white">
       <ProductHero
@@ -206,30 +241,37 @@ export default function ProductsClient({
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <ProductFilters
-          brand={brand}
-          categories={categories}
-          selectedCategories={selectedCategories}
-          selectedPrice={selectedPrice}
-          selectedRating={selectedRating}
-          selectedAvailability={selectedAvailability}
-          selectedSort={selectedSort}
-          visibleProductsCount={displayedProducts.length}
-          totalProductsCount={pagination.total}
-          onCategoryToggle={handleCategoryToggle}
-          onPricePresetChange={setSelectedPrice}
-          onRatingChange={setSelectedRating}
-          onAvailabilityChange={setSelectedAvailability}
-          onSortChange={handleSortPresetChange}
-          onClearAll={clearAllFilters}
-          onPriceChange={handlePriceChange}
-        />
+        {!isTrustVisible && (
+          <ProductFilters
+            brand={brand}
+            categories={categories}
+            selectedCategories={selectedCategories}
+            selectedPrice={selectedPrice}
+            selectedRating={selectedRating}
+            selectedAvailability={selectedAvailability}
+            selectedSort={selectedSort}
+            visibleProductsCount={displayedProducts.length}
+            totalProductsCount={pagination.total}
+            onCategoryToggle={handleCategoryToggle}
+            onPricePresetChange={setSelectedPrice}
+            onRatingChange={setSelectedRating}
+            onAvailabilityChange={setSelectedAvailability}
+            onSortChange={handleSortPresetChange}
+            onClearAll={clearAllFilters}
+            onPriceChange={handlePriceChange}
+          />
+        )}
 
         <ProductGrid
           products={displayedProducts}
           isLoading={isLoading}
           theme={theme}
         />
+
+
+        <div ref={trustSectionRef}>
+          <ProductTrustSection brand={brand} theme={theme} imageSrc={trustImageSrc} />
+        </div>
 
         {pagination.pages > 1 && (
           <ProductPagination
