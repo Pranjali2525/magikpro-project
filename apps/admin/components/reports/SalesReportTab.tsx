@@ -10,7 +10,7 @@ export default function SalesReportTab() {
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [brands, setBrands] = useState<any[]>([]);
-  
+
   // Filters
   const [startDate, setStartDate] = useState(() => {
     const d = new Date();
@@ -34,32 +34,32 @@ export default function SalesReportTab() {
 
   const fetchBrands = async () => {
     try {
-        const data = await brandService.getBrands();
-        if (data.success) {
-            setBrands(data.brands);
-        }
+      const data = await brandService.getBrands();
+      if (data.success) {
+        setBrands(data.brands);
+      }
     } catch (err) {
-        console.error("Error fetching brands:", err);
+      console.error("Error fetching brands:", err);
     }
   };
 
   const fetchStats = async () => {
     setLoading(true);
     try {
-        // Ideally we'd have a specific stats API for date range
-        // For now, let's use getOrderStats if it supports brandId
-        const data = await orderService.getOrderStats(selectedBrand);
-        if (data.success) {
-            setStats({
-                totalSales: data.stats.overview.totalRevenue || 0,
-                totalOrders: data.stats.overview.totalOrders || 0,
-                totalTax: (data.stats.overview.totalRevenue * 0.18) || 0, // Mock tax calculation if not available
-            });
-        }
+      // Ideally we'd have a specific stats API for date range
+      // For now, let's use getOrderStats if it supports brandId
+      const data = await orderService.getOrderStats(selectedBrand);
+      if (data.success) {
+        setStats({
+          totalSales: data.stats.overview.totalRevenue || 0,
+          totalOrders: data.stats.overview.totalOrders || 0,
+          totalTax: (data.stats.overview.totalRevenue * 0.18) || 0, // Mock tax calculation if not available
+        });
+      }
     } catch (err) {
-        console.error("Error fetching stats:", err);
+      console.error("Error fetching stats:", err);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -171,24 +171,24 @@ export default function SalesReportTab() {
 
       <div className="bg-white p-8 rounded-2xl border border-gray-100 text-center space-y-4">
         <div className="max-w-md mx-auto">
-            <h3 className="text-lg font-medium text-gray-900">Financial Data Export</h3>
-            <p className="text-gray-500 mt-2">
-                Download a specialized CSV report for your Chartered Accountant (CA). This report includes tax breakdowns, subtotals, and net revenue for the selected period.
-            </p>
-            <div className="mt-6 flex justify-center gap-4">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-                    Tax Breakdown
-                </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                    Net Revenue
-                </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
-                    Itemized Sales
-                </div>
+          <h3 className="text-lg font-medium text-gray-900">Financial Data Export</h3>
+          <p className="text-gray-500 mt-2">
+            Download a specialized CSV report for your Chartered Accountant (CA). This report includes tax breakdowns, subtotals, and net revenue for the selected period.
+          </p>
+          <div className="mt-6 flex justify-center gap-4">
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+              Tax Breakdown
             </div>
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+              Net Revenue
+            </div>
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
+              Itemized Sales
+            </div>
+          </div>
         </div>
       </div>
     </div>
