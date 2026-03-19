@@ -12,7 +12,7 @@ import adminBrandRoutes from "./routes/brand.routes";
 import adminCategoryRoutes from "./routes/category.routes";
 import adminBlogRoutes from "./routes/adminBlog.routes";
 import adminOrderRoutes from "./routes/adminOrder.routes"
-import adminUserRoutes from "./routes/adminUser.routes"; 
+import adminUserRoutes from "./routes/adminUser.routes";
 import adminDashboardRoutes from "./routes/adminDashboard.routes";
 import adminLeadRoutes from "./routes/adminLead.routes";
 import adminEmailSettingsRoutes from './routes/adminEmailSettings.routes';
@@ -20,6 +20,7 @@ import adminBannerRoutes from './routes/adminBanner.routes';
 import adminPromoRoutes from "./routes/adminPromo.routes";
 import adminAnnouncementRoutes from "./routes/adminAnnouncement.routes";
 import adminSettingsRoutes from "./routes/adminSettings.routes";
+import adminReportRoutes from "./routes/adminReport.routes";
 
 import userMyOrderRoutes from './routes/userMyOrder.routes';
 import userBlogRoutes from "./routes/userBlog.routes";
@@ -57,7 +58,7 @@ app.use(
       "http://nutrinative.local:3000",
       "http://magikpro.local:3001",
       "http://nutrinative.local:3001",
-       /\.localhost:\d+$/
+      /\.localhost:\d+$/
     ],
     credentials: true,
   })
@@ -90,6 +91,7 @@ app.use('/api/admin/banners', adminBannerRoutes);
 app.use("/api/admin/promos", adminPromoRoutes);
 app.use("/api/admin/announcements", adminAnnouncementRoutes);
 app.use("/api/admin/settings", adminSettingsRoutes);
+app.use("/api/admin/reports", adminReportRoutes);
 
 app.use('/api/orders', userMyOrderRoutes);
 app.use("/api/blogs", userBlogRoutes)
@@ -99,7 +101,7 @@ app.use('/api/user/addresses', addressRoutes);
 app.use('/api/brand', userAboutUsRoutes);
 app.use('/api/products', userProductRoutes);
 app.use('/api/cart', userCartRoutes);
-app.use('/api/checkout', userCheckoutRoutes); 
+app.use('/api/checkout', userCheckoutRoutes);
 app.use('/api/wishlist', userWishlistRoutes);
 app.use('/api/password-reset', userPasswordResetRoutes);
 app.use('/api/home', homeRoutes);

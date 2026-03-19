@@ -12,7 +12,8 @@ import {
   Users, 
   UserCircle, 
     BookAIcon,
-        Menu
+    Menu,
+    BarChart3
 } from "lucide-react";
 
 const menu = [
@@ -25,7 +26,8 @@ const menu = [
     { name: "Blogs", href: "/blogs", icon: Newspaper },
     { name: "Leads", href: "/leads", icon: Users },
     { name: "Users", href: "/users", icon: UserCircle },
-    { name: "Promotions", href: "/promotions", icon: Newspaper }
+    { name: "Promotions", href: "/promotions", icon: Newspaper },
+    { name: "Reports", href: "/reports", icon: BarChart3 }
 ];
 
 interface SidebarProps {
