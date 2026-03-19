@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  LayoutDashboard, 
-  Building2, 
-  Package, 
-  Tags, 
-  ShoppingCart, 
-  Newspaper, 
-  Users, 
-  UserCircle, 
+import {
+    LayoutDashboard,
+    Building2,
+    Package,
+    Tags,
+    ShoppingCart,
+    Newspaper,
+    Users,
+    UserCircle,
     BookAIcon,
     Menu,
     BarChart3
@@ -27,6 +27,12 @@ const menu = [
     { name: "Leads", href: "/leads", icon: Users },
     { name: "Users", href: "/users", icon: UserCircle },
     { name: "Promotions", href: "/promotions", icon: Newspaper },
+    {
+        name: "Inventory",
+        href: "/inventory",
+        icon: Package
+    },
+
     { name: "Reports", href: "/reports", icon: BarChart3 }
 ];
 
@@ -40,15 +46,13 @@ export default function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps)
 
     return (
         <aside
-            className={`bg-white fixed left-0 top-0 h-screen shadow-[0_0_20px_rgba(0,0,0,0.05)] z-40 transition-[width] duration-500 ease-in-out ${
-                isCollapsed ? "w-16" : "w-64"
-            }`}
+            className={`bg-white fixed left-0 top-0 h-screen shadow-[0_0_20px_rgba(0,0,0,0.05)] z-40 transition-[width] duration-500 ease-in-out ${isCollapsed ? "w-16" : "w-64"
+                }`}
         >
             <div className={`border-b border-gray-100 ${isCollapsed ? "px-2 py-3" : "pl-3 pr-2 py-3"}`}>
                 <div
-                    className={`relative flex items-center ${
-                        isCollapsed ? "justify-center" : "justify-start gap-4"
-                    }`}
+                    className={`relative flex items-center ${isCollapsed ? "justify-center" : "justify-start gap-4"
+                        }`}
                 >
                     <button
                         onClick={onToggleCollapse}
@@ -59,11 +63,10 @@ export default function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps)
                         <Menu className={`w-5 h-5 transition-transform duration-300 ${isCollapsed ? "rotate-0" : "rotate-180"}`} />
                     </button>
                     <h1
-                        className={`text-xl font-semibold text-gray-800 whitespace-nowrap overflow-hidden transition-all duration-500 ease-in-out ${
-                            isCollapsed
-                                ? "absolute left-1/2 max-w-0 -translate-x-2 opacity-0"
-                                : "absolute left-1/2 max-w-45 -translate-x-1/2 text-center opacity-100"
-                        }`}
+                        className={`text-xl font-semibold text-gray-800 whitespace-nowrap overflow-hidden transition-all duration-500 ease-in-out ${isCollapsed
+                            ? "absolute left-1/2 max-w-0 -translate-x-2 opacity-0"
+                            : "absolute left-1/2 max-w-45 -translate-x-1/2 text-center opacity-100"
+                            }`}
                     >
                         Admin<span className="text-blue-600">Panel</span>
                     </h1>
@@ -74,17 +77,16 @@ export default function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps)
                 {menu.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname === item.href;
-                    
+
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
                             title={isCollapsed ? item.name : undefined}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
-                                isActive 
-                                    ? "bg-linear-to-r from-blue-50 to-indigo-50 text-blue-700" 
-                                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                            } ${isCollapsed ? "justify-center" : ""}`}
+                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${isActive
+                                ? "bg-linear-to-r from-blue-50 to-indigo-50 text-blue-700"
+                                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                                } ${isCollapsed ? "justify-center" : ""}`}
                         >
                             <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-blue-600" : "text-gray-400 group-hover:text-gray-600"}`} />
                             {!isCollapsed && (

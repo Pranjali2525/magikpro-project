@@ -7,11 +7,30 @@ import { ProductProvider, useProducts } from "../../contexts/ProductContext";
 import ProductTabs from "@/components/products/ProductTabs";
 import ProductTable from "@/components/products/ProductTable";
 import { useRouter } from "next/navigation";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 function ProductsContent() {
   const { products, brands, selectedBrand, setSelectedBrand, loading } = useProducts();
   const router = useRouter();
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const { deleteProduct } = useProducts();
+
+
+  const handleDeleteClick = (id: string) => {
+    setDeleteId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+
+    await deleteProduct(deleteId);
+    setDeleteId(null);
+  };
+
+  const cancelDelete = () => {
+    setDeleteId(null);
+  };
 
   return (
     <Layout>
@@ -24,7 +43,7 @@ function ProductsContent() {
               Manage products for both MagikPro and Nutrinative
             </p>
           </div>
-          
+
           {/* Create Button */}
           <button
             onClick={() => router.push("/products/create")}
@@ -38,7 +57,7 @@ function ProductsContent() {
         </div>
 
         {/* Brand Tabs */}
-        <ProductTabs 
+        <ProductTabs
           brands={brands}
           selectedBrand={selectedBrand}
           onSelectBrand={setSelectedBrand}
@@ -75,11 +94,20 @@ function ProductsContent() {
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
         ) : (
-          <ProductTable 
-            products={products} 
+          <ProductTable
+            products={products}
             viewMode={viewMode}
+            onDelete={handleDeleteClick}
           />
         )}
+
+        <ConfirmDialog
+          isOpen={!!deleteId}
+          title="Delete Product"
+          message="Are you sure you want to delete this product?"
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+        />
       </div>
     </Layout>
   );

@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.routes";
 
 import adminAuthRoutes from "./routes/adminAuth.routes";
+import inventoryRoutes from "./routes/inventory.routes";
 import adminProductRoutes from "./routes/adminProduct.routes";
 import adminBrandRoutes from "./routes/brand.routes";
 import adminCategoryRoutes from "./routes/category.routes";
@@ -40,6 +41,7 @@ import userPromoRoutes from "./routes/userPromo.routes";
 import userAnnouncementRoutes from './routes/userAnnouncement.routes';
 import userSettingsRoutes from './routes/userSiteSettings.routes';
 import userReviewRoutes from './routes/userReview.routes';
+import path from "path";
 
 
 dotenv.config();
@@ -65,6 +67,8 @@ app.use(
 );
 
 
+
+
 mongoose
   .connect(process.env.MONGO_URI!)
   .then(() => console.log("✅ MongoDB Connected"))
@@ -74,10 +78,11 @@ mongoose
 app.get("/", (_, res) => {
   res.send("🚀 MagikPro API Running");
 });
-
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminAuthRoutes);
 app.use("/api/admin/products", adminProductRoutes);
+app.use("/api/inventory", inventoryRoutes);
 
 app.use("/api/brands", adminBrandRoutes);
 app.use("/api/categories", adminCategoryRoutes);

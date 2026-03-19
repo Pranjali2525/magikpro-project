@@ -27,6 +27,7 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
   const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
 
   // Fetch brands on mount
   useEffect(() => {
@@ -84,22 +85,18 @@ export function ProductProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const deleteProduct = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this product?")) return;
-    
-    try {
-      const response = await productService.deleteProduct(id);
-      if (response.success) {
-        setProducts(products.filter(p => p._id !== id));
-        window.alert("Product deleted successfully");
-      } else {
-        window.alert(response.message || "Failed to delete product");
-      }
-    } catch (error) {
-      console.error("Error deleting product:", error);
-      window.alert("Something went wrong while deleting product");
+ const deleteProduct = async (id: string) => {
+  try {
+    const response = await productService.deleteProduct(id);
+
+    if (response.success) {
+      setProducts(prev => prev.filter(p => p._id !== id));
     }
-  };
+
+  } catch (error) {
+    console.error("Error deleting product:", error);
+  }
+};
 
   return (
     <ProductContext.Provider

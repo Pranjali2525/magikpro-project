@@ -8,13 +8,15 @@ import {
   getProductsByBrand
 } from "../controllers/AdminProductController";
 import { protect } from "../middleware/adminAuth.middleware";
+import { upload } from "../middleware/upload"; 
 
 const router = express.Router();
 
 router.use(protect);
 
+
 router.route("/")
-  .post(createProduct)
+  .post(upload.array("images", 5), createProduct) 
   .get(getProducts);
 
 router.get("/brand/:brandId", getProductsByBrand);
