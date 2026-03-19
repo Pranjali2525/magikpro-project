@@ -1,7 +1,7 @@
 // services/blog.service.ts
 import { BlogFormData } from "@/types/blog.types";
 
-const API_URL = "http://localhost:5000/api/admin";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/admin`;
 
 const getToken = () => {
   return localStorage.getItem("token") || document.cookie.replace(/(?:(?:^|.*;\s*)adminToken\s*\=\s*([^;]*).*$)|^.*$/, "$1");

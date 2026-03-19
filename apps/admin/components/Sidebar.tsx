@@ -25,7 +25,12 @@ const menu = [
     { name: "Blogs", href: "/blogs", icon: Newspaper },
     { name: "Leads", href: "/leads", icon: Users },
     { name: "Users", href: "/users", icon: UserCircle },
-    { name: "Promotions", href: "/promotions", icon: Newspaper }
+    { name: "Promotions", href: "/promotions", icon: Newspaper },
+    {
+  name: "Inventory",
+  href: "/inventory",
+  icon: Package
+}
 ];
 
 interface SidebarProps {
