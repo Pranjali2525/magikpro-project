@@ -24,6 +24,12 @@ export default function ProductForm({
   isEdit = false,
 }: ProductFormProps) {
   const router = useRouter();
+  const [files, setFiles] = useState<FileList | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+
+
+
   const [formData, setFormData] = useState({
     brandId: initialData?.brandId?._id || "",
     name: initialData?.name || "",
@@ -50,6 +56,25 @@ export default function ProductForm({
     },
   });
 
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+
+    const droppedFiles = e.dataTransfer.files;
+    if (droppedFiles && droppedFiles.length > 0) {
+      setFiles(droppedFiles);
+    }
+  };
+
   const handleBrandChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const brandId = e.target.value;
     setFormData({ ...formData, brandId, categoryId: "" });
@@ -60,9 +85,10 @@ export default function ProductForm({
     e.preventDefault();
 
     const parsedPrice = Number(formData.price);
-    const normalizedPrice = Number.isFinite(parsedPrice) && parsedPrice >= 0
-      ? Math.round(parsedPrice)
-      : 0;
+    const normalizedPrice =
+      Number.isFinite(parsedPrice) && parsedPrice >= 0
+        ? Math.round(parsedPrice)
+        : 0;
 
     const parsedOriginalPrice = Number(formData.originalPrice);
     const normalizedOriginalPrice =
@@ -80,7 +106,7 @@ export default function ProductForm({
           ? parsedHoverImageIndex
           : undefined;
 
-    // Format data for API
+    // ✅ Prepare clean data
     const submitData = {
       ...formData,
       categoryId: formData.categoryId || undefined,
@@ -95,14 +121,59 @@ export default function ProductForm({
       benefits: formData.benefits
         .split("\n")
         .filter((item: any) => item.trim()),
-        usageInstructions: formData.usageInstructions,
+      usageInstructions: formData.usageInstructions,
       seo: {
         ...formData.seo,
-        keywords: formData.seo.keywords.split(",").map((k: any) => k.trim()),
+        keywords: formData.seo.keywords
+          .split(",")
+          .map((k: any) => k.trim()),
       },
     };
 
-    onSubmit(submitData);
+    // ============================
+    // 🔥 MAIN FIX: FormData use
+    // ============================
+
+    const form = new FormData();
+
+    form.append("brandId", submitData.brandId);
+    form.append("name", submitData.name);
+    form.append("description", submitData.description);
+    form.append("price", String(submitData.price));
+    form.append("stock", String(submitData.stock));
+
+    if (submitData.categoryId) {
+      form.append("categoryId", submitData.categoryId);
+    }
+
+    if (submitData.originalPrice !== undefined) {
+      form.append("originalPrice", String(submitData.originalPrice));
+    }
+
+    if (submitData.hoverImageIndex !== undefined) {
+      form.append("hoverImageIndex", String(submitData.hoverImageIndex));
+    }
+
+
+    form.append("ingredients", JSON.stringify(submitData.ingredients));
+    form.append("benefits", JSON.stringify(submitData.benefits));
+    form.append("nutrition", JSON.stringify(submitData.nutrition));
+    form.append("seo", JSON.stringify(submitData.seo));
+
+
+    submitData.images.forEach((img: string) => {
+      form.append("images", img);
+    });
+
+
+    if (files) {
+      Array.from(files).forEach((file) => {
+        form.append("images", file);
+      });
+    }
+
+
+    onSubmit(form);
   };
 
   return (
@@ -247,9 +318,13 @@ export default function ProductForm({
         </div>
       </div>
 
+
+      {/* Images */}
       {/* Images */}
       <div>
         <h2 className="text-lg font-semibold mb-4">Images</h2>
+
+        {/* URL Input */}
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Image URLs (one per line)
         </label>
@@ -260,27 +335,67 @@ export default function ProductForm({
           className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
         />
-        <div className="mt-3">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Hover Image Index
-          </label>
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={formData.hoverImageIndex}
-            onChange={(e) =>
-              setFormData({ ...formData, hoverImageIndex: e.target.value })
-            }
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="e.g., 3"
-          />
-          <p className="text-xs text-gray-500 mt-1">
-            Enter image position to show on product card hover (1 = first image, 2 = second).
-          </p>
-        </div>
-      </div>
 
+        {/* Upload Box */}
+        <div
+          className={`mt-4 border-2 border-dashed rounded-lg p-6 text-center transition ${isDragging ? "border-blue-500 bg-blue-50" : "border-gray-300"
+            }`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <input
+            type="file"
+            multiple
+            id="fileUpload"
+            className="hidden"
+            onChange={(e) => setFiles(e.target.files)}
+          />
+
+          <label htmlFor="fileUpload" className="cursor-pointer">
+            <div className="flex flex-col items-center space-y-2">
+              <div className="text-4xl">📤</div>
+              <p className="text-gray-600 font-medium">
+                {isDragging ? "Drop files here..." : "Click to upload or drag & drop"}
+              </p>
+              <p className="text-xs text-gray-400">
+                PNG, JPG (multiple allowed)
+              </p>
+            </div>
+          </label>
+        </div>
+
+        {/* Preview Images */}
+        {files && files.length > 0 && (
+          <div className="grid grid-cols-3 md:grid-cols-5 gap-3 mt-4">
+            {Array.from(files).map((file, index) => (
+              <div key={index} className="relative group">
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt="preview"
+                  onClick={() => setPreviewImage(URL.createObjectURL(file))}
+                  className="w-full h-24 object-cover rounded-lg border cursor-pointer hover:scale-105 transition"
+                />
+
+                {/* Remove Button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newFiles = Array.from(files).filter((_, i) => i !== index);
+                    setFiles(new DataTransfer().files);
+                    const dt = new DataTransfer();
+                    newFiles.forEach((f) => dt.items.add(f));
+                    setFiles(dt.files);
+                  }}
+                  className="absolute top-1 right-1 bg-red-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
       {/* Ingredients & Benefits */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -465,6 +580,30 @@ export default function ProductForm({
         </div>
       </div>
 
+      {previewImage && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div className="relative">
+            <img
+              src={previewImage}
+              alt="preview"
+              className="max-h-[80vh] max-w-[90vw] rounded-lg shadow-lg"
+            />
+
+            {/* Close button */}
+            <button
+              type="button"
+              onClick={() => setPreviewImage(null)}
+              className="absolute top-2 right-2 bg-red-500 text-white px-3 py-1 rounded"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Form Actions */}
       <div className="flex justify-end space-x-4 pt-4 border-t">
         <button
@@ -489,5 +628,7 @@ export default function ProductForm({
         </button>
       </div>
     </form>
+
+
   );
 }
