@@ -8,6 +8,7 @@ import CategoryShowcase from '../../components/home/CategoryShowcase';
 import Testimonials from '../../components/home/Testimonials';
 import CTASection from '../../components/home/CTASection';
 import NewsletterSection from '../../components/home/NewsletterSection';
+import BrandSwitch from '../../components/home/BrandSwitch';
 
 export default async function HomePage() {
   const headerList = await headers();
@@ -29,6 +30,7 @@ export default async function HomePage() {
         <BrandIntroSection intro={brandIntro} theme={theme} />
         <FeaturedProducts products={featuredProducts} theme={theme} />
         <CategoryShowcase categories={categories} theme={theme} />
+         <BrandSwitch theme={theme} brand={brand} /> 
         <Testimonials testimonials={testimonials} theme={theme} />
         <CTASection theme={theme} />
         <NewsletterSection theme={theme} />
@@ -54,6 +56,7 @@ export default async function HomePage() {
           }} 
           theme={theme} 
         />
+        <BrandSwitch theme={theme} brand={brand} />
         <CTASection theme={theme} />
         <NewsletterSection theme={theme} />
       </main>
