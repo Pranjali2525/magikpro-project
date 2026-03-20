@@ -4,6 +4,7 @@ import { Order } from "@/types/order.types";
 import { useState } from "react";
 import OrderStatusBadge from "./OrderStatusBadge";
 import OrderViewModal from "./OrderViewModal";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface OrdersTableProps {
   orders: Order[];
@@ -26,6 +27,16 @@ export default function OrdersTable({
   const [updatingPaymentId, setUpdatingPaymentId] = useState<string | null>(
     null,
   );
+
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    orderId: string;
+    orderNumber: string;
+  }>({
+    isOpen: false,
+    orderId: '',
+    orderNumber: ''
+  });
 
   const handleViewOrder = (order: Order) => {
     setSelectedOrder(order);
@@ -51,6 +62,23 @@ export default function OrdersTable({
     } finally {
       setUpdatingPaymentId(null);
     }
+  };
+
+  const handleDeleteClick = (orderId: string, orderNumber: string) => {
+    setDeleteConfirm({
+      isOpen: true,
+      orderId,
+      orderNumber
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    await onDelete(deleteConfirm.orderId);
+    setDeleteConfirm({ isOpen: false, orderId: '', orderNumber: '' });
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirm({ isOpen: false, orderId: '', orderNumber: '' });
   };
 
   // const formatDate = (dateString: string) => {
@@ -375,7 +403,7 @@ export default function OrdersTable({
                         </svg>
                       </button>
                       <button
-                        onClick={() => onDelete(order._id)}
+                       onClick={() => handleDeleteClick(order._id, order.orderNumber)}
                         className="text-red-600 hover:text-red-900"
                         title="Delete"
                       >
@@ -409,6 +437,14 @@ export default function OrdersTable({
         onClose={() => setViewModalOpen(false)}
         order={selectedOrder}
         onStatusUpdate={onStatusUpdate}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        title="Delete Order"
+        message={`Are you sure you want to delete order "${deleteConfirm.orderNumber}"?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
       />
     </>
   );

@@ -2,6 +2,8 @@
 
 import { Category } from "@/types/category.types";
 import { Brand } from "@/types/brand.types";
+import { useState } from "react";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface CategoryColumnProps {
   brand: Brand;
@@ -21,13 +23,42 @@ export default function CategoryColumn({
   loading = false 
 }: CategoryColumnProps) {
   
-  const handleDelete = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete "${name}"?`)) {
-      onDelete(id);
-    }
+  // const handleDelete = (id: string, name: string) => {
+  //   if (confirm(`Are you sure you want to delete "${name}"?`)) {
+  //     onDelete(id);
+  //   }
+  // };
+
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    categoryId: string;
+    categoryName: string;
+  }>({
+    isOpen: false,
+    categoryId: '',
+    categoryName: ''
+  });
+
+
+  const handleDeleteClick = (id: string, name: string) => {
+    setDeleteConfirm({
+      isOpen: true,
+      categoryId: id,
+      categoryName: name
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    onDelete(deleteConfirm.categoryId);
+    setDeleteConfirm({ isOpen: false, categoryId: '', categoryName: '' });
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirm({ isOpen: false, categoryId: '', categoryName: '' });
   };
 
   return (
+    <>
     <div className="bg-white rounded-lg shadow overflow-hidden">
       {/* Column Header */}
       <div className="bg-linear-to-r from-blue-500 to-blue-600 px-4 py-3">
@@ -97,7 +128,7 @@ export default function CategoryColumn({
                     </svg>
                   </button>
                   <button
-                    onClick={() => handleDelete(category._id, category.name)}
+                    onClick={() => handleDeleteClick(category._id, category.name)}
                     className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded"
                     title="Delete"
                   >
@@ -125,5 +156,14 @@ export default function CategoryColumn({
         )} */}
       </div>
     </div>
+
+    <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        title="Delete Category"
+        message={`Are you sure you want to delete "${deleteConfirm.categoryName}"?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+      />
+    </>
   );
 }
