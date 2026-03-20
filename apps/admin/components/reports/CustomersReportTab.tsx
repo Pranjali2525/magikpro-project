@@ -11,7 +11,6 @@ export default function CustomersReportTab() {
   const [exporting, setExporting] = useState(false);
   const [brands, setBrands] = useState<any[]>([]);
 
-  // Filters
   const [startDate, setStartDate] = useState(() => {
     const d = new Date();
     d.setMonth(d.getMonth() - 1);
@@ -20,7 +19,6 @@ export default function CustomersReportTab() {
   const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedBrand, setSelectedBrand] = useState("");
 
-  // Summary Stats
   const [stats, setStats] = useState({
     totalCustomers: 0,
     newCustomers: 0,
@@ -28,10 +26,39 @@ export default function CustomersReportTab() {
     topSpender: "N/A"
   });
 
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  useEffect(() => {
+    fetchBrands();
+    fetchStats();
+    fetchTableData();
+  }, [selectedBrand, startDate, endDate, page]);
+
   useEffect(() => {
     fetchBrands();
     fetchStats();
   }, [selectedBrand, startDate, endDate]);
+
+  const fetchTableData = async () => {
+    try {
+      const res = await reportService.getCustomersReportTable({
+        brandId: selectedBrand,
+        startDate,
+        endDate,
+        page,
+        limit: 10
+      });
+
+      if (res.success) {
+        setTableData(res.data);
+        setTotalPages(res.pagination.pages);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const fetchBrands = async () => {
     try {
@@ -47,16 +74,14 @@ export default function CustomersReportTab() {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      // We'll use getOrderStats and potentially another endpoint if available
       const data = await orderService.getOrderStats(selectedBrand);
       if (data.success) {
-        // deriving some customer stats from order stats overview
         const totalOrders = data.stats.overview.totalOrders || 0;
         const totalRevenue = data.stats.overview.totalRevenue || 0;
 
         setStats({
-          totalCustomers: Math.ceil(totalOrders * 0.8), // Mock estimate
-          newCustomers: Math.ceil(totalOrders * 0.2), // Mock estimate
+          totalCustomers: Math.ceil(totalOrders * 0.8),
+          newCustomers: Math.ceil(totalOrders * 0.2),
           avgSpend: totalOrders > 0 ? (totalRevenue / totalOrders) : 0,
           topSpender: "Loading from export..."
         });
@@ -85,7 +110,6 @@ export default function CustomersReportTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Filters Section */}
       <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
@@ -139,7 +163,6 @@ export default function CustomersReportTab() {
         </div>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
           <div className="p-3 bg-purple-50 rounded-xl">
@@ -172,27 +195,68 @@ export default function CustomersReportTab() {
         </div>
       </div>
 
-      {/* Descriptive Section */}
-      <div className="bg-white p-8 rounded-2xl border border-gray-100 text-center space-y-4">
-        <div className="max-w-md mx-auto">
-          <h3 className="text-lg font-medium text-gray-900">Customer Insights Export</h3>
-          <p className="text-gray-500 mt-2">
-            Generate a list of customers who made purchases in the selected period. Includes total spend per customer, order frequency, and last order date.
-          </p>
-          <div className="mt-6 flex justify-center gap-4">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="w-2 h-2 bg-purple-500 rounded-full"></span>
-              Spend Analysis
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-              Frequency Tracking
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-              Retention Data
-            </div>
-          </div>
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 text-gray-600 text-xs uppercase">
+              <tr>
+                <th className="px-4 py-3 text-left">Customer</th>
+                <th className="px-4 py-3 text-left">Email</th>
+                <th className="px-4 py-3 text-left">Phone</th>
+                <th className="px-4 py-3 text-left">State</th>
+                <th className="px-4 py-3 text-center">Orders</th>
+                <th className="px-4 py-3 text-right">Total Spend</th>
+                <th className="px-4 py-3 text-right">Avg Order</th>
+                <th className="px-4 py-3 text-center">Last Order</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {tableData.map((c, i) => (
+                <tr key={i} className="border-t hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium">{c.customerName}</td>
+                  <td className="px-4 py-3">{c.email}</td>
+                  <td className="px-4 py-3">{c.phone}</td>
+                  <td className="px-4 py-3">{c.state}</td>
+
+                  <td className="px-4 py-3 text-center">{c.totalOrders}</td>
+
+                  <td className="px-4 py-3 text-right">
+                    ₹{c.totalSpend.toLocaleString()}
+                  </td>
+
+                  <td className="px-4 py-3 text-right">
+                    ₹{Math.round(c.avgOrderValue).toLocaleString()}
+                  </td>
+
+                  <td className="px-4 py-3 text-center">{c.lastOrderDate}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex justify-between items-center p-4 border-t">
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="px-3 py-1 border rounded"
+          >
+            Prev
+          </button>
+
+          <span className="text-sm text-gray-600">
+            Page {page} / {totalPages}
+          </span>
+
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            className="px-3 py-1 border rounded"
+          >
+            Next
+          </button>
         </div>
       </div>
     </div>
