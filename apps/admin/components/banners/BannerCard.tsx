@@ -3,6 +3,7 @@
 
 import { Banner } from "@/types/banner.types";
 import { useState } from "react";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface BannerCardProps {
   banner: Banner;
@@ -22,11 +23,26 @@ export default function BannerCard({
   dragHandleProps 
 }: BannerCardProps) {
   const [imageError, setImageError] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const handleDelete = () => {
-    if (confirm(`Are you sure you want to delete "${banner.title}"?`)) {
-      onDelete(banner._id);
-    }
+  // const handleDelete = () => {
+  //   if (confirm(`Are you sure you want to delete "${banner.title}"?`)) {
+  //     onDelete(banner._id);
+  //   }
+  // };
+
+
+   const handleDeleteClick = () => {
+    setShowDeleteConfirm(true); 
+  };
+
+  const handleConfirmDelete = () => {
+    onDelete(banner._id);
+    setShowDeleteConfirm(false);
+  };
+
+  const handleCancelDelete = () => {
+    setShowDeleteConfirm(false);
   };
 
   const formatDate = (dateString: string) => {
@@ -39,6 +55,7 @@ export default function BannerCard({
   };
 
   return (
+    <>
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition group">
       {/* Drag Handle (for reordering) */}
       <div 
@@ -155,7 +172,7 @@ export default function BannerCard({
             </svg>
           </button>
           <button
-            onClick={handleDelete}
+            onClick={handleDeleteClick}
             className="p-1.5 text-red-600 hover:bg-red-50 rounded"
             title="Delete"
           >
@@ -166,5 +183,14 @@ export default function BannerCard({
         </div>
       </div>
     </div>
+
+     <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Banner"
+        message={`Are you sure you want to delete "${banner.title}"?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+      />
+    </>
   );
 }

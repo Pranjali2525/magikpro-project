@@ -1,6 +1,8 @@
 "use client";
 
 import { Blog } from "@/types/blog.types";
+import { useState } from "react";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface BlogCardProps {
   blog: Blog;
@@ -11,11 +13,38 @@ interface BlogCardProps {
 
 export default function BlogCard({ blog, onEdit, onDelete, onView }: BlogCardProps) {
   const primaryImage = blog.featuredImages?.[0] || blog.featuredImage;
+
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    blogId: string;
+    blogTitle: string;
+  }>({
+    isOpen: false,
+    blogId: '',
+    blogTitle: ''
+  });
   
-  const handleDelete = () => {
-    if (confirm(`Are you sure you want to delete "${blog.title}"?`)) {
-      onDelete(blog._id);
-    }
+  // const handleDelete = () => {
+  //   if (confirm(`Are you sure you want to delete "${blog.title}"?`)) {
+  //     onDelete(blog._id);
+  //   }
+  // };
+
+  const handleDeleteClick = () => {
+    setDeleteConfirm({
+      isOpen: true,
+      blogId: blog._id,
+      blogTitle: blog.title
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    onDelete(deleteConfirm.blogId);
+    setDeleteConfirm({ isOpen: false, blogId: '', blogTitle: '' });
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirm({ isOpen: false, blogId: '', blogTitle: '' });
   };
 
   // Format date
@@ -37,6 +66,7 @@ export default function BlogCard({ blog, onEdit, onDelete, onView }: BlogCardPro
   };
 
   return (
+    <>
     <div className="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition group">
       {/* Featured Image */}
       <div 
@@ -116,7 +146,7 @@ export default function BlogCard({ blog, onEdit, onDelete, onView }: BlogCardPro
             </svg>
           </button>
           <button
-            onClick={handleDelete}
+            onClick={handleDeleteClick}
             className="p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 rounded"
             title="Delete"
           >
@@ -127,5 +157,14 @@ export default function BlogCard({ blog, onEdit, onDelete, onView }: BlogCardPro
         </div>
       </div>
     </div>
+
+    <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        title="Delete Blog"
+        message={`Are you sure you want to delete "${deleteConfirm.blogTitle}"?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+      />
+    </>
   );
 }

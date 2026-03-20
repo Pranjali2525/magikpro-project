@@ -187,7 +187,7 @@ export function PromoProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deletePromo = async (id: string): Promise<boolean> => {
-    if (!confirm("Are you sure you want to delete this promo code?")) return false;
+    // if (!confirm("Are you sure you want to delete this promo code?")) return false;
     
     setLoading(true);
     try {
@@ -293,7 +293,7 @@ export function PromoProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteAnnouncement = async (id: string): Promise<boolean> => {
-    if (!confirm("Are you sure you want to delete this announcement?")) return false;
+    // if (!confirm("Are you sure you want to delete this announcement?")) return false;
     
     setLoading(true);
     try {

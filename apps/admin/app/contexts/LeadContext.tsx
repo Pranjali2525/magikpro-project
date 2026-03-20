@@ -199,7 +199,7 @@ const setPageSize = (size: number) => {
   };
 
   const deleteLead = async (id: string): Promise<boolean> => {
-    if (!confirm("Are you sure you want to delete this lead?")) return false;
+    // if (!confirm("Are you sure you want to delete this lead?")) return false;
     
     setLoading(true);
     try {
