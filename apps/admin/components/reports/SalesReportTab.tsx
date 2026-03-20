@@ -11,7 +11,6 @@ export default function SalesReportTab() {
   const [exporting, setExporting] = useState(false);
   const [brands, setBrands] = useState<any[]>([]);
 
-  // Filters
   const [startDate, setStartDate] = useState(() => {
     const d = new Date();
     d.setMonth(d.getMonth() - 1);
@@ -20,7 +19,10 @@ export default function SalesReportTab() {
   const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedBrand, setSelectedBrand] = useState("");
 
-  // Summary Stats (Mock or derived from elsewhere)
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+
   const [stats, setStats] = useState({
     totalSales: 0,
     totalOrders: 0,
@@ -30,7 +32,32 @@ export default function SalesReportTab() {
   useEffect(() => {
     fetchBrands();
     fetchStats();
+    fetchTableData();
+  }, [selectedBrand, startDate, endDate, page]);
+
+  useEffect(() => {
+    fetchBrands();
+    fetchStats();
   }, [selectedBrand, startDate, endDate]);
+
+  const fetchTableData = async () => {
+    try {
+      const data = await reportService.getSalesReportTable({
+        brandId: selectedBrand,
+        startDate,
+        endDate,
+        page,
+        limit: 10
+      });
+
+      if (data.success) {
+        setTableData(data.data);
+        setTotal(data.pagination.total);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const fetchBrands = async () => {
     try {
@@ -46,14 +73,12 @@ export default function SalesReportTab() {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      // Ideally we'd have a specific stats API for date range
-      // For now, let's use getOrderStats if it supports brandId
       const data = await orderService.getOrderStats(selectedBrand);
       if (data.success) {
         setStats({
           totalSales: data.stats.overview.totalRevenue || 0,
           totalOrders: data.stats.overview.totalOrders || 0,
-          totalTax: (data.stats.overview.totalRevenue * 0.18) || 0, // Mock tax calculation if not available
+          totalTax: (data.stats.overview.totalRevenue * 0.18) || 0,
         });
       }
     } catch (err) {
@@ -80,7 +105,6 @@ export default function SalesReportTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Filters Section */}
       <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
@@ -134,7 +158,6 @@ export default function SalesReportTab() {
         </div>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
           <div className="p-3 bg-blue-50 rounded-xl">
@@ -169,26 +192,56 @@ export default function SalesReportTab() {
 
 
 
-      <div className="bg-white p-8 rounded-2xl border border-gray-100 text-center space-y-4">
-        <div className="max-w-md mx-auto">
-          <h3 className="text-lg font-medium text-gray-900">Financial Data Export</h3>
-          <p className="text-gray-500 mt-2">
-            Download a specialized CSV report for your Chartered Accountant (CA). This report includes tax breakdowns, subtotals, and net revenue for the selected period.
-          </p>
-          <div className="mt-6 flex justify-center gap-4">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-              Tax Breakdown
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-              Net Revenue
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
-              Itemized Sales
-            </div>
-          </div>
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 text-gray-600">
+              <tr>
+                <th className="px-4 py-3 text-left">Order</th>
+                <th className="px-4 py-3 text-left">Date</th>
+                <th className="px-4 py-3 text-left">Brand</th>
+                <th className="px-4 py-3 text-left">Customer</th>
+                <th className="px-4 py-3 text-left">Amount</th>
+                <th className="px-4 py-3 text-left">Payment</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {tableData.map((row, i) => (
+                <tr key={i} className="border-t">
+                  <td className="px-4 py-3 font-medium">{row.orderNumber}</td>
+                  <td className="px-4 py-3">{row.date}</td>
+                  <td className="px-4 py-3">{row.brandName}</td>
+                  <td className="px-4 py-3">{row.customerName}</td>
+                  <td className="px-4 py-3">₹{row.totalAmount}</td>
+                  <td className="px-4 py-3 capitalize">{row.paymentMethod}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex justify-between items-center p-4">
+          <button
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+            className="px-3 py-1 border rounded"
+          >
+            Prev
+          </button>
+
+          <span className="text-sm">
+            Page {page} / {Math.ceil(total / 10)}
+          </span>
+
+          <button
+            disabled={page * 10 >= total}
+            onClick={() => setPage(page + 1)}
+            className="px-3 py-1 border rounded"
+          >
+            Next
+          </button>
         </div>
       </div>
     </div>

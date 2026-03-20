@@ -10,8 +10,7 @@ export default function OrdersReportTab() {
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [brands, setBrands] = useState<any[]>([]);
-  
-  // Filters
+
   const [startDate, setStartDate] = useState(() => {
     const d = new Date();
     d.setMonth(d.getMonth() - 1);
@@ -20,7 +19,6 @@ export default function OrdersReportTab() {
   const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedBrand, setSelectedBrand] = useState("");
 
-  // Summary Stats
   const [stats, setStats] = useState({
     totalOrders: 0,
     pending: 0,
@@ -28,39 +26,72 @@ export default function OrdersReportTab() {
     cancelled: 0
   });
 
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [tableLoading, setTableLoading] = useState(false);
+
   useEffect(() => {
     fetchBrands();
     fetchStats();
   }, [selectedBrand, startDate, endDate]);
 
+  useEffect(() => {
+    fetchBrands();
+    fetchStats();
+    fetchTableData();
+  }, [selectedBrand, startDate, endDate, page]);
+
+  const fetchTableData = async () => {
+    setTableLoading(true);
+    try {
+      const data = await reportService.getOrdersReportTable({
+        brandId: selectedBrand,
+        startDate,
+        endDate,
+        page,
+        limit: 10
+      });
+
+      if (data.success) {
+        setTableData(data.data);
+        setTotal(data.pagination.total);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setTableLoading(false);
+    }
+  };
+
   const fetchBrands = async () => {
     try {
-        const data = await brandService.getBrands();
-        if (data.success) {
-            setBrands(data.brands);
-        }
+      const data = await brandService.getBrands();
+      if (data.success) {
+        setBrands(data.brands);
+      }
     } catch (err) {
-        console.error("Error fetching brands:", err);
+      console.error("Error fetching brands:", err);
     }
   };
 
   const fetchStats = async () => {
     setLoading(true);
     try {
-        const data = await orderService.getOrderStats(selectedBrand);
-        if (data.success) {
-            const byStatus = data.stats.byStatus || [];
-            setStats({
-                totalOrders: data.stats.overview.totalOrders || 0,
-                pending: byStatus.find((s: any) => s._id === "pending")?.count || 0,
-                delivered: byStatus.find((s: any) => s._id === "delivered")?.count || 0,
-                cancelled: byStatus.find((s: any) => s._id === "cancelled")?.count || 0,
-            });
-        }
+      const data = await orderService.getOrderStats(selectedBrand);
+      if (data.success) {
+        const byStatus = data.stats.byStatus || [];
+        setStats({
+          totalOrders: data.stats.overview.totalOrders || 0,
+          pending: byStatus.find((s: any) => s._id === "pending")?.count || 0,
+          delivered: byStatus.find((s: any) => s._id === "delivered")?.count || 0,
+          cancelled: byStatus.find((s: any) => s._id === "cancelled")?.count || 0,
+        });
+      }
     } catch (err) {
-        console.error("Error fetching stats:", err);
+      console.error("Error fetching stats:", err);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -81,7 +112,6 @@ export default function OrdersReportTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Filters Section */}
       <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
@@ -135,7 +165,6 @@ export default function OrdersReportTab() {
         </div>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
           <div className="p-3 bg-blue-50 rounded-xl">
@@ -178,26 +207,72 @@ export default function OrdersReportTab() {
         </div>
       </div>
 
-      <div className="bg-white p-8 rounded-2xl border border-gray-100 text-center space-y-4">
-        <div className="max-w-md mx-auto">
-            <h3 className="text-lg font-medium text-gray-900">Download Detailed Order History</h3>
-            <p className="text-gray-500 mt-2">
-                Generate a comprehensive spreadsheet containing all order details, including customer info, payment status, and order tracking information for the selected period.
-            </p>
-            <div className="mt-6 flex justify-center gap-4">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                    Customer Details
-                </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-                    Payment Status
-                </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className="w-2 h-2 bg-indigo-500 rounded-full"></span>
-                    Order Timeline
-                </div>
-            </div>
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 text-gray-600">
+              <tr>
+                <th className="px-4 py-3 text-left">Order</th>
+                <th className="px-4 py-3 text-left">Date</th>
+                <th className="px-4 py-3 text-left">Brand</th>
+                <th className="px-4 py-3 text-left">Customer</th>
+                <th className="px-4 py-3 text-left">Amount</th>
+                <th className="px-4 py-3 text-left">Payment</th>
+                <th className="px-4 py-3 text-left">Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {tableLoading ? (
+                <tr>
+                  <td colSpan={7} className="text-center py-6">
+                    Loading...
+                  </td>
+                </tr>
+              ) : tableData.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="text-center py-6 text-gray-500">
+                    No orders found
+                  </td>
+                </tr>
+              ) : (
+                tableData.map((order) => (
+                  <tr key={order.orderNumber} className="border-t">
+                    <td className="px-4 py-3 font-medium">{order.orderNumber}</td>
+                    <td className="px-4 py-3">{order.date}</td>
+                    <td className="px-4 py-3">{order.brandName}</td>
+                    <td className="px-4 py-3">{order.customerName}</td>
+                    <td className="px-4 py-3">₹{order.totalAmount}</td>
+                    <td className="px-4 py-3 capitalize">{order.paymentMethod}</td>
+                    <td className="px-4 py-3 capitalize">{order.orderStatus}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex justify-between items-center p-4 border-t">
+          <button
+            disabled={page === 1}
+            onClick={() => setPage((p) => p - 1)}
+            className="px-4 py-2 border rounded disabled:opacity-50"
+          >
+            Prev
+          </button>
+
+          <span className="text-sm text-gray-600">
+            Page {page} / {Math.ceil(total / 10)}
+          </span>
+
+          <button
+            disabled={page >= Math.ceil(total / 10)}
+            onClick={() => setPage((p) => p + 1)}
+            className="px-4 py-2 border rounded disabled:opacity-50"
+          >
+            Next
+          </button>
         </div>
       </div>
     </div>
