@@ -188,7 +188,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteUser = async (id: string): Promise<boolean> => {
-    if (!confirm("Are you sure you want to delete this user?")) return false;
+    // if (!confirm("Are you sure you want to delete this user?")) return false;
     
     setLoading(true);
     try {

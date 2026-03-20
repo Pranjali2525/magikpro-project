@@ -4,6 +4,7 @@
 import { Announcement } from "@/types/promo.types";
 import { useState } from "react";
 import AnnouncementModal from "./AnnouncementModal";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface AnnouncementsListProps {
   announcements: Announcement[];
@@ -24,10 +25,67 @@ export default function AnnouncementsList({
 }: AnnouncementsListProps) {
   const [draggedItem, setDraggedItem] = useState<number | null>(null);
 
-  const handleDelete = async (id: string, message: string) => {
-    if (confirm(`Are you sure you want to delete this announcement?`)) {
-      await onDelete(id);
-    }
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    announcementId: string;
+    announcementMessage: string;
+  }>({
+    isOpen: false,
+    announcementId: '',
+    announcementMessage: ''
+  });
+
+  const [statusConfirm, setStatusConfirm] = useState<{
+    isOpen: boolean;
+    announcementId: string;
+    announcementMessage: string;
+    currentStatus: boolean;
+  }>({
+    isOpen: false,
+    announcementId: '',
+    announcementMessage: '',
+    currentStatus: false
+  });
+
+  // const handleDelete = async (id: string, message: string) => {
+  //   if (confirm(`Are you sure you want to delete this announcement?`)) {
+  //     await onDelete(id);
+  //   }
+  // };
+
+   const handleDeleteClick = (id: string, message: string) => {
+    setDeleteConfirm({
+      isOpen: true,
+      announcementId: id,
+      announcementMessage: message
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    await onDelete(deleteConfirm.announcementId);
+    setDeleteConfirm({ isOpen: false, announcementId: '', announcementMessage: '' });
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirm({ isOpen: false, announcementId: '', announcementMessage: '' });
+  };
+
+  const handleStatusToggleClick = (id: string, message: string, currentStatus: boolean) => {
+    setStatusConfirm({
+      isOpen: true,
+      announcementId: id,
+      announcementMessage: message,
+      currentStatus
+    });
+  };
+
+  const handleConfirmStatusToggle = async () => {
+    await onToggle(statusConfirm.announcementId);
+    setStatusConfirm({ isOpen: false, announcementId: '', announcementMessage: '', currentStatus: false });
+  };
+
+  const handleCancelStatusToggle = () => {
+    setStatusConfirm({ isOpen: false, announcementId: '', announcementMessage: '', currentStatus: false });
   };
 
   const handleDragStart = (index: number) => {
@@ -53,6 +111,7 @@ export default function AnnouncementsList({
   };
 
   return (
+    <>
     <div className="bg-white rounded-lg shadow overflow-hidden">
       <div className="p-4 border-b flex justify-between items-center">
         <h2 className="text-lg font-semibold">Announcements</h2>
@@ -127,7 +186,7 @@ export default function AnnouncementsList({
 
                 <div className="flex items-center space-x-2 ml-4">
                   <button
-                    onClick={() => onToggle(item._id)}
+                    onClick={() => handleStatusToggleClick(item._id, item.message, item.isActive)}
                     className={`p-1.5 rounded ${
                       item.isActive 
                         ? 'text-yellow-600 hover:bg-yellow-50' 
@@ -156,7 +215,7 @@ export default function AnnouncementsList({
                     </svg>
                   </button>
                   <button
-                    onClick={() => handleDelete(item._id, item.message)}
+                    onClick={() => handleDeleteClick(item._id, item.message)}
                     className="p-1.5 text-red-600 hover:bg-red-50 rounded"
                     title="Delete"
                   >
@@ -171,5 +230,27 @@ export default function AnnouncementsList({
         )}
       </div>
     </div>
+
+    <ConfirmDialog
+        isOpen={statusConfirm.isOpen}
+        title={statusConfirm.currentStatus ? "Deactivate Announcement" : "Activate Announcement"}
+        message={`Are you sure you want to ${statusConfirm.currentStatus ? 'deactivate' : 'activate'} this announcement?`}
+        onConfirm={handleConfirmStatusToggle}
+        onCancel={handleCancelStatusToggle}
+        confirmText={statusConfirm.currentStatus ? "Deactivate" : "Activate"}
+        confirmButtonColor={statusConfirm.currentStatus ? "bg-orange-600" : "bg-green-600"}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        title="Delete Announcement"
+        message={`Are you sure you want to delete this announcement?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+        confirmText="Delete"
+        confirmButtonColor="bg-red-600"
+      />
+
+    </>
   );
 }

@@ -153,7 +153,7 @@ const setPageSize = (size: number) => {
   };
 
   const deleteOrder = async (id: string): Promise<boolean> => {
-    if (!confirm("Are you sure you want to delete this order?")) return false;
+    // if (!confirm("Are you sure you want to delete this order?")) return false;
     
     setLoading(true);
     try {

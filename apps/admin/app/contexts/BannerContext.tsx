@@ -119,7 +119,7 @@ export function BannerProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteBanner = async (id: string): Promise<boolean> => {
-    if (!confirm("Are you sure you want to delete this banner?")) return false;
+    // if (!confirm("Are you sure you want to delete this banner?")) return false;
     
     setLoading(true);
     try {
