@@ -1,6 +1,7 @@
 'use client';
 
 import { WishlistItem } from '../../types/wishlist';
+import { AnimatePresence } from 'framer-motion';
 import WishlistCard from './WishlistCard';
 import WishlistSkeleton from './WishlistSkeleton';
 
@@ -23,14 +24,16 @@ export default function WishlistGrid({ items, isLoading, theme }: WishlistGridPr
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      {items.map((item, index) => (
-        <WishlistCard 
-          key={item.productId} 
-          item={item} 
-          index={index} 
-          theme={theme} 
-        />
-      ))}
+      <AnimatePresence>
+        {items.map((item, index) => (
+          <WishlistCard 
+            key={item.productId} 
+            item={item} 
+            index={index} 
+            theme={theme} 
+          />
+        ))}
+      </AnimatePresence>
     </div>
   );
 }

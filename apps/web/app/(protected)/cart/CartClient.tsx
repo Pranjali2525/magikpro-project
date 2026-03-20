@@ -59,6 +59,7 @@ export default function CartClient({
   }
 
   const primaryColor = theme?.primary || '#2563eb';
+  const isMagikPro = brand === 'magikpro';
 
   return (
     <motion.div
@@ -88,16 +89,6 @@ export default function CartClient({
               Secure checkout with money-back guarantee
             </p>
           </div>
-          <Link
-            href="/products"
-            className="group inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300"
-          >
-            <ArrowLeft
-              size={16}
-              className="transition-transform group-hover:-translate-x-1"
-            />
-            Continue Shopping
-          </Link>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -126,6 +117,22 @@ export default function CartClient({
                 </motion.div>
               ))}
             </AnimatePresence>
+            <div className="pt-2">
+              <Link
+                href="/products"
+                className={`group inline-flex items-center gap-2 rounded-lg border-2 px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+                  isMagikPro
+                    ? "border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                    : "border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white"
+                }`}
+              >
+                <ArrowLeft
+                  size={16}
+                  className="transition-transform group-hover:-translate-x-1"
+                />
+                Continue Shopping
+              </Link>
+            </div>
           </motion.div>
 
           <motion.div

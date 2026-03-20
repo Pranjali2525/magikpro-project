@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, FormEvent } from 'react';
-import { motion } from 'framer-motion';
-import Tilt from 'react-parallax-tilt';
+import React, { useState, FormEvent, useEffect, useMemo } from 'react';
+import { motion, useMotionValue, useTransform, MotionValue } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import {
   Mail,
@@ -11,8 +10,8 @@ import {
   Lock,
   User,
   Loader2,
+  CheckCircle,
 } from 'lucide-react';
-import { FaGoogle, FaFacebook, FaTwitter } from 'react-icons/fa';
 import { useAuth } from '../../lib/context/AuthContext';
 
 interface Props {
@@ -40,9 +39,31 @@ const levels = [
   { label: 'Strong', color: 'bg-emerald-500' },
 ];
 
+const Bubble = ({ bubble, mouseX, mouseY }: { bubble: any; mouseX: MotionValue; mouseY: MotionValue }) => {
+  const factor = bubble.size / 2;
+  const x = useTransform(mouseX, [0, typeof window !== 'undefined' ? window.innerWidth : 1000], [-factor, factor]);
+  const y = useTransform(mouseY, [0, typeof window !== 'undefined' ? window.innerHeight : 1000], [-factor, factor]);
+
+  return (
+    <motion.div
+      className="absolute rounded-full backdrop-blur-sm border border-white/40 shadow-sm"
+      style={{ 
+        background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), ${bubble.color})`,
+        width: bubble.size, 
+        height: bubble.size,
+        x,
+        y
+      }}
+      initial={{ bottom: "-10%", left: `${bubble.left}%`, scale: 0.5 }}
+      animate={{ bottom: "120%", left: `${bubble.left}%`, scale: [0.5, 1.2, 0.5] }}
+      transition={{ duration: bubble.duration, repeat: Infinity, delay: bubble.delay, ease: "linear" }}
+    />
+  );
+};
+
 export default function SignupForm({
   theme,
-  brand = 'magikpro',
+  brand,
   onToggle,
 }: Props) {
   const router = useRouter();
@@ -57,14 +78,59 @@ export default function SignupForm({
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    const handleMouseMove = (e: MouseEvent) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [mouseX, mouseY]);
+
+  // Memoize random values
+  const juiceBubbles = useMemo(() => {
+    const colors = ['rgba(255, 100, 100, 0.3)', 'rgba(255, 200, 50, 0.3)', 'rgba(100, 255, 100, 0.3)', 'rgba(100, 100, 255, 0.3)', 'rgba(200, 50, 255, 0.3)'];
+    return [...Array(6)].map((_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      size: 30 + Math.random() * 50,
+      duration: 15 + Math.random() * 10,
+      delay: i * 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+  }, []);
+
+  const spiceParticles = useMemo(() => [...Array(30)].map((_, i) => ({
+    id: i,
+    color: ['#D97706', '#059669', '#B45309', '#F59E0B'][Math.floor(Math.random() * 4)],
+    size: Math.random() * 8 + 4,
+    top: Math.random() * 100,
+    left: Math.random() * 100,
+    moveX: Math.random() * 20 - 10,
+    duration: 3 + Math.random() * 5,
+    delay: Math.random() * 2,
+  })), []);
 
   const sky = theme?.background ?? 'linear-gradient(#87CEEB,#e0f2fe)';
 
   /* ================= BRAND BUTTON ================= */
 
- const primaryColor = theme?.primary || "#3B82F6";
+  const safeBrand = brand || theme?.name || 'magikpro';
+  const isMagikPro = safeBrand === 'magikpro';
+
+  const primaryButtonClass = isMagikPro
+    ? 'bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800'
+    : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700';
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email);
+  const passwordsMatch = !form.confirm || form.password === form.confirm;
 
   const strength = getStrength(form.password);
 
@@ -85,12 +151,29 @@ export default function SignupForm({
 
     try {
       await signup(form.name, form.email, form.password);
-      router.push('/login');
+      setLoading(false);
+      setIsSuccess(true);
+      setTimeout(() => {
+        router.push('/login');
+      }, 2000);
     } catch (err: any) {
       alert(err?.message || 'Signup failed');
-    } finally {
       setLoading(false);
     }
+  };
+
+  const formVariants = {
+    hidden: { opacity: 0, scale: 0.95 },
+    visible: { 
+      opacity: 1, 
+      scale: 1,
+      transition: { duration: 0.5, staggerChildren: 0.1, ease: "easeOut" as const }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: { opacity: 1, x: 0 }
   };
 
   /* ================= UI ================= */
@@ -98,28 +181,71 @@ export default function SignupForm({
   return (
     <main className="relative w-screen min-h-screen flex items-center justify-center overflow-hidden">
       {/* BACKGROUND */}
-      <div className="absolute inset-0" style={{ background: sky }} />
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <div className="absolute inset-0" style={{ background: sky }} />
 
-      <img
-        src="https://images.unsplash.com/photo-1502082553048-f009c37129b9"
-        className="absolute top-0 w-full opacity-40 object-cover"
-        alt=""
-      />
+        {/* ANIMATIONS */}
+        {mounted && safeBrand === 'magikpro' && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {/* Juice Bubbles */}
+          {juiceBubbles.map((bubble) => (
+            <Bubble key={bubble.id} bubble={bubble} mouseX={mouseX} mouseY={mouseY} />
+          ))}
+        </div>
+        )}
 
-      <img
-        src="https://images.unsplash.com/photo-1499346030926-9a72daac6c63"
-        className="absolute bottom-0 w-full opacity-70 object-cover"
-        alt=""
-      />
+        {mounted && safeBrand === 'nutrinative' && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {/* Spices Particles */}
+          {spiceParticles.map((particle) => (
+            <motion.div
+              key={particle.id}
+              className="absolute rounded-full"
+              style={{ backgroundColor: particle.color, width: particle.size, height: particle.size, top: `${particle.top}%`, left: `${particle.left}%` }}
+              animate={{ y: [0, -30, 0], x: [0, particle.moveX, 0], rotate: [0, 360], opacity: [0.4, 0.8, 0.4], scale: [1, 1.2, 1] }}
+              transition={{ duration: particle.duration, repeat: Infinity, delay: particle.delay }}
+            />
+          ))}
+        </div>
+        )}
+      </div>
 
-      <Tilt glareEnable glareMaxOpacity={0.35}>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-4xl mx-4 rounded-[44px] p-12 bg-white/70 backdrop-blur-2xl shadow-2xl z-10"
-        >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="w-full max-w-md mx-4 rounded-3xl p-8 bg-white/80 backdrop-blur-2xl shadow-2xl border border-white/60 z-10 relative"
+      >
+        {isSuccess ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center"
+          >
+            <CheckCircle
+              size={70}
+              className="text-green-500 mx-auto mb-6"
+            />
+            <h2 className="text-2xl font-semibold mb-3">
+              Account Created!
+            </h2>
+            <p className="text-gray-600">
+              Redirecting to login...
+            </p>
+          </motion.div>
+        ) : (
+          <>
+          {/* BRAND SPLASH / LOGO */}
+          <motion.div 
+            initial={{ scale: 0 }} animate={{ scale: 1 }} 
+            className="flex justify-center mb-8"
+          >
+            <div className={`w-60 h-16 rounded-2xl flex items-center justify-center text-white text-3xl font-bold shadow-xl bg-gradient-to-tr ${isMagikPro ? 'from-blue-500 to-indigo-600' : 'from-emerald-400 to-teal-600'}`}>
+              {isMagikPro ? 'MAGIKPRO' : 'NUTRINATIVE'}
+            </div>
+          </motion.div>
+
           {/* TOGGLE */}
-          <div className="relative flex bg-gray-200 rounded-2xl p-1 mb-6">
+          <div className="relative flex bg-gray-100/50 p-1 rounded-2xl mb-8 border border-gray-200/50">
             <motion.div
               layout
               animate={{ x: '100%' }}
@@ -128,7 +254,7 @@ export default function SignupForm({
 
             <button
               onClick={onToggle ?? (() => router.push('/login'))}
-              className="w-1/2 py-2 z-10"
+              className="w-1/2 py-2 z-10 text-gray-500 hover:text-gray-700 transition-colors"
             >
               Login
             </button>
@@ -138,13 +264,19 @@ export default function SignupForm({
             </button>
           </div>
 
-          <h2 className="text-3xl text-center font-semibold mb-6">
+          <h2 className="text-3xl text-center font-bold mb-8 text-gray-800 tracking-tight">
             Create Account
           </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-6 w-full">
+          <motion.form 
+            onSubmit={handleSubmit} 
+            className="space-y-5 w-full"
+            variants={formVariants}
+            initial="hidden"
+            animate="visible"
+          >
             {/* NAME */}
-            <div className="relative">
+            <motion.div variants={itemVariants} className="relative">
               <User className="absolute left-4 top-4 text-gray-500" />
               <input
                 placeholder="Full Name"
@@ -152,12 +284,12 @@ export default function SignupForm({
                 onChange={(e) =>
                   setForm({ ...form, name: e.target.value })
                 }
-                className="w-full pl-11 p-3.5 rounded-2xl bg-white/80 border"
+                className="w-full pl-11 p-4 rounded-2xl bg-white/50 border border-gray-200 focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none text-gray-800 placeholder:text-gray-400"
               />
-            </div>
+            </motion.div>
 
             {/* EMAIL */}
-            <div className="relative">
+            <motion.div variants={itemVariants} className="relative">
               <Mail className="absolute left-4 top-4 text-gray-500" />
               <input
                 placeholder="Email"
@@ -165,18 +297,18 @@ export default function SignupForm({
                 onChange={(e) =>
                   setForm({ ...form, email: e.target.value })
                 }
-                className="w-full pl-11 pr-10 p-3.5 rounded-2xl bg-white/80 border"
+                className="w-full pl-11 pr-10 p-4 rounded-2xl bg-white/50 border border-gray-200 focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none text-gray-800 placeholder:text-gray-400"
               />
 
               {form.email && (
                 <div className="absolute right-4 top-4">
-                  {emailValid ? <MailCheck /> : <MailX />}
+                  {emailValid ? <MailCheck className="text-green-500" /> : <MailX className="text-red-500" />}
                 </div>
               )}
-            </div>
+            </motion.div>
 
             {/* PASSWORD */}
-            <div className="relative">
+            <motion.div variants={itemVariants} className="relative">
               <Lock className="absolute left-4 top-4 text-gray-500" />
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -185,17 +317,36 @@ export default function SignupForm({
                 onChange={(e) =>
                   setForm({ ...form, password: e.target.value })
                 }
-                className="w-full pl-11 pr-10 p-3.5 rounded-2xl bg-white/80 border"
+                className="w-full pl-11 pr-10 p-4 rounded-2xl bg-white/50 border border-gray-200 focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none text-gray-800 placeholder:text-gray-400"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-4"
-              />
-            </div>
+                className="absolute right-4 top-4 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+              </button>
+            </motion.div>
+
+            {/* STRENGTH BAR */}
+            {form.password && (
+              <motion.div
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
+                className="w-full"
+              >
+                <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                  <motion.div
+                    animate={{ width: `${(strength + 1) * 20}%` }}
+                    className={`h-full ${strengthLevel.color}`}
+                  />
+                </div>
+                <p className="text-sm mt-1">{strengthLevel.label}</p>
+              </motion.div>
+            )}
 
             {/* CONFIRM PASSWORD */}
-            <div className="relative">
+            <motion.div variants={itemVariants} className="relative">
               <Lock className="absolute left-4 top-4 text-gray-500" />
               <input
                 type="password"
@@ -204,30 +355,24 @@ export default function SignupForm({
                 onChange={(e) =>
                   setForm({ ...form, confirm: e.target.value })
                 }
-                className="w-full pl-11 p-3.5 rounded-2xl bg-white/80 border"
+                className={`w-full pl-11 p-4 rounded-2xl bg-white/50 border focus:bg-white focus:ring-4 transition-all outline-none text-gray-800 placeholder:text-gray-400 ${
+                  passwordsMatch
+                    ? 'border-gray-200 focus:ring-blue-500/10 focus:border-blue-500'
+                    : 'border-red-500 focus:ring-red-500/10 focus:border-red-500'
+                }`}
               />
-            </div>
-
-            {/* STRENGTH BAR */}
-            {form.password && (
-              <div>
-                <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
-                  <motion.div
-                    animate={{ width: `${(strength + 1) * 20}%` }}
-                    className={`h-full ${strengthLevel.color}`}
-                  />
-                </div>
-                <p className="text-sm mt-1">{strengthLevel.label}</p>
-              </div>
-            )}
+              {!passwordsMatch && (
+                <p className="text-red-500 text-xs mt-1 ml-2">Passwords do not match</p>
+              )}
+            </motion.div>
 
             {/* SUBMIT */}
             <motion.button
-  type="submit"
-  whileHover={{ scale: 1.03 }}
-  whileTap={{ scale: 0.96 }}
-  style={{ backgroundColor: primaryColor }}
-  className={`w-full py-4 rounded-2xl text-white shadow-lg`}
+              type="submit"
+              variants={itemVariants}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              className={`w-full py-4 rounded-2xl text-white shadow-lg font-bold tracking-wide ${primaryButtonClass}`}
 >
               {loading ? (
                 <Loader2 className="animate-spin mx-auto" />
@@ -235,25 +380,10 @@ export default function SignupForm({
                 'Create Account'
               )}
             </motion.button>
-
-            {/* SOCIAL */}
-            <div className="flex justify-center gap-6">
-              {[FaGoogle, FaFacebook, FaTwitter].map((Icon, i) => (
-                <motion.button
-                  key={i}
-                  whileHover={{
-                    scale: 1.2,
-                    boxShadow: '0 0 25px rgba(16,185,129,0.7)',
-                  }}
-                  className="p-4 rounded-2xl bg-white/80 border"
-                >
-                  <Icon size={20} />
-                </motion.button>
-              ))}
-            </div>
-          </form>
-        </motion.div>
-      </Tilt>
+          </motion.form>
+          </>
+        )}
+      </motion.div>
     </main>
   );
 }

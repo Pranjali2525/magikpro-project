@@ -2,12 +2,11 @@
 
 import { WishlistItem } from '../../types/wishlist';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingCart, Trash2, Package, AlertCircle, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Heart, ShoppingCart, Trash2, Package, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useWishlistContext } from '../../lib/context/WishlistContext';
 import { useCartContext } from '../../lib/context/CartContext';
-import Image from 'next/image';
 
 interface WishlistCardProps {
   item: WishlistItem;
@@ -27,22 +26,19 @@ export default function WishlistCard({ item, index, theme }: WishlistCardProps) 
     e.stopPropagation();
     setIsRemoving(true);
     await removeFromWishlist(item.productId);
-    setIsRemoving(false);
+    // Component will unmount, no need to reset state
   };
 
   const handleMoveToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (!item.productSnapshot.inStock) return;
     setIsMoving(true);
-    
-    // Move from wishlist
+
     await moveToCart(item.productId);
-    
-    // Add to cart
     await addToCart(item.productId, 1);
-    
-    // The component will likely be unmounted by the parent, but we'll set state just in case.
-    setIsMoving(false);
+
+    // Component will unmount, no need to reset state
   };
 
   const formatDate = (dateString: string) => {
@@ -55,113 +51,92 @@ export default function WishlistCard({ item, index, theme }: WishlistCardProps) 
   };
 
   const primaryColor = isMagikPro ? 'bg-blue-600' : 'bg-emerald-600';
+  const primaryText = isMagikPro ? 'text-blue-600' : 'text-emerald-600';
   const primaryColorHover = isMagikPro ? 'hover:bg-blue-700' : 'hover:bg-emerald-700';
+  const primaryGlow = isMagikPro ? 'hover:shadow-blue-500/20' : 'hover:shadow-emerald-500/20';
 
   return (
     <motion.div
+      layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.1 }}
-      layout
-      className="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100"
+      exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.3 } }}
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:shadow-xl ${primaryGlow} border border-slate-200 curosor-pointer`}
     >
       {/* Product Image */}
-      <Link href={`/products/${item.productSnapshot.slug}`} className="block">
-        <div className="aspect-square overflow-hidden bg-gray-100 relative">
+      <div className="relative aspect-square overflow-hidden bg-slate-100">
+        <Link href={`/products/${item.productSnapshot.slug}`} className="block h-full w-full">
           {item.productSnapshot.image ? (
             <img
               src={item.productSnapshot.image}
               alt={item.productSnapshot.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-in-out"
+              className="h-full w-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Package size={48} className="text-gray-300" />
+            <div className="flex h-full w-full items-center justify-center text-slate-300">
+              <Package size={40} strokeWidth={1.5} />
             </div>
           )}
+        </Link>
 
-          {/* Hover Overlay */}
-          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-          {/* Remove Button on Hover */}
-          <motion.button
-            onClick={handleRemove}
-            disabled={isRemoving}
-            className="absolute top-3 right-3 z-10 p-2 bg-white/80 backdrop-blur-sm rounded-full shadow-md hover:shadow-lg transition-all hover:bg-red-50 opacity-0 group-hover:opacity-100"
-            aria-label="Remove from wishlist"
-          >
-            {isRemoving 
-              ? <Loader2 size={18} className="animate-spin text-gray-600" />
-              : <Trash2 size={18} className="text-gray-600 group-hover:text-red-500 transition-colors" />
-            }
-          </motion.button>
-
-          <div className="absolute bottom-0 left-0 right-0 p-4 bg-linear-to-t from-black/50 to-transparent">
-             <h3 className="font-semibold text-white text-lg leading-tight shadow-black/50 [text-shadow:0_1px_3px_var(--tw-shadow-color)] line-clamp-2">
-                {item.productSnapshot.name}
-             </h3>
+        {/* Out of Stock Overlay */}
+        {!item.productSnapshot.inStock && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60 backdrop-blur-[2px]">
+            <span className="rounded-full bg-slate-900/80 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm">
+              Out of Stock
+            </span>
           </div>
-        </div>
-      </Link>
+        )}
 
-      {/* Product Details */}
-      <div className="p-4">
-        {/* Price */}
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xl font-bold text-gray-900">
-            ₹{item.productSnapshot.price}
-          </span>
-          
-          {/* Stock Status */}
-          <div className={`flex items-center gap-1.5 text-xs font-medium ${item.productSnapshot.inStock ? 'text-green-600' : 'text-red-500'}`}>
-            <span className={`w-2 h-2 rounded-full ${item.productSnapshot.inStock ? 'bg-green-500' : 'bg-red-500'}`}></span>
-            {item.productSnapshot.inStock ? (
-              <span>In Stock</span>
-            ) : (
-              <span>Out of Stock</span>
-            )}
-          </div>
+        {/* Wishlist Heart Badge */}
+        <div className="absolute left-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-red-500 shadow-md backdrop-blur-sm">
+          <Heart size={16} className="fill-current" />
         </div>
 
-        {/* Added Date */}
-        <p className="text-xs text-gray-400 mb-4">
-          Added on {formatDate(item.addedAt)}
-        </p>
+        {/* Remove Button */}
+        <button
+          onClick={handleRemove}
+          disabled={isRemoving || isMoving}
+          className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-slate-500 shadow-md backdrop-blur-sm transition-all hover:scale-110 hover:bg-red-500 hover:text-white disabled:opacity-50"
+          title="Remove from wishlist"
+        >
+          {isRemoving ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+        </button>
 
-        {/* Action Buttons */}
-        <div className="flex items-center space-x-2">
+        {/* Move to Cart Button on Hover */}
+        <div className="absolute inset-x-4 bottom-4 z-20 translate-y-[150%] opacity-0 transition-all duration-300 ease-in-out group-hover:translate-y-0 group-hover:opacity-100">
           <button
             onClick={handleMoveToCart}
             disabled={isMoving || !item.productSnapshot.inStock}
-            className={`w-full py-2.5 px-3 rounded-lg text-sm font-semibold transition-all flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed ${
-              !item.productSnapshot.inStock
-                ? 'bg-gray-100 text-gray-400'
-                : `text-white ${primaryColor} ${primaryColorHover}`
-            }`}
+            className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white shadow-lg transition-all active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-400 ${primaryColor} ${primaryColorHover}`}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={isMoving ? "moving" : "idle"}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="flex items-center justify-center gap-2"
-              >
-                {isMoving ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" />
-                    <span>Moving...</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart size={16} />
-                    <span>Move to Cart</span>
-                  </>
-                )}
-              </motion.span>
-            </AnimatePresence>
+            {isMoving ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : (
+              <ShoppingCart size={18} />
+            )}
+            <span>Move to Cart</span>
           </button>
+        </div>
+      </div>
+
+      {/* Product Details */}
+      <div className="flex flex-1 flex-col p-4">
+        <Link href={`/products/${item.productSnapshot.slug}`} className="block">
+          <h3 className="mb-1 line-clamp-2 font-bold text-slate-800 transition-colors hover:text-blue-600">
+            {item.productSnapshot.name}
+          </h3>
+        </Link>
+        <div className="mt-auto flex items-end justify-between pt-2">
+          <div className="flex flex-col">
+            <span className={`text-xl font-bold ${primaryText}`}>
+              {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(item.productSnapshot.price)}
+            </span>
+            <span className="mt-1 text-xs text-slate-400">
+              Added: {formatDate(item.addedAt)}
+            </span>
+          </div>
         </div>
       </div>
     </motion.div>
