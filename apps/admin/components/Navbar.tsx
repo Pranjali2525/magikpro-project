@@ -9,6 +9,7 @@ import {
   ChevronDown
 } from "lucide-react";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface NavbarProps {
   isSidebarCollapsed: boolean;
@@ -44,9 +45,12 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
   };
 
   return (
-    <nav
-      className={`bg-white/90 backdrop-blur-md fixed top-0 left-0 right-0 z-50 border-b border-gray-100 transition-[margin] duration-500 ease-in-out ${
-        isSidebarCollapsed ? "ml-16" : "ml-64"
+    <motion.nav
+      initial={false}
+      animate={{ marginLeft: isSidebarCollapsed ? 80 : 256 }}
+      transition={{ duration: 0.4, type: "spring", stiffness: 90, damping: 20 }}
+      className={`bg-white fixed top-0 left-0 right-0 z-40 border-b border-gray-100 ${
+        isSidebarCollapsed ? "ml-20" : "ml-64"
       }`}
     >
       <div className="px-6 py-3 flex items-center justify-end gap-4">
@@ -62,7 +66,7 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
           >
             {/* Avatar with Gradient */}
             <div className="relative">
-              <div className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm shadow-lg shadow-blue-200">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm shadow-lg shadow-blue-200">
                 {user?.name ? getInitials(user.name) : "AD"}
               </div>
               <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full ring-2 ring-white"></div>
@@ -85,12 +89,19 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
           </button>
 
           {/* Dropdown Menu */}
-          {isDropdownOpen && (
-            <div className="absolute right-0 mt-3 w-64 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
+          <AnimatePresence>
+            {isDropdownOpen && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+              className="absolute right-0 mt-3 w-64 bg-white rounded-xl shadow-xl shadow-slate-200/50 border border-slate-100 py-2 z-50 origin-top-right"
+            >
               {/* User Info Card */}
               <div className="px-4 py-3 border-b border-gray-100">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm">
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm">
                     {user?.name ? getInitials(user.name) : "AD"}
                   </div>
                   <div className="flex-1">
@@ -150,11 +161,12 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
                 <span className="flex-1 text-left font-medium">Logout</span>
                 {/* <span className="text-xs text-red-400">⌘Q</span> */}
               </button>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 }

@@ -3,6 +3,8 @@
 
 import { Announcement } from "@/types/promo.types";
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { GripVertical, Power, Edit2, Trash2, Calendar, Link as LinkIcon } from "lucide-react";
 import AnnouncementModal from "./AnnouncementModal";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 
@@ -111,6 +113,20 @@ export default function AnnouncementsList({
   };
 
   return (
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <style jsx global>{`
+        @keyframes marquee {
+          from { transform: translateX(0%); }
+          to { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+          animation: marquee 20s linear infinite;
+          display: flex;
+        }
+        .group:hover .animate-marquee {
+          animation-play-state: paused;
+        }
+      `}</style>
     <>
     <div className="bg-white rounded-lg shadow overflow-hidden">
       <div className="p-4 border-b flex justify-between items-center">
@@ -127,107 +143,107 @@ export default function AnnouncementsList({
       </div>
 
       <div className="p-4 space-y-3">
-        {announcements.length === 0 ? (
+        <AnimatePresence mode='popLayout'>
+        {announcements.length === 0 && (
           <div className="text-center py-8 text-gray-500">
             No announcements yet. Click "Add Announcement" to create one.
           </div>
-        ) : (
-          announcements.map((item, index) => (
-            <div
+        )}
+        {announcements.map((item, index) => (
+            <motion.div
+              layout
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
               key={item._id}
               draggable
               onDragStart={() => handleDragStart(index)}
               onDragOver={(e) => handleDragOver(e, index)}
-              className="border rounded-lg p-4 hover:shadow-md transition cursor-move"
-              style={{
-                borderLeftWidth: '4px',
-                borderLeftColor: item.backgroundColor
-              }}
+              className="group/card border rounded-xl p-0 hover:shadow-lg transition-all duration-200 bg-white overflow-hidden cursor-move relative"
             >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-3 mb-2">
-                    <span className="text-sm font-medium text-gray-500">Order: {item.displayOrder}</span>
-                    <span className={`px-2 py-0.5 text-xs rounded-full ${
-                      item.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {item.isActive ? 'Active' : 'Inactive'}
-                    </span>
-                    {item.isMarquee && (
-                      <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded-full">
-                        Marquee
-                      </span>
-                    )}
-                  </div>
-                  
-                  <div 
-                    className="p-3 rounded-lg mb-2"
-                    style={{ 
-                      backgroundColor: item.backgroundColor,
-                      color: item.textColor
-                    }}
-                  >
-                    {item.message}
-                  </div>
-                  
-                  {item.link && (
-                    <a href={item.link} target="_blank" rel="noopener noreferrer" 
-                       className="text-xs text-blue-600 hover:underline">
-                      Link: {item.link}
-                    </a>
-                  )}
-                  
-                  {item.startDate && (
-                    <div className="text-xs text-gray-500 mt-1">
-                      Schedule: {new Date(item.startDate).toLocaleDateString()} - {new Date(item.endDate || '').toLocaleDateString()}
+              {/* Visual Preview Bar */}
+              <div 
+                className="h-12 w-full flex items-center overflow-hidden relative group"
+                style={{ 
+                  backgroundColor: item.backgroundColor,
+                  color: item.textColor
+                }}
+              >
+                 <div className="absolute left-0 top-0 bottom-0 w-8 bg-black/10 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity">
+                    <GripVertical className="w-4 h-4 text-white/70" />
+                 </div>
+
+                 {item.isMarquee ? (
+                    <div className="flex animate-marquee whitespace-nowrap pl-8">
+                      {[1, 2, 3, 4].map(i => (
+                        <span key={i} className="mx-8 font-medium text-sm">{item.message}</span>
+                      ))}
                     </div>
-                  )}
+                 ) : (
+                    <div className="w-full text-center font-medium text-sm px-8 truncate">
+                      {item.message}
+                    </div>
+                 )}
+              </div>
+
+              <div className="p-3 flex items-center justify-between bg-gray-50/50">
+                <div className="flex items-center gap-4 text-sm">
+                   <div className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full ${item.isActive ? 'bg-green-500' : 'bg-gray-300'}`} />
+                      <span className="text-gray-600 font-medium">{item.isActive ? 'Active' : 'Inactive'}</span>
+                   </div>
+                   
+                   {item.startDate && (
+                      <div className="flex items-center gap-1.5 text-gray-500">
+                        <Calendar className="w-3.5 h-3.5" />
+                        <span className="text-xs">
+                          {new Date(item.startDate).toLocaleDateString()}
+                          {item.endDate ? ` - ${new Date(item.endDate).toLocaleDateString()}` : ''}
+                        </span>
+                      </div>
+                   )}
+
+                   {item.link && (
+                      <a href={item.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-blue-600 hover:text-blue-700 hover:underline">
+                         <LinkIcon className="w-3.5 h-3.5" />
+                         <span className="text-xs max-w-[150px] truncate">{item.link}</span>
+                      </a>
+                   )}
                 </div>
 
-                <div className="flex items-center space-x-2 ml-4">
+                <div className="flex items-center gap-1">
                   <button
+                    onClick={() => onToggle(item._id)}
+                    className={`p-2 rounded-lg transition-colors ${
                     onClick={() => handleStatusToggleClick(item._id, item.message, item.isActive)}
                     className={`p-1.5 rounded ${
                       item.isActive 
-                        ? 'text-yellow-600 hover:bg-yellow-50' 
-                        : 'text-green-600 hover:bg-green-50'
+                        ? 'text-green-600 hover:bg-green-100' 
+                        : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600'
                     }`}
                     title={item.isActive ? 'Deactivate' : 'Activate'}
                   >
-                    {item.isActive ? (
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    ) : (
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    )}
+                    <Power className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => onEdit(item)}
-                    className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded"
+                    className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                     title="Edit"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
+                    <Edit2 className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => handleDeleteClick(item._id, item.message)}
-                    className="p-1.5 text-red-600 hover:bg-red-50 rounded"
+                    onClick={() => handleDelete(item._id, item.message)}
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                     title="Delete"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
-            </div>
-          ))
-        )}
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
 
