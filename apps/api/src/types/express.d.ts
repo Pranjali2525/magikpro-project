@@ -12,6 +12,7 @@ declare global {
         id: string;
         role: string;
         brand: string;
+        email: string;
       };
     }
   }

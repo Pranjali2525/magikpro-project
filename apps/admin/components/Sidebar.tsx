@@ -17,24 +17,26 @@ import {
   Menu,
   ChevronLeft,
   LogOut,
+  BarChart3,
 } from "lucide-react";
 
 const menu = [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard },
-    { name: "Brands", href: "/brands", icon: Building2 },
-    { name: "Banners", href: "/banners", icon: BookAIcon },
-    { name: "Products", href: "/products", icon: Package },
-    { name: "Categories", href: "/categories", icon: Tags },
-    { name: "Orders", href: "/orders", icon: ShoppingCart },
-    { name: "Blogs", href: "/blogs", icon: Newspaper },
-    { name: "Leads", href: "/leads", icon: Users },
-    { name: "Users", href: "/users", icon: UserCircle },
-    { name: "Promotions", href: "/promotions", icon: Newspaper },
-    {
-  name: "Inventory",
-  href: "/inventory",
-  icon: Package
-}
+  { name: "Dashboard", href: "/", icon: LayoutDashboard },
+  { name: "Brands", href: "/brands", icon: Building2 },
+  { name: "Banners", href: "/banners", icon: BookAIcon },
+  { name: "Products", href: "/products", icon: Package },
+  { name: "Categories", href: "/categories", icon: Tags },
+  { name: "Orders", href: "/orders", icon: ShoppingCart },
+  { name: "Blogs", href: "/blogs", icon: Newspaper },
+  { name: "Leads", href: "/leads", icon: Users },
+  { name: "Users", href: "/users", icon: UserCircle },
+  { name: "Promotions", href: "/promotions", icon: Newspaper },
+  {
+    name: "Inventory",
+    href: "/inventory",
+    icon: Package
+  },
+  { name: "Reports", href: "/reports", icon: BarChart3 }
 
 ];
 
@@ -73,11 +75,10 @@ function SidebarItem({ item, isActive, isCollapsed, onClick }: SidebarItemProps)
 
       <div className={`relative z-10 flex items-center gap-3.5 px-4 py-3 ${isCollapsed ? 'justify-center w-full px-0' : ''}`}>
         <Icon
-          className={`w-5 h-5 shrink-0 transition-all ${
-            isActive
-              ? "text-white"
-              : "text-slate-400 group-hover:text-blue-600"
-          }`}
+          className={`w-5 h-5 shrink-0 transition-all ${isActive
+            ? "text-white"
+            : "text-slate-400 group-hover:text-blue-600"
+            }`}
           strokeWidth={isActive ? 2.5 : 2}
         />
 
@@ -89,11 +90,10 @@ function SidebarItem({ item, isActive, isCollapsed, onClick }: SidebarItemProps)
               animate={{ opacity: 1, width: "auto" }}
               exit={{ opacity: 0, width: 0 }}
               transition={{ duration: 0.2 }}
-              className={`text-sm font-medium whitespace-nowrap overflow-hidden ${
-                isActive
-                  ? "text-white font-semibold"
-                  : "text-slate-600 group-hover:text-slate-900"
-              }`}
+              className={`text-sm font-medium whitespace-nowrap overflow-hidden ${isActive
+                ? "text-white font-semibold"
+                : "text-slate-600 group-hover:text-slate-900"
+                }`}
             >
               {item.name}
             </motion.span>
