@@ -27,7 +27,14 @@ import { useAuth } from "../../lib/context/AuthContext";
 
 interface NavbarProps {
   brand: string;
-  theme: any;
+  theme: {
+    primary: string;
+    navbar: {
+      text: string;
+      hover: string;
+      border: string;
+    };
+  };
   displayName: string;
 }
 
@@ -125,26 +132,31 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
   const isMagikPro = brand === "magikpro";
   const primaryColor = theme.primary;
   const navbarClasses = theme.navbar;
+  const formatCount = (count: number) => (count > 99 ? "99+" : String(count));
 
   return (
     <>
       <nav
         className={`fixed w-full z-50 transition-all duration-300 ${
-          scrolled ? "bg-white/95 backdrop-blur-md shadow-lg" : "bg-white"
-        } border-b ${navbarClasses.border}`}
+          scrolled
+            ? "bg-white shadow-[0_10px_26px_-20px_rgba(15,23,42,0.45)]"
+            : "bg-white"
+        } border-b border-gray-200`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20">
+          <div className="flex items-center justify-between h-14 md:h-16">
             {/* Logo - Left */}
             <Link
               href="/"
-              className="flex items-center space-x-2 shrink-0 cursor-pointer"
+              className="flex items-center space-x-2 shrink-0 cursor-pointer px-1 py-1"
             >
               {isMagikPro ? (
                 <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="https://nutrinativefoods.com/cdn/shop/collections/1.png?v=1745782262"
                     className="h-10 rounded-3xl"
+                    alt="MagikPro Logo"
                   />
 
                   <span className="text-xl font-bold text-gray-900">
@@ -153,9 +165,11 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                 </>
               ) : (
                 <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="https://nutrinativefoods.com/cdn/shop/files/PNG_-_White.png?v=1745487087&width=600"
                     className="h-10"
+                    alt="NutriNative Logo"
                   />
 
                   <span className="text-xl font-bold text-gray-900">
@@ -167,20 +181,25 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
 
             {/* Desktop Navigation - Hidden on mobile */}
             <div className="hidden md:flex items-center justify-center flex-1">
-              <div className="flex items-center space-x-1">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className={`text-sm font-medium transition-colors duration-200 cursor-pointer px-4 py-2 rounded-md ${
-                      pathname === item.href
-                        ? navbarClasses.active
-                        : `${navbarClasses.text} ${navbarClasses.hover}`
-                    }`}
-                  >
-                    {item.name}
-                  </Link>
-                ))}
+              <div className="flex items-center space-x-6">
+                {navItems.map((item) => {
+                  const isActive = pathname === item.href;
+
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={`relative text-sm font-medium transition-all duration-200 cursor-pointer py-1 after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-full after:origin-left after:bg-current after:transition-transform ${
+                        isActive
+                          ? "after:scale-x-100"
+                          : `${navbarClasses.text} ${navbarClasses.hover} after:scale-x-0 hover:after:scale-x-100`
+                      }`}
+                      style={isActive ? { color: primaryColor } : undefined}
+                    >
+                      {item.name}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
 
@@ -195,31 +214,32 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
               </button> */}
 
               {/* Wishlist */}
-              <Link href="/wishlist">
-                <button
-                  className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
-                >
-                  <Heart size={20} />
-                  {wishlistCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                      {wishlistCount}
-                    </span>
-                  )}
-                </button>
+              <Link
+                href="/wishlist"
+                aria-label="Wishlist"
+                className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
+              >
+                <Heart size={20} />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-semibold rounded-full min-w-4 h-4 px-1 flex items-center justify-center">
+                    {formatCount(wishlistCount)}
+                  </span>
+                )}
               </Link>
 
               {/* Cart */}
               <Link
                 href="/cart"
+                aria-label="Cart"
                 className={`p-2.5 ${navbarClasses.text} ${navbarClasses.hover} rounded-full transition-colors relative`}
               >
                 <ShoppingCart size={20} />
                 {itemCount > 0 && (
                   <span
-                    className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
+                    className="absolute -top-1 -right-1 text-white text-[10px] font-semibold rounded-full min-w-4 h-4 px-1 flex items-center justify-center"
                     style={{ backgroundColor: primaryColor }}
                   >
-                    {itemCount}
+                    {formatCount(itemCount)}
                   </span>
                 )}
               </Link>
@@ -304,22 +324,14 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                   <div className="flex items-center space-x-2">
                     <Link
                       href="/login"
-                      className={`text-sm font-medium ${navbarClasses.text} hover:text-gray-900 px-4 py-2 rounded-md hover:bg-gray-50`}
+                      className={`text-sm font-medium ${navbarClasses.text} hover:text-gray-900 px-2 py-1`}
                     >
                       Sign In
                     </Link>
                     <Link
                       href="/signup"
-                      className="text-sm font-medium px-5 py-2 rounded-full text-white transition-colors shadow-sm"
-                      style={{ backgroundColor: primaryColor }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = isMagikPro
-                          ? "#2563EB"
-                          : "#059669";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = primaryColor;
-                      }}
+                      className="text-sm font-semibold px-2 py-1 transition-colors"
+                      style={{ color: primaryColor }}
                     >
                       Sign Up
                     </Link>
@@ -334,14 +346,17 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
               <Link
                 href="/cart"
                 className={`p-2 ${navbarClasses.text} relative`}
+                aria-label="Cart"
               >
                 <ShoppingCart size={22} />
-                <span
-                  className="absolute -top-1 -right-1 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
-                  style={{ backgroundColor: primaryColor }}
-                >
-                  {itemCount}
-                </span>
+                {itemCount > 0 && (
+                  <span
+                    className="absolute -top-1 -right-1 text-white text-[10px] font-semibold rounded-full min-w-4 h-4 px-1 flex items-center justify-center"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    {formatCount(itemCount)}
+                  </span>
+                )}
               </Link>
 
               {/* Mobile Menu Button */}
@@ -399,7 +414,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="fixed inset-0 bg-black/50 md:hidden z-40"
+                className="fixed inset-0 bg-black/55 backdrop-blur-[2px] md:hidden z-40"
                 onClick={() => setIsOpen(false)}
               />
 
@@ -446,12 +461,12 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                           <Link
                             key={item.name}
                             href={item.href}
-                            className={`flex items-center space-x-3 px-4 py-3.5 rounded-lg text-base font-medium transition-colors ${
+                            className={`flex items-center space-x-3 px-4 py-3.5 text-base font-medium transition-colors border-l-2 ${
                               pathname === item.href
                                 ? isMagikPro
-                                  ? "bg-blue-50 text-blue-600"
-                                  : "bg-emerald-50 text-emerald-600"
-                                : "text-gray-700 hover:bg-gray-50"
+                                  ? "border-blue-600 text-blue-600"
+                                  : "border-emerald-600 text-emerald-600"
+                                : "border-transparent text-gray-700 hover:text-gray-900"
                             }`}
                             onClick={() => setIsOpen(false)}
                           >
@@ -469,7 +484,14 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                           Quick Actions
                         </p>
                         <div className="grid grid-cols-4 gap-2">
-                          <button className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50">
+                          <button
+                            type="button"
+                            className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50"
+                            onClick={() => {
+                              setIsSearchOpen(true);
+                              setIsOpen(false);
+                            }}
+                          >
                             <Search size={22} className="text-gray-600 mb-1" />
                             <span className="text-xs text-gray-600">
                               Search
@@ -477,37 +499,39 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                           </button>
                           <Link
                             href="/wishlist"
-                            className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative"
+                            className="flex flex-col items-center p-3 relative text-gray-600 hover:text-gray-900"
                           >
                             <Heart size={22} className="text-gray-600 mb-1" />
                             <span className="text-xs text-gray-600">
                               Wishlist
                             </span>
                             {wishlistCount > 0 && (
-                              <span className="absolute top-2 right-6 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                                {wishlistCount}
+                              <span className="absolute top-2 right-6 bg-red-500 text-white text-[10px] font-semibold rounded-full min-w-4 h-4 px-1 flex items-center justify-center">
+                                {formatCount(wishlistCount)}
                               </span>
                             )}
                           </Link>
                           <Link
                             href="/cart"
-                            className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50 relative"
+                            className="flex flex-col items-center p-3 relative text-gray-600 hover:text-gray-900"
                           >
                             <ShoppingCart
                               size={22}
                               className="text-gray-600 mb-1"
                             />
                             <span className="text-xs text-gray-600">Cart</span>
-                            <span
-                              className="absolute top-2 right-6 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
-                              style={{ backgroundColor: primaryColor }}
-                            >
-                              {itemCount}
-                            </span>
+                            {itemCount > 0 && (
+                              <span
+                                className="absolute top-2 right-6 text-white text-[10px] font-semibold rounded-full min-w-4 h-4 px-1 flex items-center justify-center"
+                                style={{ backgroundColor: primaryColor }}
+                              >
+                                {formatCount(itemCount)}
+                              </span>
+                            )}
                           </Link>
                           <Link
                             href="/profile"
-                            className="flex flex-col items-center p-3 rounded-lg hover:bg-gray-50"
+                            className="flex flex-col items-center p-3 text-gray-600 hover:text-gray-900"
                             onClick={() => setIsOpen(false)}
                           >
                             <User size={22} className="text-gray-600 mb-1" />
@@ -531,7 +555,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                               <Link
                                 key={item.name}
                                 href={item.href}
-                                className="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-50"
+                                className="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:text-gray-900"
                                 onClick={() => setIsOpen(false)}
                               >
                                 <item.icon
@@ -565,25 +589,16 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
                       <div className="space-y-3">
                         <Link
                           href="/login"
-                          className="block w-full text-center px-4 py-3 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                          className="block w-full text-center px-4 py-3 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
                           onClick={() => setIsOpen(false)}
                         >
                           Sign In to {displayName}
                         </Link>
                         <Link
                           href="/signup"
-                          className="block w-full text-center px-4 py-3 rounded-lg text-sm font-medium text-white transition-colors"
-                          style={{ backgroundColor: primaryColor }}
+                          className="block w-full text-center px-4 py-3 text-sm font-semibold transition-colors"
+                          style={{ color: primaryColor }}
                           onClick={() => setIsOpen(false)}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = isMagikPro
-                              ? "#2563EB"
-                              : "#059669";
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor =
-                              primaryColor;
-                          }}
                         >
                           Join {displayName}
                         </Link>
@@ -599,7 +614,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
 
       {/* Search Bar for Mobile */}
       {isSearchOpen && (
-        <div className="fixed top-16 left-0 right-0 bg-white border-b border-gray-200 p-3 z-40 md:hidden">
+        <div className="fixed top-14 left-0 right-0 bg-white border-b border-gray-200 p-3 z-40 md:hidden">
           <div className="relative">
             <input
               type="text"
@@ -613,7 +628,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
       )}
 
       {/* Spacer */}
-      <div className="h-16 md:h-20"></div>
+      <div className="h-14 md:h-16"></div>
 
       {/* Extra spacer when search is open on mobile */}
       {isSearchOpen && <div className="h-14 md:hidden"></div>}

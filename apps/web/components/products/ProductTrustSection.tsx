@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { promoApi } from "../../lib/api/promos";
-import { ActivePromo } from "../../types/promo";
+import { useState } from "react";
+import { useActivePromos } from "../../lib/hooks/useActivePromos";
+import { buildPromoMarqueeText } from "../../lib/utils/promoMarquee";
 import {
   BadgeCheck,
   Compass,
@@ -20,6 +19,7 @@ import {
   Search,
   Circle,
   ChevronDown,
+  Sparkles,
 } from "lucide-react";
 
 interface ProductTrustSectionProps {
@@ -33,70 +33,9 @@ export default function ProductTrustSection({ brand, theme, imageSrc }: ProductT
   const isNutriNative = brand === "nutrinative";
   const isMagikPro = brand === "magikpro";
   const headingFont = { fontFamily: "\"Fraunces\", \"Georgia\", serif" };
-  const [now, setNow] = useState(() => Date.now());
-  const [activePromos, setActivePromos] = useState<ActivePromo[]>([]);
+  const { activePromos } = useActivePromos(brand);
   const [openFaqIndexes, setOpenFaqIndexes] = useState<number[]>([]);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setNow(Date.now());
-    }, 60000);
-
-    return () => window.clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const fetchActivePromos = async () => {
-      try {
-        const response = await promoApi.getActivePromos(brand);
-        if (response?.success && Array.isArray(response.promos)) {
-          setActivePromos(response.promos);
-        }
-      } catch {
-        setActivePromos([]);
-      }
-    };
-
-    fetchActivePromos();
-
-    const refreshInterval = window.setInterval(fetchActivePromos, 5 * 60 * 1000);
-    return () => window.clearInterval(refreshInterval);
-  }, [brand]);
-
-  const promoMarqueeText = useMemo(() => {
-    const getRemainingLabel = (endDate: string) => {
-      const end = new Date(endDate);
-      const diff = end.getTime() - now;
-
-      if (!Number.isFinite(end.getTime()) || diff <= 0) return "ending soon";
-
-      const totalMinutes = Math.floor(diff / (1000 * 60));
-      const days = Math.floor(totalMinutes / (60 * 24));
-      const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
-
-      if (days > 0) return `ends in ${days} day${days > 1 ? "s" : ""}`;
-      return `ends in ${hours} hour${hours > 1 ? "s" : ""}`;
-    };
-
-    if (activePromos.length === 0) {
-      return "Check active offers in our promotions section for latest savings and shipping deals.";
-    }
-
-    const parts = activePromos.map((promo) => {
-      const discountLabel = promo.discountType === "percentage"
-        ? `${promo.discountValue}% OFF`
-        : `₹${promo.discountValue} OFF`;
-      const minOrderLabel = promo.minOrderValue ? `on orders above ₹${promo.minOrderValue}` : "on eligible orders";
-      const endLabel = getRemainingLabel(promo.endDate);
-      return `${discountLabel} ${minOrderLabel}. Use code ${promo.code}. ${endLabel}.`;
-    });
-
-    return parts.join("  |  ");
-  }, [activePromos, now]);
-
-  const noPromoMessage = isMagikPro
-    ? "No active promos right now. Check back soon for MagikPro offers."
-    : "No active promos right now. Check back soon for fresh Nutri Native offers.";
+  const promoMarqueeText = buildPromoMarqueeText(activePromos);
 
   const quickRecipeItems = isNutriNative
     ? [
@@ -294,7 +233,7 @@ export default function ProductTrustSection({ brand, theme, imageSrc }: ProductT
 
   return (
     <section
-      className="relative mt-14 mb-10 overflow-hidden rounded-[28px] border border-emerald-100/70 text-[color:var(--trust-ink)] shadow-[0_18px_55px_-28px_rgba(15,118,110,0.55)]"
+      className="relative mt-14 mb-10 overflow-hidden rounded-[28px] border border-emerald-100/70 text-(--trust-ink) shadow-[0_18px_55px_-28px_rgba(15,118,110,0.55)]"
       style={{
         backgroundColor: "#f6fbf8",
         backgroundImage: "radial-gradient(circle at 10% 10%, rgba(16,185,129,0.18), transparent 55%), radial-gradient(circle at 85% 15%, rgba(14,165,233,0.18), transparent 55%), linear-gradient(135deg, rgba(236,253,245,0.95), rgba(255,251,235,0.95) 45%, rgba(240,249,255,0.95))",
@@ -302,27 +241,26 @@ export default function ProductTrustSection({ brand, theme, imageSrc }: ProductT
         ["--trust-ink" as any]: "#0f172a",
       }}
     >
-      <div className="border-b border-amber-200/70 bg-white/70 px-6 py-2.5 text-xs font-semibold text-amber-900 backdrop-blur sm:px-8 lg:px-10">
-        {activePromos.length > 0 ? (
-          <div className="relative overflow-hidden" aria-live="polite">
-            <motion.div
-              className="flex min-w-max whitespace-nowrap"
-              animate={{ x: ["0%", "-33.333%"] }}
-              transition={{ duration: 26, ease: "linear", repeat: Infinity }}
-            >
-              {[0, 1, 2].map((item) => (
-                <span key={item} className="mr-10 inline-flex items-center gap-2">
+      {activePromos.length > 0 && (
+        <div
+          className="border-b border-emerald-100/70 bg-white/85 px-6 py-2.5 backdrop-blur sm:px-8 lg:px-10"
+        >
+          <div className="promo-marquee" aria-live="polite">
+            <div className="promo-marquee-track">
+              {[0, 1].map((item) => (
+                <span
+                  key={item}
+                  className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-blue-50 px-4 py-1 text-xs font-semibold text-blue-900 shadow-sm sm:text-sm"
+                  aria-hidden={item === 1}
+                >
+                  <Sparkles size={14} className="text-blue-600" />
                   <span>{promoMarqueeText}</span>
                 </span>
               ))}
-            </motion.div>
+            </div>
           </div>
-        ) : (
-          <p className="text-center text-xs font-semibold text-amber-900">
-            {noPromoMessage}
-          </p>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="border-b border-emerald-100/70 bg-white/85 px-6 py-3.5 backdrop-blur sm:px-8 lg:px-10">
         <div className="flex flex-col gap-2 text-sm md:flex-row md:items-center md:justify-between">

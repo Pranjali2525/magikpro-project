@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 import { Announcement } from '../../types/announcement';
 import { useAnnouncements } from '../../lib/hooks/useAnnouncements';
+import { useActivePromos } from '../../lib/hooks/useActivePromos';
+import { buildPromoMarqueeText } from '../../lib/utils/promoMarquee';
 import Link from 'next/link';
 
 interface AnnouncementBarProps {
@@ -13,8 +15,8 @@ interface AnnouncementBarProps {
 
 export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
   const { announcements, loading, error } = useAnnouncements(brand);
+  const { activePromos } = useActivePromos(brand);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isVisible, setIsVisible] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
@@ -29,61 +31,113 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
     return () => clearInterval(timer);
   }, [announcements, currentIndex, isPaused]);
 
-  if (!isVisible || loading || error || !announcements.length) return null;
+  const promoMarqueeText = buildPromoMarqueeText(activePromos);
+
+  if (activePromos.length > 0) {
+    return (
+      <div
+        className="relative overflow-hidden border-b border-blue-300/40 py-2 shadow-sm"
+        style={{
+          background: 'linear-gradient(90deg, #dbeafe 0%, #bfdbfe 50%, #dbeafe 100%)',
+          color: '#1e3a8a',
+        }}
+      >
+        <div className="promo-marquee" aria-live="polite">
+          <div className="promo-marquee-track">
+            {[0, 1].map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-2 px-4 text-xs font-semibold tracking-wide sm:text-sm"
+                aria-hidden={item === 1}
+              >
+                <Sparkles size={14} className="text-blue-600" />
+                <span>{promoMarqueeText}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) return null;
+
+  if (error || !announcements.length) return null;
 
   const currentAnnouncement = announcements[currentIndex];
+  if (!currentAnnouncement) return null;
+
+  const renderAnnouncementContent = (announcement: Announcement) => (
+    <div className="flex items-center justify-center gap-2 px-6 py-3">
+      <Sparkles className="w-4 h-4 animate-pulse shrink-0 opacity-90" />
+      <span className="text-sm font-medium tracking-wide uppercase text-shadow-sm">
+        {announcement.message}
+      </span>
+      {announcement.link && <ArrowRight className="w-4 h-4 opacity-80" />}
+    </div>
+  );
 
   // If it's a marquee (sliding) announcement
   if (currentAnnouncement?.isMarquee) {
     return (
       <div 
-        className="relative overflow-hidden py-2"
+        className="relative overflow-hidden border-b border-white/10 shadow-lg marquee-wrapper group"
         style={{ 
           backgroundColor: currentAnnouncement.backgroundColor,
           color: currentAnnouncement.textColor
         }}
+        role="alert"
       >
-        <div className="absolute right-2 top-1/2 transform -translate-y-1/2 z-10 flex space-x-1">
-          {/* <button
-            onClick={() => setIsVisible(false)}
-            className="p-1 hover:bg-black/10 rounded-full transition-colors"
-          >
-            <X size={16} />
-          </button> */}
-        </div>
-
-        <div className="marquee-container overflow-hidden whitespace-nowrap">
-          <motion.div
-            className="inline-block whitespace-nowrap"
-            animate={{ x: ['0%', '-100%'] }}
-            transition={{
-              duration: 20,
-              repeat: Infinity,
-              ease: 'linear',
-              repeatType: 'loop'
-            }}
-            onHoverStart={() => setIsPaused(true)}
-            onHoverEnd={() => setIsPaused(false)}
-          >
-            {[...Array(3)].map((_, i) => (
-              <span key={i} className="mx-4">
+        <style dangerouslySetInnerHTML={{__html: `
+          @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+          }
+          .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee 40s linear infinite;
+          }
+          .marquee-wrapper:hover .animate-marquee {
+            animation-play-state: paused;
+          }
+        `}} />
+        
+        <div className="flex animate-marquee py-1">
+          {/* First set of items */}
+          <div className="flex items-center shrink-0">
+            {[...Array(10)].map((_, i) => (
+              <div key={`start-${i}`} className="flex items-center">
                 {currentAnnouncement.link ? (
                   <Link 
                     href={currentAnnouncement.link}
-                    className="hover:underline inline-flex items-center space-x-2"
+                    className="hover:opacity-75 transition-opacity duration-300 block"
                   >
-                    <Sparkles size={16} />
-                    <span>{currentAnnouncement.message}</span>
+                    {renderAnnouncementContent(currentAnnouncement)}
                   </Link>
                 ) : (
-                  <span className="inline-flex items-center space-x-2">
-                    <Sparkles size={16} />
-                    <span>{currentAnnouncement.message}</span>
-                  </span>
+                  renderAnnouncementContent(currentAnnouncement)
                 )}
-              </span>
+              </div>
             ))}
-          </motion.div>
+          </div>
+          {/* Duplicate set for seamless loop */}
+          <div className="flex items-center shrink-0" aria-hidden="true">
+            {[...Array(10)].map((_, i) => (
+              <div key={`end-${i}`} className="flex items-center">
+                {currentAnnouncement.link ? (
+                  <Link 
+                    href={currentAnnouncement.link}
+                    className="hover:opacity-75 transition-opacity duration-300 block"
+                  >
+                    {renderAnnouncementContent(currentAnnouncement)}
+                  </Link>
+                ) : (
+                  renderAnnouncementContent(currentAnnouncement)
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -91,60 +145,56 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
 
   // Static/Sliding announcement
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={currentIndex}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 20 }}
-        className="relative py-2 px-4 text-center"
+    <div 
+        className="relative border-b border-white/10 shadow-lg overflow-hidden transition-colors duration-500 ease-in-out"
         style={{ 
           backgroundColor: currentAnnouncement?.backgroundColor,
           color: currentAnnouncement?.textColor
         }}
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
-      >
-        {currentAnnouncement?.link ? (
-          <Link 
-            href={currentAnnouncement.link}
-            className="hover:underline inline-flex items-center space-x-2"
+        role="alert"
+    >
+      <div className="max-w-7xl mx-auto relative min-h-11 flex items-center justify-center">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentIndex}
+            initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -20, filter: 'blur(10px)' }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="absolute w-full flex justify-center"
           >
-            <Sparkles size={16} />
-            <span>{currentAnnouncement.message}</span>
-          </Link>
-        ) : (
-          <span className="inline-flex items-center space-x-2">
-            <Sparkles size={16} />
-            <span>{currentAnnouncement?.message}</span>
-          </span>
-        )}
+            {currentAnnouncement?.link ? (
+              <Link 
+                href={currentAnnouncement.link}
+                className="hover:opacity-75 transition-opacity duration-300 flex items-center justify-center w-full"
+              >
+                {renderAnnouncementContent(currentAnnouncement)}
+              </Link>
+            ) : (
+               renderAnnouncementContent(currentAnnouncement)
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
-        {/* Navigation dots */}
-        {announcements.length > 1 && (
-          <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 flex space-x-1">
-            {announcements.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setCurrentIndex(idx)}
-                className={`w-1.5 h-1.5 rounded-full transition-all ${
-                  idx === currentIndex 
-                    ? 'bg-white w-4' 
-                    : 'bg-white/50 hover:bg-white/70'
-                }`}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Close button */}
-        {/* <button
-          onClick={() => setIsVisible(false)}
-          className="absolute right-4 top-1/2 transform -translate-y-1/2 p-1 hover:bg-black/10 rounded-full transition-colors"
-        >
-          <X size={16} />
-        </button> */}
-      </motion.div>
-    </AnimatePresence>
+      {announcements.length > 1 && (
+        <div className="absolute bottom-1.5 left-1/2 transform -translate-x-1/2 flex space-x-1.5 z-10">
+          {announcements.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => setCurrentIndex(idx)}
+              className={`h-1 rounded-full transition-all duration-300 ${
+                idx === currentIndex 
+                  ? 'bg-current w-6 opacity-100' 
+                  : 'bg-current w-1.5 opacity-40 hover:opacity-70'
+              }`}
+              aria-label={`Go to announcement ${idx + 1}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

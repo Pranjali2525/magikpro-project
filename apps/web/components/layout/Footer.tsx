@@ -9,19 +9,19 @@ import {
   Twitter,
   Instagram,
   Youtube,
-  Linkedin,
   CreditCard,
   Shield,
   Truck,
   RefreshCw,
   Heart,
-  Package,
   ChevronRight,
 } from "lucide-react";
 
 interface FooterProps {
   brand: string;
-  theme: any;
+  theme: {
+    primary: string;
+  };
   displayName: string;
 }
 
@@ -46,13 +46,22 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
     twitter: isMagikPro ? "https://twitter.com/magikpro" : "https://twitter.com/nutrinative",
     instagram: isMagikPro ? "https://instagram.com/magikpro" : "https://instagram.com/nutrinative",
     youtube: isMagikPro ? "https://youtube.com/magikpro" : "https://youtube.com/nutrinative",
-    linkedin: isMagikPro ? "https://linkedin.com/company/magikpro" : "https://linkedin.com/company/nutrinative",
   };
 
   return (
-    <footer className="bg-white border-t border-gray-200 mt-auto">
+    <footer className="relative mt-auto overflow-hidden border-t border-gray-200 bg-white">
+      <div className="pointer-events-none absolute inset-0">
+        <div
+          className="absolute -left-20 top-0 h-56 w-56 rounded-full blur-3xl"
+          style={{ backgroundColor: `${primaryColor}1A` }}
+        />
+        <div
+          className="absolute -right-24 bottom-0 h-64 w-64 rounded-full blur-3xl"
+          style={{ backgroundColor: `${primaryColor}14` }}
+        />
+      </div>
       {/* Main Footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-5">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand Column */}
           <div className="space-y-4">
@@ -248,7 +257,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
         </div>
 
         {/* Legal Links */}
-        <div className="flex flex-wrap justify-center gap-4 pt-4 text-xs text-gray-400">
+        <div className="flex flex-wrap justify-center gap-4 pt-2 text-xs text-gray-400">
           <Link href="/privacy-policy" className="hover:text-gray-600 transition-colors">
             Privacy Policy
           </Link>
@@ -268,7 +277,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
       </div>
 
       {/* Copyright Bar */}
-      <div className="bg-gray-50 py-4">
+      <div className="relative bg-gray-50/90 py-2.5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-xs text-gray-500">
             Designed with <Heart size={12} className="inline text-red-500 fill-red-500" /> by {displayName} Team

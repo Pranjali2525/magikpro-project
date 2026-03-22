@@ -1,100 +1,212 @@
 "use client";
 
+import { useAuth } from "../app/contexts/AuthContext";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { 
-  LayoutDashboard, 
-  Building2, 
-  Package, 
-  Tags, 
-  ShoppingCart, 
-  Newspaper, 
-  Users, 
-  UserCircle, 
-    BookAIcon,
-        Menu
+import { usePathname, useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  LayoutDashboard,
+  Building2,
+  Package,
+  Tags,
+  ShoppingCart,
+  Newspaper,
+  Users,
+  UserCircle,
+  BookAIcon,
+  Menu,
+  ChevronLeft,
+  LogOut,
+  BarChart3,
+  FileText
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 const menu = [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard },
-    { name: "Brands", href: "/brands", icon: Building2 },
-    { name: "Banners", href: "/banners", icon: BookAIcon },
-    { name: "Products", href: "/products", icon: Package },
-    { name: "Categories", href: "/categories", icon: Tags },
-    { name: "Orders", href: "/orders", icon: ShoppingCart },
-    { name: "Blogs", href: "/blogs", icon: Newspaper },
-    { name: "Leads", href: "/leads", icon: Users },
-    { name: "Users", href: "/users", icon: UserCircle },
-    { name: "Promotions", href: "/promotions", icon: Newspaper }
+  { name: "Dashboard", href: "/", icon: LayoutDashboard },
+  { name: "Brands", href: "/brands", icon: Building2 },
+  { name: "Banners", href: "/banners", icon: BookAIcon },
+  { name: "Stories", href: "/trusted-stories", icon: BookAIcon },
+  { name: "Products", href: "/products", icon: Package },
+  { name: "Categories", href: "/categories", icon: Tags },
+  { name: "Orders", href: "/orders", icon: ShoppingCart },
+  { name: "Blogs", href: "/blogs", icon: Newspaper },
+  { name: "Leads", href: "/leads", icon: Users },
+  { name: "Users", href: "/users", icon: UserCircle },
+  { name: "Promotions", href: "/promotions", icon: Newspaper },
+  {
+  name: "Invoices",
+  href: "/invoices",
+  icon: FileText
+},
+  {
+    name: "Inventory",
+    href: "/inventory",
+    icon: Package
+  },
+  { name: "Reports", href: "/reports", icon: BarChart3 }
+
 ];
 
-interface SidebarProps {
-    isCollapsed: boolean;
-    onToggleCollapse: () => void;
+interface SidebarItemProps {
+  item: {
+    name: string;
+    href: string;
+    icon: LucideIcon;
+  };
+  isActive: boolean;
+  isCollapsed: boolean;
+  onClick: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
 }
 
-export default function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
-    const pathname = usePathname();
+function SidebarItem({ item, isActive, isCollapsed, onClick }: SidebarItemProps) {
+  const Icon = item.icon;
 
-    return (
-        <aside
-            className={`bg-white fixed left-0 top-0 h-screen shadow-[0_0_20px_rgba(0,0,0,0.05)] z-40 transition-[width] duration-500 ease-in-out ${
-                isCollapsed ? "w-16" : "w-64"
+  return (
+    <Link
+      href={item.href}
+      onClick={(e) => onClick(e, item.href)}
+      className={`relative group rounded-2xl flex items-center min-h-12 ${isCollapsed ? 'justify-center' : 'justify-start'}`}
+    >
+      {/* Active Background */}
+      {isActive && (
+        <motion.div
+          layoutId="active-pill"
+          className="absolute inset-0 bg-linear-to-r from-blue-600 to-indigo-600 rounded-2xl"
+          transition={{
+            type: "spring",
+            stiffness: 260,
+            damping: 28,
+          }}
+        />
+      )}
+
+      <div className={`relative z-10 flex items-center gap-3.5 px-4 py-3 ${isCollapsed ? 'justify-center w-full px-0' : ''}`}>
+        <Icon
+          className={`w-5 h-5 shrink-0 transition-all ${isActive
+            ? "text-white"
+            : "text-slate-400 group-hover:text-blue-600"
             }`}
+          strokeWidth={isActive ? 2.5 : 2}
+        />
+
+        {/* Smooth label animation */}
+        <AnimatePresence>
+          {!isCollapsed && (
+            <motion.span
+              initial={{ opacity: 0, width: 0 }}
+              animate={{ opacity: 1, width: "auto" }}
+              exit={{ opacity: 0, width: 0 }}
+              transition={{ duration: 0.2 }}
+              className={`text-sm font-medium whitespace-nowrap overflow-hidden ${isActive
+                ? "text-white font-semibold"
+                : "text-slate-600 group-hover:text-slate-900"
+                }`}
+            >
+              {item.name}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </div>
+    </Link>
+  );
+}
+
+interface SidebarProps {
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
+}
+
+export default function Sidebar({
+  isCollapsed,
+  onToggleCollapse,
+}: SidebarProps) {
+  const { logout } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const handleNavigation = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    e.preventDefault();
+    router.push(href);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+  };
+
+  return (
+    <motion.aside
+      initial={false}
+      animate={{ width: isCollapsed ? 80 : 256 }}
+      transition={{ duration: 0.4, type: "spring", stiffness: 90, damping: 20 }}
+      className="fixed left-0 top-0 h-screen bg-white border-r border-slate-200 shadow-xl z-50 overflow-hidden flex flex-col"
+    >
+      {/* ================= HEADER ================= */}
+      <div className={`flex items-center h-18 shrink-0 transition-all duration-300 ${isCollapsed ? 'justify-center px-0' : 'justify-between px-5'}`}>
+        <AnimatePresence>
+          {!isCollapsed && (
+            <motion.h1
+              initial={{ opacity: 0, width: 0 }}
+              animate={{ opacity: 1, width: "auto" }}
+              exit={{ opacity: 0, width: 0 }}
+              className="text-lg font-bold text-slate-800 tracking-tight whitespace-nowrap overflow-hidden"
+            >
+              Admin<span className="text-blue-600">Panel</span>
+            </motion.h1>
+          )}
+        </AnimatePresence>
+
+        <button
+          onClick={onToggleCollapse}
+          className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition"
         >
-            <div className={`border-b border-gray-100 ${isCollapsed ? "px-2 py-3" : "pl-3 pr-2 py-3"}`}>
-                <div
-                    className={`relative flex items-center ${
-                        isCollapsed ? "justify-center" : "justify-start gap-4"
-                    }`}
-                >
-                    <button
-                        onClick={onToggleCollapse}
-                        className="inline-flex p-1.5 text-gray-600 bg-white hover:bg-blue-50 hover:text-blue-600 rounded-lg border border-transparent hover:border-blue-100 shadow-sm hover:shadow-md transition-all duration-300 ease-out cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-200 active:scale-95"
-                        aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                        title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    >
-                        <Menu className={`w-5 h-5 transition-transform duration-300 ${isCollapsed ? "rotate-0" : "rotate-180"}`} />
-                    </button>
-                    <h1
-                        className={`text-xl font-semibold text-gray-800 whitespace-nowrap overflow-hidden transition-all duration-500 ease-in-out ${
-                            isCollapsed
-                                ? "absolute left-1/2 max-w-0 -translate-x-2 opacity-0"
-                                : "absolute left-1/2 max-w-45 -translate-x-1/2 text-center opacity-100"
-                        }`}
-                    >
-                        Admin<span className="text-blue-600">Panel</span>
-                    </h1>
-                </div>
-                {/* <p className="text-xs text-gray-400 mt-1">Management Dashboard</p> */}
-            </div>
-            <nav className="flex flex-col gap-1 p-2 overflow-y-auto h-[calc(100vh-120px)]">
-                {menu.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = pathname === item.href;
-                    
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            title={isCollapsed ? item.name : undefined}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
-                                isActive 
-                                    ? "bg-linear-to-r from-blue-50 to-indigo-50 text-blue-700" 
-                                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                            } ${isCollapsed ? "justify-center" : ""}`}
-                        >
-                            <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-blue-600" : "text-gray-400 group-hover:text-gray-600"}`} />
-                            {!isCollapsed && (
-                                <span className={`text-sm font-medium ${isActive ? "font-semibold" : ""}`}>{item.name}</span>
-                            )}
-                            {isActive && !isCollapsed && (
-                                <span className="ml-auto w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
-                            )}
-                        </Link>
-                    );
-                })}
-            </nav>
-        </aside>
-    );
+          {isCollapsed ? (
+            <Menu className="w-5 h-5" />
+          ) : (
+            <ChevronLeft className="w-5 h-5" />
+          )}
+        </button>
+      </div>
+
+      {/* ================= NAVIGATION ================= */}
+      <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto overflow-x-hidden">
+        {menu.map((item) => (
+          <SidebarItem
+            key={item.href}
+            item={item}
+            isActive={pathname === item.href}
+            isCollapsed={isCollapsed}
+            onClick={handleNavigation}
+          />
+        ))}
+      </nav>
+
+      {/* ================= FOOTER ================= */}
+      <div className="px-3 pb-4">
+        <button
+          onClick={handleLogout}
+          className={`flex items-center gap-3 w-full p-3 rounded-2xl hover:bg-slate-50 transition group min-h-12 ${isCollapsed ? 'justify-center' : ''}`}
+        >
+          <LogOut className="w-5 h-5 text-slate-400 group-hover:text-red-500 shrink-0" />
+
+          <AnimatePresence>
+            {!isCollapsed && (
+              <motion.span
+                initial={{ opacity: 0, width: 0 }}
+                animate={{ opacity: 1, width: "auto" }}
+                exit={{ opacity: 0, width: 0 }}
+                transition={{ duration: 0.2 }}
+                className="text-sm font-medium text-slate-600 group-hover:text-red-600 whitespace-nowrap overflow-hidden"
+              >
+                Logout
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </button>
+      </div>
+    </motion.aside>
+  );
 }

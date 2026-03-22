@@ -5,10 +5,14 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import ProductCard from '../products/ProductCard';
 import { ProductPreview } from '../../types/product';
+import { ArrowRight } from 'lucide-react';
 
 interface FeaturedProductsProps {
   products: FeaturedProduct[];
-  theme: any;
+  theme: {
+    name: string;
+    primary: string;
+  };
   limit?: number; 
 }
 
@@ -39,25 +43,26 @@ export default function FeaturedProducts({
   }));
 
   return (
-    <section className="py-20 bg-gray-50">
+    <section className="py-16 md:py-20 bg-linear-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">
             Featured <span style={{ color: theme.primary }}>Products</span>
           </h2>
+          
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Discover our most popular and trending products
+            Discover our most popular and trending products loved by customers
           </p>
         </motion.div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {productPreviews.map((product, index) => (
             <ProductCard 
               key={product.id} 
@@ -73,15 +78,16 @@ export default function FeaturedProducts({
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-center mt-12"
+          className="text-center mt-16"
         >
           <Link
             href="/products"
-            className={`inline-flex items-center space-x-2 px-8 py-3 rounded-lg text-white font-semibold transition-all transform hover:scale-105 shadow-lg ${
+            className={`group inline-flex items-center space-x-3 px-8 py-4 rounded-full text-white font-semibold transition-all transform hover:scale-105 hover:shadow-xl ${
               isMagikPro ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'
             }`}
           >
             <span>View All Products</span>
+            <ArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />
           </Link>
         </motion.div>
       </div>
