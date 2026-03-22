@@ -1,3 +1,4 @@
+// components/contact/DistributorForm.tsx
 "use client";
 
 import { useContactForm } from "../../lib/hooks/useContactForm";
@@ -6,6 +7,7 @@ import FormSelect from "../../components/forms/FormSelect";
 import FormTextarea from "../../components/forms/FormTextarea";
 import SuccessModal from "./SuccessModal";
 import { BUSINESS_TYPES } from "../../types/contact";
+import { Leaf, Sparkles } from "lucide-react";
 
 interface DistributorFormProps {
   brandId: string;
@@ -25,6 +27,7 @@ export default function DistributorForm({
     formState: { errors },
   } = form;
   const isMagikPro = theme.name === "magikpro";
+  const brandColor = isMagikPro ? "#2563EB" : "#059669";
 
   const businessTypeOptions = BUSINESS_TYPES.map((type) => ({
     value: type,
@@ -41,6 +44,7 @@ export default function DistributorForm({
             register={register}
             error={errors.name}
             required
+            placeholder="Enter your full name"
           />
 
           <FormInput
@@ -50,6 +54,7 @@ export default function DistributorForm({
             register={register}
             error={errors.email}
             required
+            placeholder="your@email.com"
           />
         </div>
 
@@ -61,6 +66,7 @@ export default function DistributorForm({
             register={register}
             error={errors.phone}
             required
+            placeholder="10-digit mobile number"
           />
 
           <FormInput
@@ -69,6 +75,7 @@ export default function DistributorForm({
             register={register}
             error={errors.businessName}
             required
+            placeholder="Your business name"
           />
         </div>
 
@@ -79,6 +86,7 @@ export default function DistributorForm({
             register={register}
             error={errors.city}
             required
+            placeholder="Your city"
           />
 
           <FormInput
@@ -87,6 +95,7 @@ export default function DistributorForm({
             register={register}
             error={errors.state}
             required
+            placeholder="Your state"
           />
         </div>
 
@@ -105,6 +114,7 @@ export default function DistributorForm({
             name="annualTurnover"
             register={register}
             error={errors.annualTurnover}
+            placeholder="e.g., 10-25 Lakhs"
           />
         </div>
 
@@ -113,7 +123,7 @@ export default function DistributorForm({
           name="existingBrands"
           register={register}
           error={errors.existingBrands}
-          placeholder="e.g., Brand1, Brand2, Brand3"
+          placeholder="e.g., Brand1, Brand2"
         />
 
         <FormTextarea
@@ -122,7 +132,23 @@ export default function DistributorForm({
           register={register}
           error={errors.message}
           rows={3}
+          placeholder="Tell us why you're interested in partnering with us..."
         />
+
+        {/* Natural Promise Note */}
+        <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-100">
+          <div className="flex items-start gap-3">
+            <Leaf size={18} className="text-green-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-gray-800">Our Promise</p>
+              <p className="text-xs text-gray-600 mt-1">
+                As a distributor, you'll be representing products that are 100% natural, 
+                preservative-free, and crafted with care. We support our partners with 
+                training and marketing resources.
+              </p>
+            </div>
+          </div>
+        </div>
 
         {error && (
           <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
@@ -133,19 +159,34 @@ export default function DistributorForm({
         <button
           type="submit"
           disabled={isLoading}
-          className={`w-full py-3 px-6 rounded-lg text-white font-semibold transition-all ${
+          className={`w-full py-4 px-6 rounded-xl text-white font-semibold transition-all transform hover:scale-[1.02] shadow-lg flex items-center justify-center gap-2 ${
             isMagikPro
-              ? "bg-blue-600 hover:bg-blue-700"
-              : "bg-emerald-600 hover:bg-emerald-700"
+              ? "bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600"
+              : "bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600"
           } ${isLoading ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {isLoading ? "Submitting..." : "Submit Enquiry"}
+          {isLoading ? (
+            <>
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span>Submitting...</span>
+            </>
+          ) : (
+            <>
+              <Sparkles size={18} />
+              <span>Submit Enquiry</span>
+              <Leaf size={16} className="opacity-70" />
+            </>
+          )}
         </button>
+
+        <p className="text-xs text-center text-gray-400">
+          We'll review your application and get back to you within 2-3 business days.
+        </p>
       </form>
 
       <SuccessModal
         isOpen={!!success}
-        message={success || ""}
+        message={success || "Thank you for your interest! Our team will contact you soon to discuss partnership opportunities. 🌿"}
         onClose={reset}
         theme={theme}
       />
