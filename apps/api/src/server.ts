@@ -42,7 +42,10 @@ import userAnnouncementRoutes from './routes/userAnnouncement.routes';
 import userSettingsRoutes from './routes/userSiteSettings.routes';
 import userReviewRoutes from './routes/userReview.routes';
 import path from "path";
+import dns from "dns";
 
+
+dns.setServers(["8.8.8.8", "0.0.0.0"]);
 
 dotenv.config();
 
