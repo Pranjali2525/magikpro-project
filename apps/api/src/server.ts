@@ -41,6 +41,7 @@ import userPromoRoutes from "./routes/userPromo.routes";
 import userAnnouncementRoutes from './routes/userAnnouncement.routes';
 import userSettingsRoutes from './routes/userSiteSettings.routes';
 import userReviewRoutes from './routes/userReview.routes';
+import invoiceRoutes from "./routes/invoice.routes";
 import path from "path";
 
 
@@ -110,6 +111,7 @@ app.use('/api/checkout', userCheckoutRoutes);
 app.use('/api/wishlist', userWishlistRoutes);
 app.use('/api/password-reset', userPasswordResetRoutes);
 app.use('/api/home', homeRoutes);
+app.use("/api/invoices", invoiceRoutes);
 app.use('/api/invoice', userOrderInvoiceRoutes);
 app.use('/api/public/categories', userCategoryRoutes);
 app.use('/api/public/announcements', userAnnouncementRoutes);
