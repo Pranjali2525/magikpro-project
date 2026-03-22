@@ -9,9 +9,10 @@ import { Edit, Eye } from "lucide-react";
 interface ProductTableProps {
   products: Product[];
   viewMode: "table" | "grid";
+   onDelete: (id: string) => void;  
 }
 
-export default function ProductTable({ products, viewMode }: ProductTableProps) {
+export default function ProductTable({ products, viewMode, onDelete }: ProductTableProps) {
   const { deleteProduct } = useProducts();
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
@@ -132,7 +133,7 @@ export default function ProductTable({ products, viewMode }: ProductTableProps) 
                     <Edit size={18} />
                   </button>
                   <button
-                    onClick={() => deleteProduct(product._id)}
+                    onClick={() => onDelete(product._id)}
                     className="text-red-600 hover:text-red-900"
                   >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -8,7 +8,8 @@ import CartSummary from "../../../components/cart/CartSummary";
 import EmptyCart from "../../../components/cart/EmptyCart";
 import CartSkeleton from "../../../components/cart/CartSkeleton";
 import Link from "next/link";
-import { ArrowLeft, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ShoppingBag, ShieldCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 
 interface CartClientProps {
@@ -57,46 +58,87 @@ export default function CartClient({
     return <EmptyCart theme={theme} />;
   }
 
+  const primaryColor = theme?.primary || '#2563eb';
+  const isMagikPro = brand === 'magikpro';
+
   return (
-    <div className="min-h-screen bg-gray-50 pt-5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      className="min-h-screen bg-gray-50 py-8 sm:py-12"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
-          <div className="flex items-center space-x-4">
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center">
-              <ShoppingCart className="mr-2" size={24} />
-              My Cart ({cart.totalItems}{" "}
-              {cart.totalItems === 1 ? "item" : "items"})
+        <motion.div
+          variants={{ hidden: { opacity: 0, y: -20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } }}
+          className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 pb-6 border-b border-slate-200"
+        >
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-3 mb-2">
+              <ShoppingBag size={32} className="text-slate-800" strokeWidth={2.5} />
+              Shopping Cart
+              <span
+                className="text-sm font-bold px-3 py-0.5 rounded-full text-white shadow-sm"
+                style={{ backgroundColor: primaryColor }}
+              >
+                {cart.totalItems}
+              </span>
             </h1>
+            <p className="text-sm text-slate-500 flex items-center gap-1.5 font-medium">
+              <ShieldCheck size={16} className="text-emerald-600" />
+              Secure checkout with money-back guarantee
+            </p>
           </div>
-          <Link
-            href="/products"
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors"
+        </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <motion.div
+            className="lg:col-span-8 space-y-4"
+            variants={{
+              visible: { transition: { staggerChildren: 0.07, delayChildren: 0.2 } },
+            }}
           >
-            <ArrowLeft size={18} />
-            <span>Continue Shopping</span>
-          </Link>
+            <AnimatePresence>
+              {items.map((item) => (
+                <motion.div
+                  key={item.productId}
+                  layout
+                  variants={{
+                    hidden: { opacity: 0, y: 20 },
+                    visible: { opacity: 1, y: 0 },
+                    exit: { opacity: 0, x: -50, scale: 0.95, transition: { duration: 0.3 } },
+                  }}
+                  className="origin-left"
+                >
+                  <CartItemComponent
+                    item={item}
+                    theme={theme}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            <div className="pt-2">
+              <Link
+                href="/products"
+                className={`group inline-flex items-center gap-2 rounded-lg border-2 px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+                  isMagikPro
+                    ? "border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                    : "border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white"
+                }`}
+              >
+                <ArrowLeft
+                  size={16}
+                  className="transition-transform group-hover:-translate-x-1"
+                />
+                Continue Shopping
+              </Link>
+            </div>
+          </motion.div>
 
-          {/* Optional: you can put something on the right later (e.g. total summary on desktop) */}
-        </div>
-
-        {/* Cart Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Cart Items */}
-          <div className="lg:col-span-2">
-            <div className="space-y-4">
-  {items.map((item) => (
-    <CartItemComponent
-      key={item.productId}
-      item={item}
-      theme={theme}
-    />
-  ))}
-</div>
-          </div>
-
-          {/* Cart Summary */}
-          <div className="lg:col-span-1">
+          <motion.div
+            className="lg:col-span-4"
+            variants={{ hidden: { opacity: 0, x: 20 }, visible: { opacity: 1, x: 0, transition: { duration: 0.5, delay: 0.4 } } }}
+          >
             <CartSummary
               cart={cart}
               theme={theme}
@@ -106,9 +148,9 @@ export default function CartClient({
               onApplyPromo={handleApplyPromo}
               onRemovePromo={handleRemovePromo}
             />
-          </div>
+          </motion.div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

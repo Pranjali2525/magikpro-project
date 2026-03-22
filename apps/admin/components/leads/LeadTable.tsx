@@ -5,6 +5,8 @@ import { useState } from "react";
 import LeadViewModal from "./LeadViewModal";
 import LeadEditModal from "./LeadEditModal";
 import AddNoteModal from "./AddNoteModal";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
+import ConvertConfirmDialog from "@/components/common/ConvertConfirmDialog";
 
 interface LeadTableProps {
   leads: Lead[];
@@ -12,8 +14,8 @@ interface LeadTableProps {
   onAddNote: (id: string, text: string) => Promise<boolean>;
   onConvert: (id: string) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
-  onUpdate?: () => void; 
-  onImport?: () => void; 
+  onUpdate?: () => void;
+  onImport?: () => void;
 }
 
 export default function LeadTable({
@@ -34,6 +36,26 @@ export default function LeadTable({
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [noteModalOpen, setNoteModalOpen] = useState(false);
 
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    leadId: string;
+    leadName: string;
+  }>({
+    isOpen: false,
+    leadId: "",
+    leadName: "",
+  });
+
+  const [convertConfirm, setConvertConfirm] = useState<{
+    isOpen: boolean;
+    leadId: string;
+    leadName: string;
+  }>({
+    isOpen: false,
+    leadId: "",
+    leadName: "",
+  });
+
   const handleView = (lead: Lead) => {
     setSelectedLead(lead);
     setViewModalOpen(true);
@@ -53,16 +75,50 @@ export default function LeadTable({
     await onStatusUpdate(id, status);
   };
 
-  const handleConvert = async (id: string, name: string) => {
-    if (confirm(`Convert ${name} to customer?`)) {
-      await onConvert(id);
-    }
+  // const handleConvert = async (id: string, name: string) => {
+  //   if (confirm(`Convert ${name} to customer?`)) {
+  //     await onConvert(id);
+  //   }
+  // };
+
+  // const handleDelete = async (id: string, name: string) => {
+  //   if (confirm(`Are you sure you want to delete lead from ${name}?`)) {
+  //     await onDelete(id);
+  //   }
+  // };
+
+  const handleConvertClick = (id: string, name: string) => {
+    setConvertConfirm({
+      isOpen: true,
+      leadId: id,
+      leadName: name,
+    });
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete lead from ${name}?`)) {
-      await onDelete(id);
-    }
+  const handleConfirmConvert = async () => {
+    await onConvert(convertConfirm.leadId);
+    setConvertConfirm({ isOpen: false, leadId: "", leadName: "" });
+  };
+
+  const handleCancelConvert = () => {
+    setConvertConfirm({ isOpen: false, leadId: "", leadName: "" });
+  };
+
+  const handleDeleteClick = (id: string, name: string) => {
+    setDeleteConfirm({
+      isOpen: true,
+      leadId: id,
+      leadName: name,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    await onDelete(deleteConfirm.leadId);
+    setDeleteConfirm({ isOpen: false, leadId: "", leadName: "" });
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirm({ isOpen: false, leadId: "", leadName: "" });
   };
 
   const handleExport = async () => {
@@ -182,15 +238,25 @@ export default function LeadTable({
             </select>
 
             <button
-                onClick={onImport}
-                className="h-10 min-w-36 inline-flex items-center justify-center space-x-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 shadow-xs transition hover:bg-gray-100"
-                title="Import Leads"
+              onClick={onImport}
+              className="h-10 min-w-36 inline-flex items-center justify-center space-x-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 shadow-xs transition hover:bg-gray-100"
+              title="Import Leads"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12" />
-                </svg>
-                <span>Import</span>
-              </button>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12"
+                />
+              </svg>
+              <span>Import</span>
+            </button>
 
             {/* Export Button */}
             <button
@@ -371,7 +437,9 @@ export default function LeadTable({
                       </button>
                       {lead.status !== "converted" && (
                         <button
-                          onClick={() => handleConvert(lead._id, lead.name)}
+                          onClick={() =>
+                            handleConvertClick(lead._id, lead.name)
+                          }
                           className="text-green-600 hover:text-green-900 mr-2"
                           title="Convert to Customer"
                         >
@@ -410,7 +478,7 @@ export default function LeadTable({
                         </svg>
                       </button>
                       <button
-                        onClick={() => handleDelete(lead._id, lead.name)}
+                        onClick={() => handleDeleteClick(lead._id, lead.name)}
                         className="text-red-600 hover:text-red-900"
                         title="Delete"
                       >
@@ -469,6 +537,23 @@ export default function LeadTable({
           />
         </>
       )}
+
+      {/* ✅ Custom Confirm Dialog for Delete */}
+      <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        title="Delete Lead"
+        message={`Are you sure you want to delete lead from "${deleteConfirm.leadName}"?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+      />
+
+      {/* ✅ Custom Confirm Dialog for Convert */}
+      <ConvertConfirmDialog
+        isOpen={convertConfirm.isOpen}
+        leadName={convertConfirm.leadName}
+        onConfirm={handleConfirmConvert}
+        onCancel={handleCancelConvert}
+      />
     </>
   );
 }

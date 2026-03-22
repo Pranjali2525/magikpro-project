@@ -4,6 +4,7 @@ import { Order } from "@/types/order.types";
 import { useState } from "react";
 import OrderStatusBadge from "./OrderStatusBadge";
 import OrderViewModal from "./OrderViewModal";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface OrdersTableProps {
   orders: Order[];
@@ -26,6 +27,16 @@ export default function OrdersTable({
   const [updatingPaymentId, setUpdatingPaymentId] = useState<string | null>(
     null,
   );
+
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    orderId: string;
+    orderNumber: string;
+  }>({
+    isOpen: false,
+    orderId: '',
+    orderNumber: ''
+  });
 
   const handleViewOrder = (order: Order) => {
     setSelectedOrder(order);
@@ -53,6 +64,23 @@ export default function OrdersTable({
     }
   };
 
+  const handleDeleteClick = (orderId: string, orderNumber: string) => {
+    setDeleteConfirm({
+      isOpen: true,
+      orderId,
+      orderNumber
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    await onDelete(deleteConfirm.orderId);
+    setDeleteConfirm({ isOpen: false, orderId: '', orderNumber: '' });
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirm({ isOpen: false, orderId: '', orderNumber: '' });
+  };
+
   // const formatDate = (dateString: string) => {
   //   const date = new Date(dateString);
   //   return date.toLocaleDateString("en-US", {
@@ -64,25 +92,61 @@ export default function OrdersTable({
   //   });
   // };
 
+  const handleGenerateInvoice = async (orderId: string) => {
+    try {
+      const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+      const res = await fetch(
+        `${BASE_URL}/invoices/generate-from-order/${orderId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        console.error("Backend Error:", data);
+        alert(data.message || "Failed to generate invoice");
+        return;
+      }
+
+      // 🔥 PDF open
+      window.open(
+        `${BASE_URL}/invoices/pdf/${data.data._id}`,
+        "_blank"
+      );
+
+    } catch (error) {
+      console.error("Invoice Error:", error);
+      alert("Error generating invoice");
+    }
+  };
   const formatDate = (dateString: string) => {
-  const date = new Date(dateString);
-  const formattedDate = date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric"
-  });
-  const formattedTime = date.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-  
-  return (
-    <>
-      <div>{formattedDate}</div>
-      <div className="text-xs text-gray-500">{formattedTime}</div>
-    </>
-  );
-};
+    const date = new Date(dateString);
+    const formattedDate = date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+    const formattedTime = date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    return (
+      <>
+        <div>{formattedDate}</div>
+        <div className="text-xs text-gray-500">{formattedTime}</div>
+      </>
+    );
+  };
+
+
+
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-IN", {
@@ -283,15 +347,14 @@ export default function OrdersTable({
                                 e.target.value,
                               )
                             }
-                            className={`text-xs font-medium px-2 py-1 rounded-full border-0 ${
-                              order.paymentStatus === "paid"
+                            className={`text-xs font-medium px-2 py-1 rounded-full border-0 ${order.paymentStatus === "paid"
                                 ? "bg-green-100 text-green-800"
                                 : order.paymentStatus === "pending"
                                   ? "bg-yellow-100 text-yellow-800"
                                   : order.paymentStatus === "failed"
                                     ? "bg-red-100 text-red-800"
                                     : "bg-gray-100 text-gray-800"
-                            }`}
+                              }`}
                           >
                             <option value="pending">Pending</option>
                             <option value="paid">Paid</option>
@@ -321,8 +384,7 @@ export default function OrdersTable({
                             onChange={(e) =>
                               handleStatusChange(order._id, e.target.value)
                             }
-                            className={`text-xs font-medium px-2 py-1 rounded-full border-0 ${
-                              order.orderStatus === "delivered"
+                            className={`text-xs font-medium px-2 py-1 rounded-full border-0 ${order.orderStatus === "delivered"
                                 ? "bg-green-100 text-green-800"
                                 : order.orderStatus === "shipped"
                                   ? "bg-blue-100 text-blue-800"
@@ -333,7 +395,7 @@ export default function OrdersTable({
                                       : order.orderStatus === "cancelled"
                                         ? "bg-red-100 text-red-800"
                                         : "bg-gray-100 text-gray-800"
-                            }`}
+                              }`}
                           >
                             <option value="pending">Pending</option>
                             <option value="processing">Processing</option>
@@ -375,7 +437,14 @@ export default function OrdersTable({
                         </svg>
                       </button>
                       <button
-                        onClick={() => onDelete(order._id)}
+                        onClick={() => handleGenerateInvoice(order._id)}
+                        className="text-green-600 hover:text-green-900 mr-3"
+                        title="Generate Invoice"
+                      >
+                        🧾
+                      </button>
+                      <button
+                        onClick={() => handleDeleteClick(order._id, order.orderNumber)}
                         className="text-red-600 hover:text-red-900"
                         title="Delete"
                       >
@@ -409,6 +478,14 @@ export default function OrdersTable({
         onClose={() => setViewModalOpen(false)}
         order={selectedOrder}
         onStatusUpdate={onStatusUpdate}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        title="Delete Order"
+        message={`Are you sure you want to delete order "${deleteConfirm.orderNumber}"?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
       />
     </>
   );

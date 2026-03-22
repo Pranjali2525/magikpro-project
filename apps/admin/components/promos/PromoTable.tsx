@@ -1,9 +1,11 @@
 // components/promos/PromoTable.tsx
 "use client";
 
+import { Power, Edit2, Trash2 } from "lucide-react";
 import { PromoCode } from "@/types/promo.types";
 import { useState } from "react";
 import PromoModal from "./PromoModal";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface PromoTableProps {
   promos: PromoCode[];
@@ -17,10 +19,68 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
 
-  const handleDelete = async (id: string, code: string) => {
-    if (confirm(`Are you sure you want to delete promo code "${code}"?`)) {
-      await onDelete(id);
-    }
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    promoId: string;
+    promoCode: string;
+  }>({
+    isOpen: false,
+    promoId: '',
+    promoCode: ''
+  });
+
+  const [statusConfirm, setStatusConfirm] = useState<{
+    isOpen: boolean;
+    promoId: string;
+    promoCode: string;
+    currentStatus: string;
+  }>({
+    isOpen: false,
+    promoId: '',
+    promoCode: '',
+    currentStatus: ''
+  });
+
+  // const handleDelete = async (id: string, code: string) => {
+  //   if (confirm(`Are you sure you want to delete promo code "${code}"?`)) {
+  //     await onDelete(id);
+  //   }
+  // };
+
+  const handleDeleteClick = (id: string, code: string) => {
+    setDeleteConfirm({
+      isOpen: true,
+      promoId: id,
+      promoCode: code
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    await onDelete(deleteConfirm.promoId);
+    setDeleteConfirm({ isOpen: false, promoId: '', promoCode: '' });
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirm({ isOpen: false, promoId: '', promoCode: '' });
+  };
+
+  // ✅ Add new handlers for Status Toggle
+  const handleStatusToggleClick = (id: string, code: string, currentStatus: string) => {
+    setStatusConfirm({
+      isOpen: true,
+      promoId: id,
+      promoCode: code,
+      currentStatus
+    });
+  };
+
+  const handleConfirmStatusToggle = async () => {
+    await onStatusToggle(statusConfirm.promoId);
+    setStatusConfirm({ isOpen: false, promoId: '', promoCode: '', currentStatus: '' });
+  };
+
+  const handleCancelStatusToggle = () => {
+    setStatusConfirm({ isOpen: false, promoId: '', promoCode: '', currentStatus: '' });
   };
 
   const formatDate = (dateString: string) => {
@@ -53,43 +113,46 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
   });
 
   return (
+    <>
     <div className="bg-white rounded-lg shadow overflow-hidden">
       {/* Filters */}
-      <div className="p-4 border-b space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="p-5 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="relative flex-1">
             <input
               type="text"
               placeholder="Search by code or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
             />
-            <svg className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="expired">Expired</option>
-          </select>
+          <div className="flex items-center gap-4">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors bg-white"
+            >
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="expired">Expired</option>
+            </select>
 
-          <button
-            onClick={onCreate}
-            className="flex items-center justify-center space-x-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Create Promo Code</span>
-          </button>
+            <button
+              onClick={onCreate}
+              className="flex items-center justify-center space-x-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap text-sm font-semibold"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Create Promo</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -148,7 +211,7 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <button
-                      onClick={() => onStatusToggle(promo._id)}
+                      onClick={() => handleStatusToggleClick(promo._id, promo.code, promo.status)}
                       className={`mr-2 p-1 rounded ${
                         promo.status === "active" 
                           ? 'text-yellow-600 hover:bg-yellow-50' 
@@ -177,7 +240,7 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
                       </svg>
                     </button>
                     <button
-                      onClick={() => handleDelete(promo._id, promo.code)}
+                       onClick={() => handleDeleteClick(promo._id, promo.code)}
                       className="text-red-600 hover:text-red-900"
                       title="Delete"
                     >
@@ -193,5 +256,27 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
         </table>
       </div>
     </div>
+
+    <ConfirmDialog
+        isOpen={statusConfirm.isOpen}
+        title={statusConfirm.currentStatus === "active" ? "Deactivate Promo Code" : "Activate Promo Code"}
+        message={`Are you sure you want to ${statusConfirm.currentStatus === "active" ? 'deactivate' : 'activate'} promo code "${statusConfirm.promoCode}"?`}
+        onConfirm={handleConfirmStatusToggle}
+        onCancel={handleCancelStatusToggle}
+        confirmText={statusConfirm.currentStatus === "active" ? "Deactivate" : "Activate"}
+        confirmButtonColor={statusConfirm.currentStatus === "active" ? "bg-orange-600" : "bg-green-600"}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        title="Delete Promo Code"
+        message={`Are you sure you want to delete promo code "${deleteConfirm.promoCode}"?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+        confirmText="Delete"
+        confirmButtonColor="bg-red-600"
+      />
+
+    </>
   );
 }

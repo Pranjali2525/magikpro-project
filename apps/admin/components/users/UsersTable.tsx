@@ -5,6 +5,7 @@ import { User } from "@/types/user.types";
 import { useState } from "react";
 import UserViewModal from "./UserViewModal";
 import UserEditModal from "./UserEditModal";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 interface UsersTableProps {
   users: User[];
@@ -19,6 +20,28 @@ export default function UsersTable({ users, onStatusToggle, onDelete, onUpdate }
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
 
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    userId: string;
+    userName: string;
+  }>({
+    isOpen: false,
+    userId: '',
+    userName: ''
+  });
+
+  const [statusConfirm, setStatusConfirm] = useState<{
+    isOpen: boolean;
+    userId: string;
+    userName: string;
+    currentStatus: boolean;
+  }>({
+    isOpen: false,
+    userId: '',
+    userName: '',
+    currentStatus: false
+  });
+
   const handleViewUser = (user: User) => {
     setSelectedUser(user);
     setViewModalOpen(true);
@@ -29,16 +52,51 @@ export default function UsersTable({ users, onStatusToggle, onDelete, onUpdate }
     setEditModalOpen(true);
   };
 
-  const handleStatusToggle = async (id: string, currentStatus: boolean) => {
-    if (confirm(`Are you sure you want to ${currentStatus ? 'deactivate' : 'activate'} this user?`)) {
-      await onStatusToggle(id);
-    }
+  // const handleStatusToggle = async (id: string, currentStatus: boolean) => {
+  //   if (confirm(`Are you sure you want to ${currentStatus ? 'deactivate' : 'activate'} this user?`)) {
+  //     await onStatusToggle(id);
+  //   }
+  // };
+
+  // const handleDelete = async (id: string, name: string) => {
+  //   if (confirm(`Are you sure you want to delete "${name}"? This action cannot be undone.`)) {
+  //     await onDelete(id);
+  //   }
+  // };
+
+  const handleStatusToggleClick = (id: string, name: string, currentStatus: boolean) => {
+    setStatusConfirm({
+      isOpen: true,
+      userId: id,
+      userName: name,
+      currentStatus
+    });
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete "${name}"? This action cannot be undone.`)) {
-      await onDelete(id);
-    }
+  const handleConfirmStatusToggle = async () => {
+    await onStatusToggle(statusConfirm.userId);
+    setStatusConfirm({ isOpen: false, userId: '', userName: '', currentStatus: false });
+  };
+
+  const handleCancelStatusToggle = () => {
+    setStatusConfirm({ isOpen: false, userId: '', userName: '', currentStatus: false });
+  };
+
+  const handleDeleteClick = (id: string, name: string) => {
+    setDeleteConfirm({
+      isOpen: true,
+      userId: id,
+      userName: name
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    await onDelete(deleteConfirm.userId);
+    setDeleteConfirm({ isOpen: false, userId: '', userName: '' });
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirm({ isOpen: false, userId: '', userName: '' });
   };
 
   const formatDate = (dateString: string) => {
@@ -172,7 +230,7 @@ export default function UsersTable({ users, onStatusToggle, onDelete, onUpdate }
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <button
-                        onClick={() => handleStatusToggle(user._id, user.isActive)}
+                         onClick={() => handleStatusToggleClick(user._id, user.name, user.isActive)}
                         className={`px-2 py-1 text-xs font-medium rounded-full ${
                           user.isActive
                             ? 'bg-green-100 text-green-800 hover:bg-green-200'
@@ -206,7 +264,7 @@ export default function UsersTable({ users, onStatusToggle, onDelete, onUpdate }
                         </svg>
                       </button>
                       <button
-                        onClick={() => handleDelete(user._id, user.name)}
+                         onClick={() => handleDeleteClick(user._id, user.name)}
                         className="text-red-600 hover:text-red-900"
                         title="Delete"
                       >
@@ -243,6 +301,26 @@ export default function UsersTable({ users, onStatusToggle, onDelete, onUpdate }
         onClose={() => setEditModalOpen(false)}
         user={selectedUser}
         onUpdate={onUpdate}
+      />
+
+      <ConfirmDialog
+        isOpen={statusConfirm.isOpen}
+        title={statusConfirm.currentStatus ? "Deactivate User" : "Activate User"}
+        message={`Are you sure you want to ${statusConfirm.currentStatus ? 'deactivate' : 'activate'} "${statusConfirm.userName}"?`}
+        onConfirm={handleConfirmStatusToggle}
+        onCancel={handleCancelStatusToggle}
+        confirmText={statusConfirm.currentStatus ? "Deactivate" : "Activate"}
+        confirmButtonColor={statusConfirm.currentStatus ? "bg-orange-600" : "bg-green-600"}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        title="Delete User"
+        message={`Are you sure you want to delete "${deleteConfirm.userName}"? This action cannot be undone.`}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+        confirmText="Delete"
+        confirmButtonColor="bg-red-600"
       />
     </>
   );
