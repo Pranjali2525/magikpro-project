@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   LogOut,
   BarChart3,
+  FileText
 } from "lucide-react";
 
 const menu = [
@@ -31,6 +32,11 @@ const menu = [
   { name: "Leads", href: "/leads", icon: Users },
   { name: "Users", href: "/users", icon: UserCircle },
   { name: "Promotions", href: "/promotions", icon: Newspaper },
+  {
+  name: "Invoices",
+  href: "/invoices",
+  icon: FileText
+},
   {
     name: "Inventory",
     href: "/inventory",
