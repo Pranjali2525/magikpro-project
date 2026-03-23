@@ -49,8 +49,38 @@ const normalizeMediaType = (value: unknown): "video" | "image" | null => {
   return null;
 };
 
-const isVideoFile = (file: Express.Multer.File | undefined): boolean => {
-  return Boolean(file?.mimetype?.startsWith("video/"));
+const extractGoogleDriveFileId = (url: string): string | null => {
+  const value = url.trim();
+  if (!value) {
+    return null;
+  }
+
+  const filePathMatch = value.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (filePathMatch?.[1]) {
+    return filePathMatch[1];
+  }
+
+  const urlMatch = value.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (urlMatch?.[1]) {
+    return urlMatch[1];
+  }
+
+  return null;
+};
+
+const normalizeMediaUrl = (url: string, mediaType: "video" | "image"): string => {
+  const trimmed = url.trim();
+  if (!trimmed || mediaType !== "video") {
+    return trimmed;
+  }
+
+  const driveId = extractGoogleDriveFileId(trimmed);
+  if (!driveId) {
+    return trimmed;
+  }
+
+  // Use Drive preview endpoint so frontends can embed and play shared videos.
+  return `https://drive.google.com/file/d/${driveId}/preview`;
 };
 
 export const getAdminTrustedStories = async (req: Request, res: Response) => {
@@ -91,13 +121,6 @@ export const createTrustedStory = async (req: Request, res: Response) => {
       });
     }
 
-    if (isVideoFile(uploadedFile)) {
-      return res.status(400).json({
-        status: "error",
-        message: "Direct video upload is not allowed. Please provide a video URL.",
-      });
-    }
-
     if (!mongoose.Types.ObjectId.isValid(normalizedBrandId)) {
       return res.status(400).json({ status: "error", message: "Invalid brand ID" });
     }
@@ -111,7 +134,7 @@ export const createTrustedStory = async (req: Request, res: Response) => {
     const finalMediaType = requestedMediaType || resolveMediaType(uploadedFile, toSingleString(mediaType));
     const uploadedMediaUrl = getUploadedMediaUrl(req);
     const providedMediaUrl = toSingleString(mediaUrl).trim();
-    const finalMediaUrl = finalMediaType === "video" ? providedMediaUrl : uploadedMediaUrl || providedMediaUrl;
+    const finalMediaUrl = normalizeMediaUrl(uploadedMediaUrl || providedMediaUrl, finalMediaType);
 
     if (!finalMediaUrl) {
       return res.status(400).json({ status: "error", message: "media file or mediaUrl is required" });
@@ -157,13 +180,6 @@ export const updateTrustedStory = async (req: Request, res: Response) => {
     const normalizedBrandId = toSingleString(brandId);
     const requestedMediaType = normalizeMediaType(mediaType);
 
-    if (isVideoFile(uploadedFile)) {
-      return res.status(400).json({
-        status: "error",
-        message: "Direct video upload is not allowed. Please provide a video URL.",
-      });
-    }
-
     if (normalizedBrandId && !mongoose.Types.ObjectId.isValid(normalizedBrandId)) {
       return res.status(400).json({ status: "error", message: "Invalid brand ID" });
     }
@@ -171,13 +187,13 @@ export const updateTrustedStory = async (req: Request, res: Response) => {
     const uploadedMediaUrl = getUploadedMediaUrl(req);
     const providedMediaUrl = toSingleString(mediaUrl).trim();
     const nextMediaType = requestedMediaType || resolveMediaType(uploadedFile, existing.mediaType);
-    const finalMediaUrl =
-      nextMediaType === "video"
-        ? providedMediaUrl || existing.mediaUrl
-        : uploadedMediaUrl || providedMediaUrl || existing.mediaUrl;
+    const finalMediaUrl = normalizeMediaUrl(
+      uploadedMediaUrl || providedMediaUrl || existing.mediaUrl,
+      nextMediaType
+    );
 
     if (!finalMediaUrl) {
-      return res.status(400).json({ status: "error", message: "mediaUrl is required" });
+      return res.status(400).json({ status: "error", message: "media file or mediaUrl is required" });
     }
 
     const updates: Record<string, unknown> = {

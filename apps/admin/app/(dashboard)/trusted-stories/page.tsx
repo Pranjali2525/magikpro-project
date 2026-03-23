@@ -19,6 +19,25 @@ const initialForm: TrustedStoryFormData = {
   mediaUrl: "",
 };
 
+const extractGoogleDriveFileId = (url: string): string | null => {
+  const value = url.trim();
+  if (!value) return null;
+
+  const filePathMatch = value.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (filePathMatch?.[1]) return filePathMatch[1];
+
+  const queryMatch = value.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (queryMatch?.[1]) return queryMatch[1];
+
+  return null;
+};
+
+const getGoogleDrivePreviewUrl = (url: string): string | null => {
+  const id = extractGoogleDriveFileId(url);
+  if (!id) return null;
+  return `https://drive.google.com/file/d/${id}/preview`;
+};
+
 function TrustedStoriesContent() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
@@ -132,18 +151,8 @@ function TrustedStoriesContent() {
       return;
     }
 
-    if (form.mediaType === "video" && !form.mediaUrl?.trim()) {
-      setError("Video URL is required. Direct video upload is disabled.");
-      return;
-    }
-
-    if (form.mediaType === "image" && !file && !form.mediaUrl?.trim()) {
-      setError("Upload image or provide an image URL");
-      return;
-    }
-
-    if (form.mediaType === "video" && file) {
-      setError("Direct video upload is disabled. Please use a video URL.");
+    if (!file && !form.mediaUrl?.trim()) {
+      setError("Upload media file or provide a media URL");
       return;
     }
 
@@ -198,7 +207,7 @@ function TrustedStoriesContent() {
           <div>
             <h1 className="text-2xl font-semibold text-gray-800">Stories</h1>
             <p className="mt-1 text-sm text-gray-600">
-              Add customer story media. Videos must be provided via URL; images can be uploaded or linked.
+              Add customer story media. You can upload a file or provide a media URL.
             </p>
           </div>
           <button
@@ -262,7 +271,24 @@ function TrustedStoriesContent() {
                       <td className="px-4 py-3">
                         <div className="h-20 w-36 overflow-hidden rounded-lg border bg-black/80">
                           {story.mediaType === "video" ? (
-                            <video src={story.mediaUrl} className="h-full w-full object-cover" preload="metadata" muted />
+                            (() => {
+                              const drivePreviewUrl = getGoogleDrivePreviewUrl(story.mediaUrl);
+                              if (drivePreviewUrl) {
+                                return (
+                                  <iframe
+                                    src={drivePreviewUrl}
+                                    className="h-full w-full"
+                                    title={`Story preview ${story.customerName}`}
+                                    allow="autoplay; encrypted-media; picture-in-picture"
+                                    allowFullScreen
+                                  />
+                                );
+                              }
+
+                              return (
+                                <video src={story.mediaUrl} className="h-full w-full object-cover" preload="metadata" muted />
+                              );
+                            })()
                           ) : (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={story.mediaUrl} alt={story.customerName} className="h-full w-full object-cover" />
@@ -341,13 +367,9 @@ function TrustedStoriesContent() {
                   <label className="mb-1 block text-sm font-medium text-gray-700">Media Type</label>
                   <select
                     value={form.mediaType}
-                    onChange={(event) => {
-                      const nextType = event.target.value as "video" | "image";
-                      setForm((prev) => ({ ...prev, mediaType: nextType }));
-                      if (nextType === "video") {
-                        setFile(null);
-                      }
-                    }}
+                    onChange={(event) =>
+                      setForm((prev) => ({ ...prev, mediaType: event.target.value as "video" | "image" }))
+                    }
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
                   >
                     <option value="video">Video</option>
@@ -394,18 +416,13 @@ function TrustedStoriesContent() {
                   <input
                     type="file"
                     accept={form.mediaType === "video" ? "video/*" : "image/jpeg,image/jpg,image/png,image/webp"}
-                    disabled={form.mediaType === "video"}
                     onChange={(event) => {
                       const selectedFile = event.target.files?.[0] || null;
                       setFile(selectedFile);
                     }}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 disabled:cursor-not-allowed disabled:bg-gray-100"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2"
                   />
-                  <p className="mt-1 text-xs text-gray-500">
-                    {form.mediaType === "video"
-                      ? "Direct video upload is disabled. Use Media URL for videos."
-                      : "Works like product image upload."}
-                  </p>
+                  <p className="mt-1 text-xs text-gray-500">Optional. You can also use media URL.</p>
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">Or Media URL</label>
@@ -451,7 +468,22 @@ function TrustedStoriesContent() {
                   <label className="mb-2 block text-sm font-medium text-gray-700">Preview</label>
                   <div className="w-full max-w-md overflow-hidden rounded-lg border bg-black/80">
                     {form.mediaType === "video" ? (
-                      <video src={previewUrl} controls className="aspect-video w-full object-cover" />
+                      (() => {
+                        const drivePreviewUrl = getGoogleDrivePreviewUrl(previewUrl);
+                        if (drivePreviewUrl) {
+                          return (
+                            <iframe
+                              src={drivePreviewUrl}
+                              className="aspect-video w-full"
+                              title="Preview"
+                              allow="autoplay; encrypted-media; picture-in-picture"
+                              allowFullScreen
+                            />
+                          );
+                        }
+
+                        return <video src={previewUrl} controls className="aspect-video w-full object-cover" />;
+                      })()
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={previewUrl} alt="Preview" className="aspect-video w-full object-cover" />

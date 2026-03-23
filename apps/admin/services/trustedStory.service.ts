@@ -99,7 +99,7 @@ export const trustedStoryService = {
       payload.append("mediaUrl", mediaUrl);
     }
 
-    if (file && data.mediaType === "image") {
+    if (file) {
       payload.append("media", file);
     }
 

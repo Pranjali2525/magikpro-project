@@ -33,6 +33,25 @@ interface TrustedStoriesResponse {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+const extractGoogleDriveFileId = (url: string): string | null => {
+  const value = url.trim();
+  if (!value) return null;
+
+  const filePathMatch = value.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (filePathMatch?.[1]) return filePathMatch[1];
+
+  const queryMatch = value.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (queryMatch?.[1]) return queryMatch[1];
+
+  return null;
+};
+
+const getGoogleDrivePreviewUrl = (url: string): string | null => {
+  const id = extractGoogleDriveFileId(url);
+  if (!id) return null;
+  return `https://drive.google.com/file/d/${id}/preview`;
+};
+
 export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerVideosProps) {
   const brandTitle = brand === 'magikpro' ? 'MagikPro' : 'Nutri Native';
   const [stories, setStories] = useState<VideoItem[]>([]);
@@ -153,15 +172,31 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                     className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-950 shadow-sm"
                   >
                     <div className="relative aspect-9/16 w-full overflow-hidden">
-                      {item.mediaType === 'video' ? (
-                        <video
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                          src={item.mediaUrl}
-                          controls
-                          preload="metadata"
-                          playsInline
-                        />
-                      ) : (
+                      {item.mediaType === 'video' ? (() => {
+                        const drivePreviewUrl = getGoogleDrivePreviewUrl(item.mediaUrl);
+
+                        if (drivePreviewUrl) {
+                          return (
+                            <iframe
+                              className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
+                              src={drivePreviewUrl}
+                              title={`Customer story from ${item.customerName}`}
+                              allow="autoplay; encrypted-media; picture-in-picture"
+                              allowFullScreen
+                            />
+                          );
+                        }
+
+                        return (
+                          <video
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            src={item.mediaUrl}
+                            controls
+                            preload="metadata"
+                            playsInline
+                          />
+                        );
+                      })() : (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
