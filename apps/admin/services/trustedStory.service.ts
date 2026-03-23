@@ -94,9 +94,8 @@ export const trustedStoryService = {
     payload.append("displayOrder", String(data.displayOrder ?? 0));
     payload.append("active", String(data.active ?? true));
 
-    const mediaUrl = (data.mediaUrl || "").trim();
-    if (mediaUrl) {
-      payload.append("mediaUrl", mediaUrl);
+    if (data.mediaUrl) {
+      payload.append("mediaUrl", data.mediaUrl);
     }
 
     if (file) {

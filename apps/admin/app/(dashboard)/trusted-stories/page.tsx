@@ -19,51 +19,6 @@ const initialForm: TrustedStoryFormData = {
   mediaUrl: "",
 };
 
-const extractGoogleDriveFileId = (url: string): string | null => {
-  const value = url.trim();
-  if (!value) return null;
-
-  const filePathMatch = value.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (filePathMatch?.[1]) return filePathMatch[1];
-
-  const queryMatch = value.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (queryMatch?.[1]) return queryMatch[1];
-
-  return null;
-};
-
-const getGoogleDrivePreviewUrl = (url: string): string | null => {
-  const id = extractGoogleDriveFileId(url);
-  if (!id) return null;
-  return `https://drive.google.com/file/d/${id}/preview`;
-};
-
-const extractYouTubeVideoId = (url: string): string | null => {
-  const value = url.trim();
-  if (!value) return null;
-
-  const shortMatch = value.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
-  if (shortMatch?.[1]) return shortMatch[1];
-
-  const watchMatch = value.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
-  if (watchMatch?.[1]) return watchMatch[1];
-
-  const embedMatch = value.match(/youtube\.com\/(embed|shorts)\/([a-zA-Z0-9_-]{6,})/);
-  if (embedMatch?.[2]) return embedMatch[2];
-
-  return null;
-};
-
-const getYouTubeEmbedUrl = (url: string): string | null => {
-  const id = extractYouTubeVideoId(url);
-  if (!id) return null;
-  return `https://www.youtube.com/embed/${id}`;
-};
-
-const getEmbeddableVideoUrl = (url: string): string | null => {
-  return getGoogleDrivePreviewUrl(url) || getYouTubeEmbedUrl(url);
-};
-
 function TrustedStoriesContent() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
@@ -178,7 +133,7 @@ function TrustedStoriesContent() {
     }
 
     if (!file && !form.mediaUrl?.trim()) {
-      setError("Upload media file or provide a media URL");
+      setError("Upload media or provide a media URL");
       return;
     }
 
@@ -233,7 +188,7 @@ function TrustedStoriesContent() {
           <div>
             <h1 className="text-2xl font-semibold text-gray-800">Stories</h1>
             <p className="mt-1 text-sm text-gray-600">
-              Add customer story media. You can upload a file or provide a media URL.
+              Upload customer story videos or images and manage them in real time.
             </p>
           </div>
           <button
@@ -295,29 +250,12 @@ function TrustedStoriesContent() {
                   {stories.map((story) => (
                     <tr key={story._id}>
                       <td className="px-4 py-3">
-                        <div className="w-48 overflow-hidden rounded-lg border bg-black">
+                        <div className="h-20 w-36 overflow-hidden rounded-lg border bg-black/80">
                           {story.mediaType === "video" ? (
-                            (() => {
-                              const embeddableUrl = getEmbeddableVideoUrl(story.mediaUrl);
-                              if (embeddableUrl) {
-                                return (
-                                  <iframe
-                                    src={embeddableUrl}
-                                    className="aspect-video w-full"
-                                    title={`Story preview ${story.customerName}`}
-                                    allow="autoplay; encrypted-media; picture-in-picture"
-                                    allowFullScreen
-                                  />
-                                );
-                              }
-
-                              return (
-                                <video src={story.mediaUrl} className="aspect-video w-full object-contain" preload="metadata" controls />
-                              );
-                            })()
+                            <video src={story.mediaUrl} className="h-full w-full object-cover" preload="metadata" muted />
                           ) : (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={story.mediaUrl} alt={story.customerName} className="aspect-video w-full object-contain" />
+                            <img src={story.mediaUrl} alt={story.customerName} className="h-full w-full object-cover" />
                           )}
                         </div>
                       </td>
@@ -448,7 +386,7 @@ function TrustedStoriesContent() {
                     }}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
                   />
-                  <p className="mt-1 text-xs text-gray-500">Optional. You can also use media URL.</p>
+                  <p className="mt-1 text-xs text-gray-500">Works like product image upload.</p>
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">Or Media URL</label>
@@ -457,11 +395,7 @@ function TrustedStoriesContent() {
                     value={form.mediaUrl}
                     onChange={(event) => setForm((prev) => ({ ...prev, mediaUrl: event.target.value }))}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
-                    placeholder={
-                      form.mediaType === "video"
-                        ? "https://example.com/story.mp4"
-                        : "https://example.com/story-image.webp"
-                    }
+                    placeholder="https://example.com/story.mp4"
                   />
                 </div>
               </div>
@@ -492,27 +426,12 @@ function TrustedStoriesContent() {
               {previewUrl && (
                 <div>
                   <label className="mb-2 block text-sm font-medium text-gray-700">Preview</label>
-                  <div className="w-full max-w-2xl overflow-hidden rounded-lg border bg-black">
+                  <div className="w-full max-w-md overflow-hidden rounded-lg border bg-black/80">
                     {form.mediaType === "video" ? (
-                      (() => {
-                        const embeddableUrl = getEmbeddableVideoUrl(previewUrl);
-                        if (embeddableUrl) {
-                          return (
-                            <iframe
-                              src={embeddableUrl}
-                              className="aspect-video w-full"
-                              title="Preview"
-                              allow="autoplay; encrypted-media; picture-in-picture"
-                              allowFullScreen
-                            />
-                          );
-                        }
-
-                        return <video src={previewUrl} controls className="aspect-video w-full object-contain" />;
-                      })()
+                      <video src={previewUrl} controls className="aspect-video w-full object-cover" />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={previewUrl} alt="Preview" className="aspect-video w-full object-contain" />
+                      <img src={previewUrl} alt="Preview" className="aspect-video w-full object-cover" />
                     )}
                   </div>
                 </div>
