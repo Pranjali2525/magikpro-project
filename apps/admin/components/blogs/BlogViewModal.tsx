@@ -1,6 +1,8 @@
 "use client";
 
 import { Blog } from "@/types/blog.types";
+import { motion } from "framer-motion";
+import { X, Calendar, Globe, Clock, Tag } from "lucide-react";
 
 interface BlogViewModalProps {
   isOpen: boolean;
@@ -26,102 +28,127 @@ export default function BlogViewModal({ isOpen, onClose, blog }: BlogViewModalPr
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/50 bg-opacity-50 transition-opacity"
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
+        >
           {/* Header */}
-          <div className="sticky top-0 bg-white flex items-center justify-between p-4 border-b z-10">
-            <h2 className="text-xl font-semibold text-gray-800">Blog Details</h2>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+          <div className="relative bg-linear-to-r from-blue-600 to-indigo-600 p-6 sm:p-8 shrink-0">
+            <div className="flex items-start justify-between relative z-10">
+              <div className="text-white flex-1 mr-4">
+                <div className="flex items-center gap-2 mb-3">
+                  {blog.brandId?.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={blog.brandId.logo} alt={blog.brandId.name} className="w-6 h-6 rounded-full ring-2 ring-white/20 object-cover" />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">{blog.brandId?.name?.charAt(0)}</div>
+                  )}
+                  <span className="text-xs font-bold uppercase tracking-wider bg-white/10 px-2 py-0.5 rounded-full border border-white/10">{blog.brandId?.name}</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-bold leading-tight">{blog.title}</h2>
+                <div className="flex items-center gap-4 mt-3 text-blue-100 text-sm font-medium">
+                  <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> Published {formatDate(blog.createdAt)}</span>
+                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> Updated {formatDate(blog.updatedAt)}</span>
+                </div>
+              </div>
+              <button
+                onClick={onClose}
+                className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors backdrop-blur-md shrink-0"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            {/* Decorative background circle */}
+            <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white/10 rounded-full blur-2xl" />
           </div>
 
           {/* Content */}
-          <div className="p-6">
+          <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800">
             {/* Featured Image */}
             {primaryImage && (
-              <div className="mb-6 rounded-lg overflow-hidden">
+              <div className="mb-8 rounded-xl overflow-hidden shadow-lg border border-slate-100 dark:border-slate-800">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={primaryImage}
                   alt={blog.title}
-                  className="w-full max-h-96 object-cover"
+                  className="w-full max-h-[400px] object-cover"
                 />
               </div>
             )}
 
-            {/* Meta Info */}
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-2">
-                {blog.brandId?.logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img 
-                    src={blog.brandId.logo} 
-                    alt={blog.brandId.name}
-                    className="w-6 h-6 rounded-full"
-                  />
-                ) : (
-                  <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-600">
-                    {blog.brandId?.name?.charAt(0)}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Main Content */}
+              <div className="lg:col-span-2">
+                <div className="prose prose-slate dark:prose-invert max-w-none">
+                  <div dangerouslySetInnerHTML={{ __html: blog.content }} />
+                </div>
+              </div>
+
+              {/* Sidebar */}
+              <div className="space-y-6">
+                {/* SEO Card */}
+                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700/50 p-5">
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-green-500" />
+                    SEO Metadata
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">SEO Title</label>
+                      <p className="text-sm text-slate-700 dark:text-slate-300 font-medium">{blog.seo?.title || "Not set"}</p>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Description</label>
+                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{blog.seo?.description || "Not set"}</p>
+                    </div>
                   </div>
-                )}
-                <span className="font-medium text-gray-700">{blog.brandId?.name}</span>
+                </div>
+
+                {/* Additional Info */}
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm">
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+                    <Tag className="w-4 h-4 text-blue-500" />
+                    Details
+                  </h3>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Slug</label>
+                      <code className="text-xs bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-600 dark:text-slate-300 block w-full truncate border border-slate-200 dark:border-slate-700">
+                        {blog.slug}
+                      </code>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ID</label>
+                      <code className="text-xs text-slate-400 font-mono">
+                        {blog._id}
+                      </code>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="text-sm text-gray-500">
-                Published: {formatDate(blog.createdAt)}
-              </div>
-            </div>
-
-            {/* Title */}
-            <h1 className="text-3xl font-bold text-gray-800 mb-4">{blog.title}</h1>
-
-            {/* Content */}
-            <div 
-              className="prose max-w-none"
-              dangerouslySetInnerHTML={{ __html: blog.content }}
-            />
-
-            {/* SEO Info */}
-            {(blog.seo?.title || blog.seo?.description) && (
-              <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-                <h3 className="font-medium text-gray-700 mb-2">SEO Information</h3>
-                {blog.seo?.title && (
-                  <p className="text-sm mb-1"><span className="font-medium">Title:</span> {blog.seo.title}</p>
-                )}
-                {blog.seo?.description && (
-                  <p className="text-sm"><span className="font-medium">Description:</span> {blog.seo.description}</p>
-                )}
-              </div>
-            )}
-
-            {/* Footer Meta */}
-            <div className="mt-6 pt-4 border-t text-sm text-gray-500">
-              <p>Slug: {blog.slug}</p>
-              <p>Last updated: {formatDate(blog.updatedAt)}</p>
             </div>
           </div>
 
           {/* Footer */}
-          <div className="sticky bottom-0 bg-white flex justify-end p-4 border-t">
+          <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md flex justify-end sticky bottom-0 z-10">
             <button
               onClick={onClose}
-              className="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-50 transition"
+              className="px-6 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
               Close
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

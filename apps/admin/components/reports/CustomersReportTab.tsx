@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Download, Calendar, Filter, Users, UserPlus, CreditCard, Award } from "lucide-react";
+import { Download, Calendar, Filter, Users, UserPlus, CreditCard, Award, Loader2 } from "lucide-react";
 import { reportService } from "@/services/report.service";
 import { orderService } from "@/services/order.service";
 import { brandService } from "@/services/brand.service";
+import { motion } from "framer-motion";
+import Pagination from "../ui/Pagination";
 
 export default function CustomersReportTab() {
   const [loading, setLoading] = useState(false);
@@ -28,18 +30,16 @@ export default function CustomersReportTab() {
 
   const [tableData, setTableData] = useState<any[]>([]);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-
-  useEffect(() => {
-    fetchBrands();
-    fetchStats();
-    fetchTableData();
-  }, [selectedBrand, startDate, endDate, page]);
+  const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0, limit: 10 });
 
   useEffect(() => {
     fetchBrands();
     fetchStats();
   }, [selectedBrand, startDate, endDate]);
+
+  useEffect(() => {
+    fetchTableData();
+  }, [selectedBrand, startDate, endDate, page]);
 
   const fetchTableData = async () => {
     try {
@@ -53,7 +53,12 @@ export default function CustomersReportTab() {
 
       if (res.success) {
         setTableData(res.data);
-        setTotalPages(res.pagination.pages);
+        setPagination({
+          page: res.pagination.page,
+          pages: res.pagination.pages,
+          total: res.pagination.total,
+          limit: res.pagination.limit,
+        });
       }
     } catch (err) {
       console.error(err);
@@ -247,12 +252,12 @@ export default function CustomersReportTab() {
           </button>
 
           <span className="text-sm text-gray-600">
-            Page {page} / {totalPages}
+            Page {page} / {pagination.pages}
           </span>
 
           <button
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
+            onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
+            disabled={page === pagination.pages}
             className="px-3 py-1 border rounded"
           >
             Next

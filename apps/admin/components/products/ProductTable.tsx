@@ -1,195 +1,317 @@
 "use client";
 
 import { Product } from "@/types/product.types";
-import { useProducts } from "../../app/contexts/ProductContext";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Edit, Eye } from "lucide-react";
+import { Edit, Eye, Trash2, Search, Package, Plus, X, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import ConfirmDialog from "../common/ConfirmDialog";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface ProductTableProps {
   products: Product[];
   viewMode: "table" | "grid";
-   onDelete: (id: string) => void;  
+  onDelete: (id: string) => void;
 }
 
 export default function ProductTable({ products, viewMode, onDelete }: ProductTableProps) {
-  const { deleteProduct } = useProducts();
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
 
   const filteredProducts = products.filter(product =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     product.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const getStockStatus = (stock: number) => {
+    if (stock === 0) return { label: "Out of Stock", color: "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-800", icon: XCircle };
+    if (stock < 10) return { label: "Low Stock", color: "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800", icon: AlertTriangle };
+    return { label: "In Stock", color: "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800", icon: CheckCircle2 };
+  };
+
+  const confirmDelete = () => {
+    if (productToDelete) {
+      onDelete(productToDelete._id);
+      setProductToDelete(null);
+    }
+  };
+
+  // Empty State: Inventory Empty
   if (products.length === 0) {
     return (
-      <div className="text-center py-12 bg-white rounded-lg border">
-        <div className="text-gray-400 mb-4">
-          <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          </svg>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-24 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col items-center justify-center">
+        <div className="w-24 h-24 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mb-6">
+          <Package className="w-12 h-12 text-blue-600" />
         </div>
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
-        <p className="text-gray-600 mb-6">Get started by creating your first product.</p>
+        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No products found</h3>
+        <p className="text-slate-500 dark:text-slate-400 mb-8 max-w-sm mx-auto leading-relaxed">
+          Your inventory is empty. Get started by creating your first product to display it here.
+        </p>
         <button
           onClick={() => router.push("/products/create")}
-          className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200/50 hover:shadow-blue-300/50 font-medium"
         >
-          <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
+          <Plus className="w-5 h-5 mr-2" />
           Add Product
         </button>
-      </div>
+      </motion.div>
     );
   }
 
-  if (viewMode === "table") {
-    return (
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        {/* Search */}
-        <div className="p-4 border-b">
-          <input
-            type="text"
-            placeholder="Search products..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+  return (
+    <div className="space-y-6">
+      {/* Search Bar */}
+      <div className="relative max-w-md group">
+        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <Search className="h-5 w-5 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
         </div>
+        <input
+          type="text"
+          placeholder="Search products..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="block w-full pl-10 pr-10 py-3 border border-slate-200 dark:border-slate-700 rounded-xl leading-5 bg-white dark:bg-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 sm:text-sm shadow-sm transition-all hover:border-slate-300 dark:hover:border-slate-600"
+        />
+        {searchTerm && (
+          <button 
+            onClick={() => setSearchTerm("")}
+            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
 
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Product
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Category
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Price
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Stock
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {filteredProducts.map((product) => (
-              <tr key={product._id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    {product.images?.[0] && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={product.images[0]}
-                        alt={product.name}
-                        className="w-10 h-10 rounded-lg object-cover mr-3"
-                      />
-                    )}
-                    <div>
-                      <div className="text-sm font-medium text-gray-900">{product.name}</div>
-                      <div className="text-sm text-gray-500">{product.slug}</div>
-                    </div>
+      {/* No Search Results */}
+      {filteredProducts.length === 0 ? (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="inline-flex p-4 bg-slate-50 dark:bg-slate-800 rounded-full mb-4">
+            <Search className="w-8 h-8 text-slate-400" />
+          </div>
+          <h3 className="text-lg font-medium text-slate-900 dark:text-white">No matching products</h3>
+          <p className="text-slate-500 dark:text-slate-400 mt-2">Try adjusting your search terms to find what you're looking for.</p>
+          <button
+            onClick={() => setSearchTerm("")}
+            className="mt-6 text-blue-600 dark:text-blue-400 font-medium hover:text-blue-700 dark:hover:text-blue-300 hover:underline"
+          >
+            Clear Search
+          </button>
+        </motion.div>
+      ) : viewMode === "table" ? (
+        /* Table View */
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+              <thead className="bg-slate-50/80 dark:bg-slate-800/80 backdrop-blur-sm sticky top-0 z-10">
+                <tr>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Product</th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Category</th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Price</th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Stock</th>
+                  <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                  <th scope="col" className="relative px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
+                <AnimatePresence>
+                {filteredProducts.map((product, index) => (
+                  <motion.tr 
+                    key={product._id} 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    exit={{ opacity: 0 }}
+                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors group"
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center">
+                        <div className="h-12 w-12 shrink-0 relative rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                          {product.images?.[0] ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img className="h-full w-full object-cover" src={product.images[0]} alt={product.name} />
+                          ) : (
+                            <div className="h-full w-full flex items-center justify-center text-slate-300 dark:text-slate-600">
+                              <Package size={20} />
+                            </div>
+                          )}
+                        </div>
+                        <div className="ml-4">
+                          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{product.name}</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-500">{product.slug}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                        {product.categoryId?.name || 'Uncategorized'}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-bold text-slate-900 dark:text-white">₹{product.price.toLocaleString()}</div>
+                      {product.originalPrice && product.originalPrice > product.price && (
+                        <div className="text-xs text-slate-400 dark:text-slate-500 line-through">₹{product.originalPrice.toLocaleString()}</div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 dark:text-slate-400 font-medium">
+                      {product.stock} units
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {(() => {
+                        const status = getStockStatus(product.stock);
+                        const StatusIcon = status.icon;
+                        return (
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${status.color}`}>
+                            <StatusIcon className="w-3.5 h-3.5" />
+                            {status.label}
+                          </span>
+                        );
+                      })()}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => router.push(`/products/${product._id}/view`)}
+                          className="p-2 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+                          title="View Details"
+                        >
+                          <Eye size={18} />
+                        </button>
+                        <button
+                          onClick={() => router.push(`/products/${product._id}`)}
+                          className="p-2 text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
+                          title="Edit Product"
+                        >
+                          <Edit size={18} />
+                        </button>
+                        <button
+                          onClick={() => setProductToDelete(product)}
+                          className="p-2 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                          title="Delete Product"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))}
+                </AnimatePresence>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        /* Grid View */
+        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <AnimatePresence>
+          {filteredProducts.map((product, index) => (
+            <motion.div 
+              layout
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ delay: index * 0.05 }}
+              key={product._id} 
+              className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl dark:hover:shadow-slate-900/50 hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden"
+            >
+              <div className="aspect-4/3 bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
+                {product.images?.[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={product.images[0]}
+                    alt={product.name}
+                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
+                    <Package size={48} />
                   </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className="text-sm text-gray-900">{product.categoryId?.name}</span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className="text-sm font-medium text-gray-900">₹{product.price}</span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className="text-sm text-gray-900">{product.stock}</span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                    product.stock > 0 
-                      ? "bg-green-100 text-green-800" 
-                      : "bg-red-100 text-red-800"
-                  }`}>
-                    {product.stock > 0 ? "In Stock" : "Out of Stock"}
-                  </span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                )}
+
+                {product.originalPrice && product.originalPrice > product.price && (
+                  <div className="absolute top-3 left-3 z-10">
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500 text-white shadow-sm backdrop-blur-md">
+                      -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+                    </span>
+                  </div>
+                )}
+
+                {/* Overlay Actions */}
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 gap-2 backdrop-blur-[1px]">
                   <button
                     onClick={() => router.push(`/products/${product._id}/view`)}
-                    className="text-blue-600 hover:text-blue-900 mr-3"
+                    className="p-3 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/50 hover:text-blue-600 dark:hover:text-blue-400 shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75"
+                    title="View"
                   >
-                    <Eye size={18}/>
+                    <Eye size={18} />
                   </button>
                   <button
                     onClick={() => router.push(`/products/${product._id}`)}
-                    className="text-indigo-600 hover:text-indigo-900 mr-3"
+                    className="p-3 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-900/50 hover:text-indigo-600 dark:hover:text-indigo-400 shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-100"
+                    title="Edit"
                   >
                     <Edit size={18} />
                   </button>
                   <button
-                    onClick={() => onDelete(product._id)}
-                    className="text-red-600 hover:text-red-900"
+                    onClick={() => setProductToDelete(product)}
+                    className="p-3 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/50 hover:text-red-600 dark:hover:text-red-400 shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-150"
+                    title="Delete"
                   >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
+                    <Trash2 size={18} />
                   </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
-  }
+                </div>
 
-  // Grid View
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {filteredProducts.map((product) => (
-        <div key={product._id} className="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition">
-          {product.images?.[0] && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={product.images[0]}
-              alt={product.name}
-              className="w-full h-48 object-cover"
-            />
-          )}
-          <div className="p-4">
-            <h3 className="font-semibold text-lg mb-1">{product.name}</h3>
-            <p className="text-sm text-gray-600 mb-2">{product.categoryId?.name}</p>
-            <p className="text-gray-700 font-bold mb-3">₹{product.price}</p>
-            <div className="flex justify-between items-center">
-              <span className={`text-xs px-2 py-1 rounded-full ${
-                product.stock > 0 ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
-              }`}>
-                {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
-              </span>
-              <div className="space-x-2">
-                <button
-                  onClick={() => router.push(`/products/${product._id}/view`)}
-                  className="text-blue-600 hover:text-blue-800"
-                >
-                  <Eye size={18}/>
-                </button>
-                <button
-                  onClick={() => router.push(`/products/${product._id}`)}
-                  className="text-indigo-600 hover:text-indigo-800"
-                >
-                  <Edit size={18}/>
-                </button>
+                <div className="absolute top-3 right-3">
+                  {(() => {
+                    const status = getStockStatus(product.stock);
+                    const isLowOrOut = product.stock < 10;
+                    return (
+                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border shadow-xs backdrop-blur-md flex items-center gap-1 ${
+                        isLowOrOut
+                          ? "bg-white/90 dark:bg-slate-900/90 text-amber-600 dark:text-amber-400 border-white/20 dark:border-slate-700/50"
+                          : "bg-white/90 dark:bg-slate-900/90 text-emerald-600 dark:text-emerald-400 border-white/20 dark:border-slate-700/50"
+                      }`}>
+                        <div className={`w-1.5 h-1.5 rounded-full ${isLowOrOut ? 'bg-amber-500' : 'bg-emerald-500'} animate-pulse`} />
+                        {status.label}
+                      </span>
+                    );
+                  })()}
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      ))}
+
+              <div className="p-5 flex-1 flex flex-col">
+                <div className="flex-1">
+                  <p className="text-xs font-medium text-blue-600 dark:text-blue-400 mb-1 tracking-wide uppercase">{product.categoryId?.name || 'Uncategorized'}</p>
+                  <h3 className="font-bold text-slate-900 dark:text-white mb-2 line-clamp-1 text-lg group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" title={product.name}>{product.name}</h3>
+                  <div className="flex items-baseline gap-2 mb-3">
+                    <span className="text-xl font-bold text-slate-900 dark:text-slate-100">₹{product.price.toLocaleString()}</span>
+                    {product.originalPrice && product.originalPrice > product.price && (
+                      <span className="text-sm text-slate-400 dark:text-slate-500 line-through font-medium">₹{product.originalPrice.toLocaleString()}</span>
+                    )}
+                  </div>
+                </div>
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  <span>{product.stock} units available</span>
+                  <span>{product.slug}</span>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+          </AnimatePresence>
+        </motion.div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {productToDelete && createPortal(
+        <ConfirmDialog
+          isOpen={!!productToDelete}
+          title="Delete Product"
+          message={`Are you sure you want to delete "${productToDelete.name}"? This action cannot be undone.`}
+          onConfirm={confirmDelete}
+          onCancel={() => setProductToDelete(null)}
+        />,
+        document.body
+      )}
     </div>
   );
 }

@@ -9,6 +9,8 @@ import OrdersTable from "@/components/orders/OrdersTable";
 import { Order } from "../../../types/order.types";
 import Pagination from "@/components/ui/Pagination";
 import CreateOrderModal from "@/components/orders/CreateOrderModal";
+import { motion } from "framer-motion";
+import { Plus, Wallet, ShoppingBag, TrendingUp, AlertCircle } from "lucide-react";
 
 function OrdersContent() {
   const {
@@ -73,36 +75,45 @@ function OrdersContent() {
 
   return (
     <Layout>
-      <div className="space-y-6">
+      <div className="space-y-8">
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-800">Orders</h1>
-            <p className="text-sm text-gray-600 mt-1">
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-white">Orders</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
               Manage orders from MagikPro and Nutrinative
             </p>
           </div>
 
           {/* Stats Summary */}
           {stats && (
-            <div className="flex space-x-6">
-              <div className="text-right">
-                <p className="text-sm text-gray-600">Total Revenue</p>
-                <p className="text-xl font-semibold text-green-600">
-                  ₹{stats.overview.totalRevenue.toLocaleString()}
-                </p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                  <Wallet className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Revenue</p>
+                  <p className="text-lg font-bold text-slate-800 dark:text-white">₹{stats.overview.totalRevenue.toLocaleString()}</p>
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-sm text-gray-600">Total Orders</p>
-                <p className="text-xl font-semibold text-blue-600">
-                  {stats.overview.totalOrders}
-                </p>
+              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl">
+                  <ShoppingBag className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Orders</p>
+                  <p className="text-lg font-bold text-slate-800 dark:text-white">{stats.overview.totalOrders}</p>
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-sm text-gray-600">Avg. Order Value</p>
-                <p className="text-xl font-semibold text-purple-600">
-                  ₹{stats.overview.averageOrderValue.toLocaleString()}
-                </p>
+              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4 col-span-2 md:col-span-1">
+                <div className="p-2.5 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 rounded-xl">
+                  <TrendingUp className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Avg. Order Value</p>
+                  <p className="text-lg font-bold text-slate-800 dark:text-white">₹{stats.overview.averageOrderValue.toLocaleString()}</p>
+                </div>
               </div>
             </div>
           )}
@@ -110,36 +121,41 @@ function OrdersContent() {
 
         {/* Error Message */}
         {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-sm text-red-600">{error}</p>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-center gap-3 text-red-600 dark:text-red-400"
+          >
+            <AlertCircle className="w-5 h-5" />
+            <p className="text-sm font-medium">{error}</p>
+          </motion.div>
         )}
 
         <div className="space-y-2">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             {/* Brand Tabs */}
-            <OrderTabs
-              brands={brands}
-              selectedBrand={selectedBrand}
-              onSelectBrand={setSelectedBrand}
-              counts={totalCounts}
-              loading={loading}
-            />
+            <div className="flex-1 w-full sm:w-auto overflow-hidden">
+              <OrderTabs
+                brands={brands}
+                selectedBrand={selectedBrand}
+                onSelectBrand={setSelectedBrand}
+                counts={totalCounts}
+                loading={loading}
+              />
+            </div>
 
             <button
               onClick={() => setCreateModalOpen(true)}
-              className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+              className="flex items-center justify-center space-x-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200/50 hover:shadow-blue-300/50 font-medium whitespace-nowrap w-full sm:w-auto"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
+              <Plus className="w-5 h-5" />
               <span>Create Order</span>
             </button>
           </div>
 
           {/* Orders Table */}
           {loading && orders.length === 0 ? (
-            <div className="flex justify-center py-12">
+            <div className="flex justify-center py-24">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
             </div>
           ) : (
@@ -151,17 +167,17 @@ function OrdersContent() {
           )}
         </div>
 
-            {pagination.total > 0 && (
-              <Pagination
-                currentPage={pagination.page}
-                totalPages={pagination.pages}
-                totalItems={pagination.total}
-                pageSize={pagination.limit}
-                onPageChange={goToPage}
-                onPageSizeChange={setPageSize}
-                showPageSize={true}
-              />
-            )}
+        {pagination.total > 0 && (
+          <Pagination
+            currentPage={pagination.page}
+            totalPages={pagination.pages}
+            totalItems={pagination.total}
+            pageSize={pagination.limit}
+            onPageChange={goToPage}
+            onPageSizeChange={setPageSize}
+            showPageSize={true}
+          />
+        )}
       </div>
 
       <CreateOrderModal
