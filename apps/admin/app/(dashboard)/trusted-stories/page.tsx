@@ -38,6 +38,32 @@ const getGoogleDrivePreviewUrl = (url: string): string | null => {
   return `https://drive.google.com/file/d/${id}/preview`;
 };
 
+const extractYouTubeVideoId = (url: string): string | null => {
+  const value = url.trim();
+  if (!value) return null;
+
+  const shortMatch = value.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+  if (shortMatch?.[1]) return shortMatch[1];
+
+  const watchMatch = value.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+  if (watchMatch?.[1]) return watchMatch[1];
+
+  const embedMatch = value.match(/youtube\.com\/(embed|shorts)\/([a-zA-Z0-9_-]{6,})/);
+  if (embedMatch?.[2]) return embedMatch[2];
+
+  return null;
+};
+
+const getYouTubeEmbedUrl = (url: string): string | null => {
+  const id = extractYouTubeVideoId(url);
+  if (!id) return null;
+  return `https://www.youtube.com/embed/${id}`;
+};
+
+const getEmbeddableVideoUrl = (url: string): string | null => {
+  return getGoogleDrivePreviewUrl(url) || getYouTubeEmbedUrl(url);
+};
+
 function TrustedStoriesContent() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
@@ -269,15 +295,15 @@ function TrustedStoriesContent() {
                   {stories.map((story) => (
                     <tr key={story._id}>
                       <td className="px-4 py-3">
-                        <div className="h-20 w-36 overflow-hidden rounded-lg border bg-black/80">
+                        <div className="w-48 overflow-hidden rounded-lg border bg-black">
                           {story.mediaType === "video" ? (
                             (() => {
-                              const drivePreviewUrl = getGoogleDrivePreviewUrl(story.mediaUrl);
-                              if (drivePreviewUrl) {
+                              const embeddableUrl = getEmbeddableVideoUrl(story.mediaUrl);
+                              if (embeddableUrl) {
                                 return (
                                   <iframe
-                                    src={drivePreviewUrl}
-                                    className="h-full w-full"
+                                    src={embeddableUrl}
+                                    className="aspect-video w-full"
                                     title={`Story preview ${story.customerName}`}
                                     allow="autoplay; encrypted-media; picture-in-picture"
                                     allowFullScreen
@@ -286,12 +312,12 @@ function TrustedStoriesContent() {
                               }
 
                               return (
-                                <video src={story.mediaUrl} className="h-full w-full object-cover" preload="metadata" muted />
+                                <video src={story.mediaUrl} className="aspect-video w-full object-contain" preload="metadata" controls />
                               );
                             })()
                           ) : (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={story.mediaUrl} alt={story.customerName} className="h-full w-full object-cover" />
+                            <img src={story.mediaUrl} alt={story.customerName} className="aspect-video w-full object-contain" />
                           )}
                         </div>
                       </td>
@@ -466,14 +492,14 @@ function TrustedStoriesContent() {
               {previewUrl && (
                 <div>
                   <label className="mb-2 block text-sm font-medium text-gray-700">Preview</label>
-                  <div className="w-full max-w-md overflow-hidden rounded-lg border bg-black/80">
+                  <div className="w-full max-w-2xl overflow-hidden rounded-lg border bg-black">
                     {form.mediaType === "video" ? (
                       (() => {
-                        const drivePreviewUrl = getGoogleDrivePreviewUrl(previewUrl);
-                        if (drivePreviewUrl) {
+                        const embeddableUrl = getEmbeddableVideoUrl(previewUrl);
+                        if (embeddableUrl) {
                           return (
                             <iframe
-                              src={drivePreviewUrl}
+                              src={embeddableUrl}
                               className="aspect-video w-full"
                               title="Preview"
                               allow="autoplay; encrypted-media; picture-in-picture"
@@ -482,11 +508,11 @@ function TrustedStoriesContent() {
                           );
                         }
 
-                        return <video src={previewUrl} controls className="aspect-video w-full object-cover" />;
+                        return <video src={previewUrl} controls className="aspect-video w-full object-contain" />;
                       })()
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={previewUrl} alt="Preview" className="aspect-video w-full object-cover" />
+                      <img src={previewUrl} alt="Preview" className="aspect-video w-full object-contain" />
                     )}
                   </div>
                 </div>

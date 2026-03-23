@@ -33,6 +33,12 @@ interface TrustedStoriesResponse {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+type VideoSource = {
+  mode: 'video' | 'iframe';
+  src: string;
+  provider: 'direct' | 'google-drive' | 'youtube' | 'unknown';
+};
+
 const extractGoogleDriveFileId = (url: string): string | null => {
   const value = url.trim();
   if (!value) return null;
@@ -52,11 +58,57 @@ const getGoogleDrivePreviewUrl = (url: string): string | null => {
   return `https://drive.google.com/file/d/${id}/preview`;
 };
 
+const extractYouTubeVideoId = (url: string): string | null => {
+  const value = url.trim();
+  if (!value) return null;
+
+  const shortMatch = value.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+  if (shortMatch?.[1]) return shortMatch[1];
+
+  const watchMatch = value.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+  if (watchMatch?.[1]) return watchMatch[1];
+
+  const embedMatch = value.match(/youtube\.com\/(embed|shorts)\/([a-zA-Z0-9_-]{6,})/);
+  if (embedMatch?.[2]) return embedMatch[2];
+
+  return null;
+};
+
+const getYouTubeEmbedUrl = (url: string): string | null => {
+  const id = extractYouTubeVideoId(url);
+  if (!id) return null;
+  return `https://www.youtube.com/embed/${id}`;
+};
+
+const isLikelyDirectVideoUrl = (url: string): boolean => {
+  const value = url.trim().toLowerCase();
+  return /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/.test(value);
+};
+
+const getVideoSource = (url: string): VideoSource => {
+  const drivePreview = getGoogleDrivePreviewUrl(url);
+  if (drivePreview) {
+    return { mode: 'iframe', src: drivePreview, provider: 'google-drive' };
+  }
+
+  const youtubeEmbed = getYouTubeEmbedUrl(url);
+  if (youtubeEmbed) {
+    return { mode: 'iframe', src: youtubeEmbed, provider: 'youtube' };
+  }
+
+  if (isLikelyDirectVideoUrl(url)) {
+    return { mode: 'video', src: url, provider: 'direct' };
+  }
+
+  return { mode: 'video', src: url, provider: 'unknown' };
+};
+
 export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerVideosProps) {
   const brandTitle = brand === 'magikpro' ? 'MagikPro' : 'Nutri Native';
   const [stories, setStories] = useState<VideoItem[]>([]);
   const [startIndex, setStartIndex] = useState(0);
-  const visibleCount = 5;
+  const [videoErrors, setVideoErrors] = useState<Record<string, boolean>>({});
+  const visibleCount = 3;
 
   useEffect(() => {
     let isMounted = true;
@@ -165,65 +217,76 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                 {'>'}
               </button>
 
-              <div className="grid grid-cols-1 gap-3 px-9 sm:grid-cols-2 lg:grid-cols-5">
-                {visibleVideos.map((item) => (
-                  <article
-                    key={`${item.id}-${startIndex}`}
-                    className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-950 shadow-sm"
-                  >
-                    <div className="relative aspect-9/16 w-full overflow-hidden">
-                      {item.mediaType === 'video' ? (() => {
-                        const drivePreviewUrl = getGoogleDrivePreviewUrl(item.mediaUrl);
+              <div className="grid grid-cols-1 gap-4 px-9 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleVideos.map((item) => {
+                  const source = item.mediaType === 'video' ? getVideoSource(item.mediaUrl) : null;
+                  const hasPlaybackError = Boolean(videoErrors[item.id]);
 
-                        if (drivePreviewUrl) {
-                          return (
+                  return (
+                    <article
+                      key={`${item.id}-${startIndex}`}
+                      className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
+                    >
+                      <div className="relative aspect-video w-full overflow-hidden bg-black">
+                        {item.mediaType === 'video' ? (
+                          source?.mode === 'iframe' ? (
                             <iframe
-                              className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
-                              src={drivePreviewUrl}
+                              className="h-full w-full"
+                              src={source.src}
                               title={`Customer story from ${item.customerName}`}
-                              allow="autoplay; encrypted-media; picture-in-picture"
+                              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                              referrerPolicy="strict-origin-when-cross-origin"
                               allowFullScreen
                             />
-                          );
-                        }
-
-                        return (
-                          <video
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                            src={item.mediaUrl}
-                            controls
-                            preload="metadata"
-                            playsInline
-                          />
-                        );
-                      })() : (
+                          ) : hasPlaybackError ? (
+                            <div className="flex h-full w-full items-center justify-center bg-black px-3 text-center text-xs text-white/90">
+                              Video could not be played. Use MP4/WebM or a Google Drive/YouTube public link.
+                            </div>
+                          ) : (
+                            <video
+                              className="h-full w-full object-contain"
+                              src={source?.src || item.mediaUrl}
+                              controls
+                              preload="metadata"
+                              playsInline
+                              onError={() =>
+                                setVideoErrors((prev) => ({
+                                  ...prev,
+                                  [item.id]: true,
+                                }))
+                              }
+                            />
+                          )
+                        ) : (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          className="h-full w-full object-contain"
                           src={item.mediaUrl}
                           alt={item.customerName}
                         />
                       )}
-                      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-2">
-                        <span
-                          className="rounded-full px-2 py-1 text-[10px] font-semibold text-white"
-                          style={{ backgroundColor: theme.primary }}
-                        >
-                          Trusted
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-[10px] font-semibold text-white">
-                          <Play size={10} />
-                          {item.mediaType === 'video' ? 'Video' : 'Image'}
-                        </span>
-                      </div>
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/35 to-transparent p-3 text-white">
-                        <p className="text-sm font-semibold">{item.customerName}</p>
-                        <p className="text-[11px] text-white/80">{item.location}</p>
-                        <p className="mt-1 text-[11px] leading-4 text-white/90">{item.quote}</p>
-                      </div>
                     </div>
+
+                      <div className="space-y-1 p-3">
+                        <div className="flex items-center justify-between">
+                          <span
+                            className="rounded-full px-2 py-1 text-[10px] font-semibold text-white"
+                            style={{ backgroundColor: theme.primary }}
+                          >
+                            Trusted
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white">
+                            <Play size={10} />
+                            {item.mediaType === 'video' ? 'Video' : 'Image'}
+                          </span>
+                        </div>
+                        <p className="text-sm font-semibold text-gray-900">{item.customerName}</p>
+                        <p className="text-[11px] text-gray-500">{item.location || '-'}</p>
+                        <p className="text-[11px] leading-4 text-gray-600">{item.quote || '-'}</p>
+                      </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             </>
           ) : (
