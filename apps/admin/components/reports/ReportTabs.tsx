@@ -2,6 +2,7 @@
 
 import React from "react";
 import { BarChart3, ShoppingBag, Users } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface Tab {
   id: string;
@@ -22,8 +23,8 @@ interface ReportTabsProps {
 
 export default function ReportTabs({ activeTab, onTabChange }: ReportTabsProps) {
   return (
-    <div className="border-b border-gray-200">
-      <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+    <div className="w-full overflow-x-auto no-scrollbar pb-1 pt-1">
+      <div className="inline-flex p-1.5 bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800 backdrop-blur-xl rounded-2xl shadow-sm">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -33,25 +34,27 @@ export default function ReportTabs({ activeTab, onTabChange }: ReportTabsProps) 
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
               className={`
-                group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm
+                relative px-5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 whitespace-nowrap flex items-center gap-2.5 group select-none min-w-35 justify-center
                 ${isActive
-                  ? "border-blue-500 text-blue-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}
+                  ? "text-white shadow-md shadow-blue-500/25"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/60"}
               `}
               aria-current={isActive ? "page" : undefined}
             >
-              <Icon
-                className={`
-                  -ml-0.5 mr-2 h-5 w-5
-                  ${isActive ? "text-blue-500" : "text-gray-400 group-hover:text-gray-500"}
-                `}
-                aria-hidden="true"
-              />
-              <span>{tab.name}</span>
+              {isActive && (
+                <motion.div
+                  layoutId="activeReportTab"
+                  className="absolute inset-0 bg-linear-to-r from-blue-600 to-indigo-600 rounded-xl"
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                />
+              )}
+              
+              <Icon className={`w-4.5 h-4.5 relative z-10 transition-colors duration-300 ${isActive ? "text-white" : "text-slate-400 group-hover:text-blue-500"}`} />
+              <span className="relative z-10">{tab.name}</span>
             </button>
           );
         })}
-      </nav>
+      </div>
     </div>
   );
 }

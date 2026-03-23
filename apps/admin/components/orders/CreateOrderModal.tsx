@@ -4,6 +4,15 @@
 import { useState, useEffect } from "react";
 import { orderService } from "@/services/order.service";
 import { Brand } from "@/types/brand.types";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  X, User, Phone, Mail, MapPin, 
+  ShoppingBag, CreditCard, CheckCircle2, 
+  ArrowRight, ArrowLeft, Plus, Trash2, 
+  Loader2, Package, Search, Building2,
+  Map, Flag, Banknote, StickyNote,
+  Truck, Tag, Percent, Check
+} from "lucide-react";
 
 interface OrderItem {
   productId: string;
@@ -53,6 +62,58 @@ const initialFormState = {
   orderStatus: "pending",
   notes: ""
 };
+const indianCities = [
+  "Mumbai",
+  "Delhi",
+  "Bengaluru",
+  "Hyderabad",
+  "Ahmedabad",
+  "Chennai",
+  "Kolkata",
+  "Pune",
+  "Jaipur",
+  "Lucknow",
+  "Kanpur",
+  "Nagpur",
+  "Indore",
+  "Thane",
+  "Bhopal",
+  "Visakhapatnam",
+  "Patna",
+  "Vadodara",
+  "Ghaziabad",
+  "Ludhiana",
+  "Agra",
+  "Nashik",
+  "Faridabad",
+  "Meerut",
+  "Rajkot",
+  "Varanasi",
+  "Srinagar",
+  "Aurangabad",
+  "Dhanbad",
+  "Amritsar",
+  "Navi Mumbai",
+  "Allahabad",
+  "Ranchi",
+  "Howrah",
+  "Coimbatore",
+  "Jabalpur",
+  "Gwalior",
+  "Vijayawada",
+  "Jodhpur",
+  "Madurai",
+  "Raipur",
+  "Kota",
+  "Chandigarh",
+  "Guwahati",
+  "Solapur",
+  "Hubli",
+  "Mysuru",
+  "Tiruchirappalli",
+  "Salem",
+  "Aligarh",
+];
 
 export default function CreateOrderModal({ 
   isOpen, 
@@ -73,6 +134,10 @@ export default function CreateOrderModal({
   // Current product selection
   const [selectedProduct, setSelectedProduct] = useState("");
   const [selectedQuantity, setSelectedQuantity] = useState(1);
+
+  // Derived state for totals - Calculated during render to avoid double renders
+  const subtotal = formData.items.reduce((sum, item) => sum + item.total, 0);
+  const totalAmount = subtotal + formData.tax + formData.shippingCost - formData.discount;
 
   // Reset everything when modal opens/closes
   useEffect(() => {
@@ -99,6 +164,23 @@ export default function CreateOrderModal({
     }
   }, [formData.brandId]);
 
+  const handleBrandChange = (newBrandId: string) => {
+    if (newBrandId === formData.brandId) return;
+
+    // If brand is changed, reset items and totals, but keep customer info
+    setFormData(prev => ({
+      ...initialFormState,
+      brandId: newBrandId,
+      customer: prev.customer,
+    }));
+    
+    // Reset product selection UI
+    setProducts([]);
+    setSelectedProduct("");
+    setSelectedQuantity(1);
+    setError(""); // Clear any previous item-related errors
+  };
+
   const fetchProducts = async (brandId: string) => {
     setLoadingProducts(true);
     try {
@@ -112,18 +194,6 @@ export default function CreateOrderModal({
       setLoadingProducts(false);
     }
   };
-
-  // Calculate totals whenever items change
-  useEffect(() => {
-    const subtotal = formData.items.reduce((sum, item) => sum + item.total, 0);
-    const total = subtotal + formData.tax + formData.shippingCost - formData.discount;
-    
-    setFormData(prev => ({
-      ...prev,
-      subtotal,
-      totalAmount: total
-    }));
-  }, [formData.items, formData.tax, formData.shippingCost, formData.discount]);
 
   const handleAddItem = () => {
     if (!selectedProduct) {
@@ -214,7 +284,7 @@ export default function CreateOrderModal({
     setStep(step - 1);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent | React.MouseEvent) => {
     e.preventDefault(); // Prevent default form submission
     
     if (formData.items.length === 0) {
@@ -225,12 +295,18 @@ export default function CreateOrderModal({
     setLoading(true);
     setError("");
 
+    // Construct payload with derived totals
+    const orderPayload = {
+      ...formData,
+      subtotal,
+      totalAmount
+    };
+
     try {
-      const response = await orderService.createOrder(formData);
+      const response = await orderService.createOrder(orderPayload);
       if (response.success) {
         onSuccess();
-        onClose();
-        // Reset will happen automatically when modal opens next time via useEffect
+        handleClose();
       } else {
         setError(response.message || "Failed to create order");
       }
@@ -252,70 +328,99 @@ export default function CreateOrderModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="fixed inset-0 bg-black/40 bg-opacity-50" onClick={handleClose} />
-      
-      <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-          {/* Header */}
-          <div className="sticky top-0 bg-white flex items-center justify-between p-4 border-b z-10">
-            <div>
-              <h2 className="text-xl font-semibold text-gray-800">Create New Order</h2>
-              <p className="text-sm text-gray-500">Fill in the details to create a manual order</p>
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={handleClose}
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+          />
+          
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.95, opacity: 0, y: 20 }}
+            className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md sticky top-0 z-10">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl">
+                  <ShoppingBag className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-800 dark:text-white">Create Order</h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Manual order entry</p>
+                </div>
+              </div>
+              <button 
+                onClick={handleClose} 
+                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <button onClick={handleClose} className="text-gray-400 hover:text-gray-600">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
 
-          {/* Step Indicator */}
-          <div className="px-6 pt-4">
-            <div className="flex items-center">
-              <div className={`flex items-center ${step >= 1 ? 'text-blue-600' : 'text-gray-400'}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${
-                  step >= 1 ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300'
-                }`}>1</div>
-                <span className="ml-2 text-sm font-medium">Customer Details</span>
-              </div>
-              <div className={`w-12 h-0.5 mx-2 ${step >= 2 ? 'bg-blue-600' : 'bg-gray-300'}`} />
-              <div className={`flex items-center ${step >= 2 ? 'text-blue-600' : 'text-gray-400'}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${
-                  step >= 2 ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300'
-                }`}>2</div>
-                <span className="ml-2 text-sm font-medium">Products</span>
-              </div>
-              <div className={`w-12 h-0.5 mx-2 ${step >= 3 ? 'bg-blue-600' : 'bg-gray-300'}`} />
-              <div className={`flex items-center ${step >= 3 ? 'text-blue-600' : 'text-gray-400'}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${
-                  step >= 3 ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300'
-                }`}>3</div>
-                <span className="ml-2 text-sm font-medium">Payment & Review</span>
+            {/* Step Indicator */}
+            <div className="px-8 pt-6 pb-2 bg-slate-50/50 dark:bg-slate-800/20">
+              <div className="flex items-center justify-center max-w-2xl mx-auto">
+                {[
+                  { num: 1, label: "Customer" },
+                  { num: 2, label: "Products" },
+                  { num: 3, label: "Review" }
+                ].map((s, idx) => (
+                  <div key={s.num} className="flex items-center">
+                    <div className={`flex flex-col items-center gap-1 ${step >= s.num ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-600'}`}>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
+                        step >= s.num 
+                          ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-blue-900/20 scale-110' 
+                          : 'bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700'
+                      }`}>
+                        {step > s.num ? <Check className="w-4 h-4" /> : s.num}
+                      </div>
+                      <span className="text-xs font-semibold">{s.label}</span>
+                    </div>
+                    {idx < 2 && (
+                      <div className={`w-20 sm:w-32 h-0.5 mx-2 sm:mx-4 rounded-full transition-colors duration-300 mb-4 ${
+                        step > s.num ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-700'
+                      }`} />
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
 
-          {/* Form - Prevent default submission */}
-          <form onSubmit={(e) => e.preventDefault()} className="p-6">
-            {/* Step 1: Customer Details */}
-            {step === 1 && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Customer Information</h3>
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto p-6 md:p-8 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700">
+              <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
+                
+                {/* Step 1: Customer Details */}
+                {step === 1 && (
+                  <motion.div 
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    className="space-y-6"
+                  >
                 
                 {/* Brand Selection */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                     Brand <span className="text-red-500">*</span>
                   </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <Building2 className="w-4 h-4" />
+                        </div>
                   <select
                     required
                     value={formData.brandId}
-                    onChange={(e) => setFormData({ ...formData, brandId: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onChange={(e) => handleBrandChange(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                   >
                     <option value="">Select Brand</option>
                     {brands.map((brand) => (
@@ -323,12 +428,15 @@ export default function CreateOrderModal({
                     ))}
                   </select>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                       Customer Name <span className="text-red-500">*</span>
                     </label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <User className="w-4 h-4" />
+                          </div>
                     <input
                       type="text"
                       required
@@ -337,15 +445,20 @@ export default function CreateOrderModal({
                         ...formData,
                         customer: { ...formData.customer, name: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                       placeholder="John Doe"
                     />
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                       Phone <span className="text-red-500">*</span>
                     </label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <Phone className="w-4 h-4" />
+                          </div>
                     <input
                       type="tel"
                       required
@@ -354,15 +467,20 @@ export default function CreateOrderModal({
                         ...formData,
                         customer: { ...formData.customer, phone: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                       placeholder="9876543210"
                     />
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                       Email <span className="text-red-500">*</span>
                     </label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <Mail className="w-4 h-4" />
+                          </div>
                     <input
                       type="email"
                       required
@@ -371,15 +489,20 @@ export default function CreateOrderModal({
                         ...formData,
                         customer: { ...formData.customer, email: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                       placeholder="john@example.com"
                     />
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                       Address <span className="text-red-500">*</span>
                     </label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <MapPin className="w-4 h-4" />
+                          </div>
                     <input
                       type="text"
                       required
@@ -388,39 +511,129 @@ export default function CreateOrderModal({
                         ...formData,
                         customer: { ...formData.customer, address: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                       placeholder="123 Main St"
                     />
                   </div>
+                      </div>
+
+                 <div>
+  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+    City
+  </label>
+
+  <div className="relative">
+    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+      <Building2 className="w-4 h-4" />
+    </div>
+
+    {formData.customer.country === "India" ? (
+      <select
+        value={formData.customer.city}
+        onChange={(e) =>
+          setFormData({
+            ...formData,
+            customer: { ...formData.customer, city: e.target.value },
+          })
+        }
+        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
+      >
+        <option value="">Select City</option>
+
+        {indianCities.map((city) => (
+          <option key={city} value={city}>
+            {city}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <input
+        type="text"
+        value={formData.customer.city}
+        onChange={(e) =>
+          setFormData({
+            ...formData,
+            customer: { ...formData.customer, city: e.target.value },
+          })
+        }
+        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
+        placeholder="Enter City"
+      />
+    )}
+  </div>
+</div>
+
+               <div>
+  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+    State
+  </label>
+
+  <div className="relative">
+    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+      <Map className="w-4 h-4" />
+    </div>
+
+    <select
+      value={formData.customer.state}
+      onChange={(e) =>
+        setFormData({
+          ...formData,
+          customer: { ...formData.customer, state: e.target.value },
+        })
+      }
+      className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
+    >
+      <option value="">Select State</option>
+
+      {/* States */}
+      <option>Andhra Pradesh</option>
+      <option>Arunachal Pradesh</option>
+      <option>Assam</option>
+      <option>Bihar</option>
+      <option>Chhattisgarh</option>
+      <option>Goa</option>
+      <option>Gujarat</option>
+      <option>Haryana</option>
+      <option>Himachal Pradesh</option>
+      <option>Jharkhand</option>
+      <option>Karnataka</option>
+      <option>Kerala</option>
+      <option>Madhya Pradesh</option>
+      <option>Maharashtra</option>
+      <option>Manipur</option>
+      <option>Meghalaya</option>
+      <option>Mizoram</option>
+      <option>Nagaland</option>
+      <option>Odisha</option>
+      <option>Punjab</option>
+      <option>Rajasthan</option>
+      <option>Sikkim</option>
+      <option>Tamil Nadu</option>
+      <option>Telangana</option>
+      <option>Tripura</option>
+      <option>Uttar Pradesh</option>
+      <option>Uttarakhand</option>
+      <option>West Bengal</option>
+
+      {/* Union Territories */}
+      <option>Andaman and Nicobar Islands</option>
+      <option>Chandigarh</option>
+      <option>Dadra and Nagar Haveli and Daman and Diu</option>
+      <option>Delhi</option>
+      <option>Jammu and Kashmir</option>
+      <option>Ladakh</option>
+      <option>Lakshadweep</option>
+      <option>Puducherry</option>
+    </select>
+  </div>
+</div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
-                    <input
-                      type="text"
-                      value={formData.customer.city}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        customer: { ...formData.customer, city: e.target.value }
-                      })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
-                    <input
-                      type="text"
-                      value={formData.customer.state}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        customer: { ...formData.customer, state: e.target.value }
-                      })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Pincode</label>
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Pincode</label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <MapPin className="w-4 h-4" />
+                          </div>
                     <input
                       type="text"
                       value={formData.customer.pincode}
@@ -428,41 +641,86 @@ export default function CreateOrderModal({
                         ...formData,
                         customer: { ...formData.customer, pincode: e.target.value }
                       })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                     />
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Country</label>
-                    <input
-                      type="text"
-                      value={formData.customer.country}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        customer: { ...formData.customer, country: e.target.value }
-                      })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="India"
-                    />
-                  </div>
-                </div>
-              </div>
+  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+    Country
+  </label>
+
+  <div className="relative">
+    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+      <Flag className="w-4 h-4" />
+    </div>
+
+    <select
+      value={formData.customer.country}
+      onChange={(e) =>
+        setFormData({
+          ...formData,
+          customer: { ...formData.customer, country: e.target.value },
+        })
+      }
+      className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
+    >
+      <option value="">Select Country</option>
+
+      <option>India</option>
+      <option>United States</option>
+      <option>United Kingdom</option>
+      <option>Canada</option>
+      <option>Australia</option>
+      <option>Germany</option>
+      <option>France</option>
+      <option>Italy</option>
+      <option>Spain</option>
+      <option>Netherlands</option>
+      <option>Singapore</option>
+      <option>United Arab Emirates</option>
+      <option>Saudi Arabia</option>
+      <option>Japan</option>
+      <option>China</option>
+      <option>South Korea</option>
+      <option>Brazil</option>
+      <option>South Africa</option>
+      <option>New Zealand</option>
+      <option>Mexico</option>
+    </select>
+  </div>
+</div>
+                  </motion.div>
             )}
 
             {/* Step 2: Products */}
             {step === 2 && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Add Products</h3>
+                  <motion.div 
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    className="space-y-6"
+                  >
 
                 {/* Product Selection */}
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/50">
+                      <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+                        <Plus className="w-4 h-4 text-blue-500" />
+                        Add Item
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div className="md:col-span-6">
+                          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Select Product</label>
+                          <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                              <Search className="w-4 h-4" />
+                            </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Select Product</label>
                       <select
                         value={selectedProduct}
                         onChange={(e) => setSelectedProduct(e.target.value)}
-                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white dark:bg-slate-800 dark:text-slate-100"
                         disabled={!formData.brandId || loadingProducts}
                       >
                         <option value="">Choose product</option>
@@ -473,26 +731,30 @@ export default function CreateOrderModal({
                         ))}
                       </select>
                     </div>
+                          </div>
+                        </div>
 
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                        <div className="md:col-span-3">
+                          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Quantity</label>
                       <input
                         type="number"
                         min="1"
+                        max={products.find(p => p._id === selectedProduct)?.stock}
                         value={selectedQuantity}
                         onChange={(e) => setSelectedQuantity(parseInt(e.target.value) || 1)}
-                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white dark:bg-slate-800 dark:text-slate-100"
                       />
                     </div>
 
-                    <div className="flex items-end">
+                        <div className="md:col-span-3 flex items-end">
                       <button
                         type="button"
                         onClick={handleAddItem}
                         disabled={!selectedProduct || !formData.brandId}
-                        className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                            className="w-full px-4 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-md shadow-blue-200 dark:shadow-none font-medium flex items-center justify-center gap-2"
                       >
-                        Add Item
+                            <Plus className="w-4 h-4" />
+                            Add
                       </button>
                     </div>
                   </div>
@@ -500,33 +762,31 @@ export default function CreateOrderModal({
 
                 {/* Items List */}
                 {formData.items.length > 0 ? (
-                  <div className="border rounded-lg overflow-hidden">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
+                      <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
+                        <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800">
+                          <thead className="bg-slate-50/50 dark:bg-slate-800/50">
                         <tr>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Product</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Price</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Qty</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Total</th>
-                          <th className="px-4 py-2 text-right">Action</th>
+                              <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Product</th>
+                              <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Price</th>
+                              <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Qty</th>
+                              <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total</th>
+                              <th className="px-5 py-3 text-right"></th>
                         </tr>
                       </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                         {formData.items.map((item, index) => (
                           <tr key={index}>
-                            <td className="px-4 py-2">{item.name}</td>
-                            <td className="px-4 py-2">₹{item.price}</td>
-                            <td className="px-4 py-2">{item.quantity}</td>
-                            <td className="px-4 py-2 font-medium">₹{item.total}</td>
-                            <td className="px-4 py-2 text-right">
+                                <td className="px-5 py-3 text-sm font-medium text-slate-900 dark:text-slate-100">{item.name}</td>
+                                <td className="px-5 py-3 text-sm text-slate-600 dark:text-slate-400">₹{item.price}</td>
+                                <td className="px-5 py-3 text-sm text-slate-600 dark:text-slate-400">{item.quantity}</td>
+                                <td className="px-5 py-3 text-sm font-semibold text-slate-900 dark:text-white">₹{item.total}</td>
+                                <td className="px-5 py-3 text-right">
                               <button
                                 type="button"
                                 onClick={() => handleRemoveItem(index)}
-                                className="text-red-600 hover:text-red-800"
+                                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                               >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
+                                    <Trash2 className="w-4 h-4" />
                               </button>
                             </td>
                           </tr>
@@ -534,66 +794,89 @@ export default function CreateOrderModal({
                       </tbody>
                     </table>
                   </div>
-                ) : (
+                ): (
                   <div className="text-center py-8 text-gray-500">
                     No products added yet. Select products above.
-                  </div>
-                )}
+                  </div>)
+                  }
 
                 {/* Subtotal Display */}
                 {formData.items.length > 0 && (
-                  <div className="text-right text-lg font-semibold">
-                    Subtotal: ₹{formData.subtotal}
+                      <div className="text-right text-lg font-bold text-slate-800 dark:text-white">
+                    Subtotal: ₹{subtotal}
                   </div>
                 )}
-              </div>
+                  </motion.div>
             )}
 
             {/* Step 3: Payment & Review */}
             {step === 3 && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Payment & Order Details</h3>
+                  <motion.div 
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    className="space-y-6"
+                  >
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Tax (₹)</label>
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tax (₹)</label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <Percent className="w-4 h-4" />
+                          </div>
                     <input
                       type="number"
                       min="0"
                       value={formData.tax}
                       onChange={(e) => setFormData({ ...formData, tax: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                     />
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Shipping Cost (₹)</label>
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Shipping Cost (₹)</label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <Truck className="w-4 h-4" />
+                          </div>
                     <input
                       type="number"
                       min="0"
                       value={formData.shippingCost}
                       onChange={(e) => setFormData({ ...formData, shippingCost: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                     />
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Discount (₹)</label>
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Discount (₹)</label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <Tag className="w-4 h-4" />
+                          </div>
                     <input
                       type="number"
                       min="0"
                       value={formData.discount}
                       onChange={(e) => setFormData({ ...formData, discount: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                     />
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Payment Method</label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <CreditCard className="w-4 h-4" />
+                          </div>
                     <select
                       value={formData.paymentMethod}
                       onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                     >
                       <option value="cash">Cash</option>
                       <option value="card">Card</option>
@@ -602,13 +885,18 @@ export default function CreateOrderModal({
                       <option value="razorpay">Razorpay</option>
                     </select>
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Payment Status</label>
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Payment Status</label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <Banknote className="w-4 h-4" />
+                          </div>
                     <select
                       value={formData.paymentStatus}
                       onChange={(e) => setFormData({ ...formData, paymentStatus: e.target.value })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                     >
                       <option value="pending">Pending</option>
                       <option value="paid">Paid</option>
@@ -616,13 +904,18 @@ export default function CreateOrderModal({
                       <option value="refunded">Refunded</option>
                     </select>
                   </div>
+                      </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Order Status</label>
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Order Status</label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <Package className="w-4 h-4" />
+                          </div>
                     <select
                       value={formData.orderStatus}
                       onChange={(e) => setFormData({ ...formData, orderStatus: e.target.value })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
                     >
                       <option value="pending">Pending</option>
                       <option value="processing">Processing</option>
@@ -632,79 +925,91 @@ export default function CreateOrderModal({
                       <option value="returned">Returned</option>
                     </select>
                   </div>
+                      </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Notes</label>
+                        <div className="relative">
+                          <div className="absolute top-3 left-3 text-slate-400">
+                            <StickyNote className="w-4 h-4" />
+                          </div>
                     <textarea
                       rows={2}
                       value={formData.notes}
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                      className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 resize-none"
                       placeholder="Any additional notes..."
                     />
                   </div>
+                      </div>
                 </div>
 
                 {/* Order Summary */}
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <h4 className="font-medium mb-2">Order Summary</h4>
-                  <div className="space-y-1">
-                    <div className="flex justify-between">
-                      <span>Subtotal:</span>
-                      <span className="font-medium">₹{formData.subtotal}</span>
+                    <div className="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/50">
+                      <h4 className="text-sm font-bold text-slate-800 dark:text-white mb-4">Order Summary</h4>
+                      <div className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <div className="flex justify-between">
+                          <span>Subtotal</span>
+                          <span className="font-medium text-slate-900 dark:text-slate-200">₹{subtotal.toLocaleString()}</span>
                     </div>
                     {formData.tax > 0 && (
                       <div className="flex justify-between">
-                        <span>Tax:</span>
-                        <span>+ ₹{formData.tax}</span>
+                            <span>Tax</span>
+                            <span className="font-medium text-slate-900 dark:text-slate-200">+ ₹{formData.tax.toLocaleString()}</span>
                       </div>
                     )}
                     {formData.shippingCost > 0 && (
                       <div className="flex justify-between">
-                        <span>Shipping:</span>
-                        <span>+ ₹{formData.shippingCost}</span>
+                            <span>Shipping</span>
+                            <span className="font-medium text-slate-900 dark:text-slate-200">+ ₹{formData.shippingCost.toLocaleString()}</span>
                       </div>
                     )}
                     {formData.discount > 0 && (
-                      <div className="flex justify-between text-green-600">
-                        <span>Discount:</span>
-                        <span>- ₹{formData.discount}</span>
+                          <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-medium">
+                            <span>Discount</span>
+                            <span>- ₹{formData.discount.toLocaleString()}</span>
                       </div>
                     )}
-                    <div className="border-t pt-1 mt-1 flex justify-between font-bold text-lg">
-                      <span>Total:</span>
-                      <span className="text-blue-600">₹{formData.totalAmount}</span>
+                        <div className="border-t border-slate-200 dark:border-slate-700 pt-3 mt-2 flex justify-between items-end">
+                          <span className="font-bold text-slate-800 dark:text-white">Total Amount</span>
+                          <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">₹{totalAmount.toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
-              </div>
+                  </motion.div>
             )}
+              </form>
+            </div>
 
             {/* Error Message */}
             {error && (
-              <div className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg">
+              <div className="px-6 pb-2">
+                <div className="p-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm rounded-xl font-medium border border-red-100 dark:border-red-800/50 flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
                 {error}
+              </div>
               </div>
             )}
 
             {/* Navigation Buttons */}
-            <div className="flex justify-between mt-6 pt-4 border-t">
+            <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex justify-between rounded-b-2xl">
               <div>
                 {step > 1 && (
                   <button
                     type="button"
                     onClick={handlePrevious}
-                    className="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-50"
+                    className="px-6 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2"
                   >
+                    <ArrowLeft className="w-4 h-4" />
                     Previous
                   </button>
                 )}
               </div>
-              <div className="flex space-x-3">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-50"
+                  className="px-6 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                 >
                   Cancel
                 </button>
@@ -712,25 +1017,32 @@ export default function CreateOrderModal({
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                    className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 dark:shadow-blue-900/30 hover:shadow-blue-300 flex items-center gap-2"
                   >
                     Next
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={handleSubmit}
                     disabled={loading}
-                    className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+                    className="px-8 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700 disabled:opacity-70 transition-all shadow-lg shadow-emerald-200 dark:shadow-emerald-900/30 hover:shadow-emerald-300 flex items-center gap-2"
                   >
-                    {loading ? "Creating..." : "Create Order"}
+                    {loading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="w-4 h-4" />
+                    )}
+                    {loading ? "Creating..." : "Confirm Order"}
                   </button>
                 )}
               </div>
             </div>
-          </form>
+          </motion.div>
         </div>
-      </div>
-    </div>
+      )}
+      
+    </AnimatePresence>
   );
 }

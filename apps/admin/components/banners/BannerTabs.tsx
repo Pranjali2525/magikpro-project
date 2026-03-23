@@ -40,7 +40,7 @@ export default function BannerTabs({
   return (
     <div className="relative group/tabs">
       {/* Fade edges - Corrected gradient syntax */}
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white via-white/80 to-transparent z-20" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 bg-linear-to-l from-white via-white/80 to-transparent z-20" />
 
       {/* Scroll container */}
       <div className="overflow-x-auto no-scrollbar py-4 -my-2 px-2 -mx-2">
@@ -69,7 +69,7 @@ export default function BannerTabs({
                 {isActive && (
                   <motion.div
                     layoutId="activeBrandTab"
-                    className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600"
+                    className="absolute inset-0 rounded-2xl bg-linear-to-r from-indigo-600 to-blue-600"
                     initial={false}
                     transition={{
                       type: "spring",

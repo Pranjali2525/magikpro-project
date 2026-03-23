@@ -66,7 +66,7 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
           >
             {/* Avatar with Gradient */}
             <div className="relative">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm shadow-lg shadow-blue-200">
+              <div className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm shadow-lg shadow-blue-200">
                 {user?.name ? getInitials(user.name) : "AD"}
               </div>
               <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full ring-2 ring-white"></div>
@@ -101,7 +101,7 @@ export default function Navbar({ isSidebarCollapsed }: NavbarProps) {
               {/* User Info Card */}
               <div className="px-4 py-3 border-b border-gray-100">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm">
+                  <div className="w-10 h-10 rounded-lg bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm">
                     {user?.name ? getInitials(user.name) : "AD"}
                   </div>
                   <div className="flex-1">

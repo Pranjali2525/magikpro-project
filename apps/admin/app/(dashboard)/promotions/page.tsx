@@ -177,7 +177,6 @@ function PromotionsContent() {
             onDelete={deleteAnnouncement}
             onEdit={handleEditAnnouncement}
             onCreate={handleCreateAnnouncement}
-            onReorder={reorderAnnouncements}
           />
         )}
 
