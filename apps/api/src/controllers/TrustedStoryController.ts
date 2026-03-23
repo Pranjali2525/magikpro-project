@@ -41,6 +41,18 @@ const toSingleString = (value: unknown): string => {
   return String(value);
 };
 
+const normalizeMediaType = (value: unknown): "video" | "image" | null => {
+  const parsed = toSingleString(value).trim().toLowerCase();
+  if (parsed === "video" || parsed === "image") {
+    return parsed;
+  }
+  return null;
+};
+
+const isVideoFile = (file: Express.Multer.File | undefined): boolean => {
+  return Boolean(file?.mimetype?.startsWith("video/"));
+};
+
 export const getAdminTrustedStories = async (req: Request, res: Response) => {
   try {
     const brandId = req.query.brandId as string | undefined;
@@ -68,12 +80,21 @@ export const getAdminTrustedStories = async (req: Request, res: Response) => {
 export const createTrustedStory = async (req: Request, res: Response) => {
   try {
     const { brandId, customerName, location, quote, mediaType, mediaUrl, displayOrder, active } = req.body;
+    const uploadedFile = (req as Request & { file?: Express.Multer.File }).file;
     const normalizedBrandId = toSingleString(brandId);
+    const normalizedCustomerName = toSingleString(customerName).trim();
 
-    if (!normalizedBrandId || !customerName) {
+    if (!normalizedBrandId || !normalizedCustomerName) {
       return res.status(400).json({
         status: "error",
         message: "brandId and customerName are required",
+      });
+    }
+
+    if (isVideoFile(uploadedFile)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Direct video upload is not allowed. Please provide a video URL.",
       });
     }
 
@@ -86,8 +107,11 @@ export const createTrustedStory = async (req: Request, res: Response) => {
       return res.status(404).json({ status: "error", message: "Brand not found" });
     }
 
+    const requestedMediaType = normalizeMediaType(mediaType);
+    const finalMediaType = requestedMediaType || resolveMediaType(uploadedFile, toSingleString(mediaType));
     const uploadedMediaUrl = getUploadedMediaUrl(req);
-    const finalMediaUrl = uploadedMediaUrl || mediaUrl;
+    const providedMediaUrl = toSingleString(mediaUrl).trim();
+    const finalMediaUrl = finalMediaType === "video" ? providedMediaUrl : uploadedMediaUrl || providedMediaUrl;
 
     if (!finalMediaUrl) {
       return res.status(400).json({ status: "error", message: "media file or mediaUrl is required" });
@@ -95,11 +119,11 @@ export const createTrustedStory = async (req: Request, res: Response) => {
 
     const story = await TrustedStory.create({
       brandId: normalizedBrandId,
-      customerName,
+      customerName: normalizedCustomerName,
       location: location || "",
       quote: quote || "",
       mediaUrl: finalMediaUrl,
-      mediaType: resolveMediaType((req as Request & { file?: Express.Multer.File }).file, mediaType),
+      mediaType: finalMediaType,
       displayOrder: Number.isFinite(Number(displayOrder)) ? Number(displayOrder) : 0,
       active: active === undefined ? true : active === "true" || active === true,
     });
@@ -129,22 +153,40 @@ export const updateTrustedStory = async (req: Request, res: Response) => {
     }
 
     const { brandId, customerName, location, quote, mediaType, mediaUrl, displayOrder, active } = req.body;
+    const uploadedFile = (req as Request & { file?: Express.Multer.File }).file;
     const normalizedBrandId = toSingleString(brandId);
+    const requestedMediaType = normalizeMediaType(mediaType);
+
+    if (isVideoFile(uploadedFile)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Direct video upload is not allowed. Please provide a video URL.",
+      });
+    }
 
     if (normalizedBrandId && !mongoose.Types.ObjectId.isValid(normalizedBrandId)) {
       return res.status(400).json({ status: "error", message: "Invalid brand ID" });
     }
 
     const uploadedMediaUrl = getUploadedMediaUrl(req);
-    const finalMediaUrl = uploadedMediaUrl || mediaUrl || existing.mediaUrl;
+    const providedMediaUrl = toSingleString(mediaUrl).trim();
+    const nextMediaType = requestedMediaType || resolveMediaType(uploadedFile, existing.mediaType);
+    const finalMediaUrl =
+      nextMediaType === "video"
+        ? providedMediaUrl || existing.mediaUrl
+        : uploadedMediaUrl || providedMediaUrl || existing.mediaUrl;
+
+    if (!finalMediaUrl) {
+      return res.status(400).json({ status: "error", message: "mediaUrl is required" });
+    }
 
     const updates: Record<string, unknown> = {
       mediaUrl: finalMediaUrl,
-      mediaType: resolveMediaType((req as Request & { file?: Express.Multer.File }).file, mediaType) || existing.mediaType,
+      mediaType: nextMediaType,
     };
 
     if (normalizedBrandId) updates.brandId = normalizedBrandId;
-    if (customerName !== undefined) updates.customerName = customerName;
+    if (customerName !== undefined) updates.customerName = toSingleString(customerName).trim();
     if (location !== undefined) updates.location = location;
     if (quote !== undefined) updates.quote = quote;
     if (displayOrder !== undefined && Number.isFinite(Number(displayOrder))) {

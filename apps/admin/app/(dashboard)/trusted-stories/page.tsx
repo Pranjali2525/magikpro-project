@@ -132,8 +132,18 @@ function TrustedStoriesContent() {
       return;
     }
 
-    if (!file && !form.mediaUrl?.trim()) {
-      setError("Upload media or provide a media URL");
+    if (form.mediaType === "video" && !form.mediaUrl?.trim()) {
+      setError("Video URL is required. Direct video upload is disabled.");
+      return;
+    }
+
+    if (form.mediaType === "image" && !file && !form.mediaUrl?.trim()) {
+      setError("Upload image or provide an image URL");
+      return;
+    }
+
+    if (form.mediaType === "video" && file) {
+      setError("Direct video upload is disabled. Please use a video URL.");
       return;
     }
 
@@ -188,7 +198,7 @@ function TrustedStoriesContent() {
           <div>
             <h1 className="text-2xl font-semibold text-gray-800">Stories</h1>
             <p className="mt-1 text-sm text-gray-600">
-              Upload customer story videos or images and manage them in real time.
+              Add customer story media. Videos must be provided via URL; images can be uploaded or linked.
             </p>
           </div>
           <button
@@ -331,9 +341,13 @@ function TrustedStoriesContent() {
                   <label className="mb-1 block text-sm font-medium text-gray-700">Media Type</label>
                   <select
                     value={form.mediaType}
-                    onChange={(event) =>
-                      setForm((prev) => ({ ...prev, mediaType: event.target.value as "video" | "image" }))
-                    }
+                    onChange={(event) => {
+                      const nextType = event.target.value as "video" | "image";
+                      setForm((prev) => ({ ...prev, mediaType: nextType }));
+                      if (nextType === "video") {
+                        setFile(null);
+                      }
+                    }}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
                   >
                     <option value="video">Video</option>
@@ -380,13 +394,18 @@ function TrustedStoriesContent() {
                   <input
                     type="file"
                     accept={form.mediaType === "video" ? "video/*" : "image/jpeg,image/jpg,image/png,image/webp"}
+                    disabled={form.mediaType === "video"}
                     onChange={(event) => {
                       const selectedFile = event.target.files?.[0] || null;
                       setFile(selectedFile);
                     }}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 disabled:cursor-not-allowed disabled:bg-gray-100"
                   />
-                  <p className="mt-1 text-xs text-gray-500">Works like product image upload.</p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    {form.mediaType === "video"
+                      ? "Direct video upload is disabled. Use Media URL for videos."
+                      : "Works like product image upload."}
+                  </p>
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">Or Media URL</label>
@@ -395,7 +414,11 @@ function TrustedStoriesContent() {
                     value={form.mediaUrl}
                     onChange={(event) => setForm((prev) => ({ ...prev, mediaUrl: event.target.value }))}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
-                    placeholder="https://example.com/story.mp4"
+                    placeholder={
+                      form.mediaType === "video"
+                        ? "https://example.com/story.mp4"
+                        : "https://example.com/story-image.webp"
+                    }
                   />
                 </div>
               </div>
