@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Download, Calendar, Filter, ShoppingBag, Clock, CheckCircle, XCircle } from "lucide-react";
+import { Download, Calendar, Filter, ShoppingBag, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { reportService } from "@/services/report.service";
 import { orderService } from "@/services/order.service";
 import { brandService } from "@/services/brand.service";
+import { motion } from "framer-motion";
+import Pagination from "../ui/Pagination";
 
 export default function OrdersReportTab() {
   const [loading, setLoading] = useState(false);
@@ -28,13 +30,8 @@ export default function OrdersReportTab() {
 
   const [tableData, setTableData] = useState<any[]>([]);
   const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
+  const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0, limit: 10 });
   const [tableLoading, setTableLoading] = useState(false);
-
-  useEffect(() => {
-    fetchBrands();
-    fetchStats();
-  }, [selectedBrand, startDate, endDate]);
 
   useEffect(() => {
     fetchBrands();
@@ -55,7 +52,12 @@ export default function OrdersReportTab() {
 
       if (data.success) {
         setTableData(data.data);
-        setTotal(data.pagination.total);
+        setPagination({
+          page: data.pagination.page,
+          pages: data.pagination.pages,
+          total: data.pagination.total,
+          limit: data.pagination.limit,
+        });
       }
     } catch (err) {
       console.error(err);
@@ -112,31 +114,31 @@ export default function OrdersReportTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-gray-400" />
+            <Calendar className="w-4 h-4 text-slate-400" />
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none bg-white dark:bg-slate-900"
             />
-            <span className="text-gray-400">to</span>
+            <span className="text-slate-400">to</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none bg-white dark:bg-slate-900"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-400" />
+            <Filter className="w-4 h-4 text-slate-400" />
             <select
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none min-w-40"
+              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none min-w-40 bg-white dark:bg-slate-900"
             >
               <option value="">All Brands</option>
               {brands.map((brand) => (
@@ -150,101 +152,66 @@ export default function OrdersReportTab() {
           <button
             onClick={handleExport}
             disabled={exporting}
-            className={`
-              ml-auto flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all
-              ${exporting ? "opacity-50 cursor-not-allowed" : ""}
-            `}
+            className="ml-auto flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all disabled:opacity-50 shadow-lg shadow-blue-200 dark:shadow-blue-900/30"
           >
             {exporting ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Download className="w-4 h-4" />
             )}
-            <span>Export CSV</span>
+            <span className="text-sm font-medium">Export CSV</span>
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-3 bg-blue-50 rounded-xl">
-            <ShoppingBag className="w-6 h-6 text-blue-600" />
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Total Orders</p>
-            <p className="text-2xl font-bold text-gray-900">{stats.totalOrders}</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-3 bg-yellow-50 rounded-xl">
-            <Clock className="w-6 h-6 text-yellow-600" />
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Pending</p>
-            <p className="text-2xl font-bold text-gray-900">{stats.pending}</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-3 bg-green-50 rounded-xl">
-            <CheckCircle className="w-6 h-6 text-green-600" />
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Delivered</p>
-            <p className="text-2xl font-bold text-gray-900">{stats.delivered}</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-3 bg-red-50 rounded-xl">
-            <XCircle className="w-6 h-6 text-red-600" />
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Cancelled</p>
-            <p className="text-2xl font-bold text-gray-900">{stats.cancelled}</p>
-          </div>
-        </div>
+        <StatCard label="Total Orders" value={stats.totalOrders} icon={ShoppingBag} color="blue" />
+        <StatCard label="Pending" value={stats.pending} icon={Clock} color="amber" />
+        <StatCard label="Delivered" value={stats.delivered} icon={CheckCircle} color="emerald" />
+        <StatCard label="Cancelled" value={stats.cancelled} icon={XCircle} color="red" />
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-gray-600">
+          <table className="min-w-full text-sm divide-y divide-slate-200 dark:divide-slate-800">
+            <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs uppercase font-bold tracking-wider">
               <tr>
-                <th className="px-4 py-3 text-left">Order</th>
-                <th className="px-4 py-3 text-left">Date</th>
-                <th className="px-4 py-3 text-left">Brand</th>
-                <th className="px-4 py-3 text-left">Customer</th>
-                <th className="px-4 py-3 text-left">Amount</th>
-                <th className="px-4 py-3 text-left">Payment</th>
-                <th className="px-4 py-3 text-left">Status</th>
+                <th className="px-6 py-4 text-left">Order</th>
+                <th className="px-6 py-4 text-left">Date</th>
+                <th className="px-6 py-4 text-left">Brand</th>
+                <th className="px-6 py-4 text-left">Customer</th>
+                <th className="px-6 py-4 text-right">Amount</th>
+                <th className="px-6 py-4 text-center">Payment</th>
+                <th className="px-6 py-4 text-center">Status</th>
               </tr>
             </thead>
 
-            <tbody>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {tableLoading ? (
                 <tr>
                   <td colSpan={7} className="text-center py-6">
-                    Loading...
+                    <div className="flex justify-center items-center gap-2 text-slate-500">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Loading table data...</span>
+                    </div>
                   </td>
                 </tr>
               ) : tableData.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-6 text-gray-500">
+                  <td colSpan={7} className="text-center py-12 text-slate-500">
                     No orders found
                   </td>
                 </tr>
               ) : (
                 tableData.map((order) => (
-                  <tr key={order.orderNumber} className="border-t">
-                    <td className="px-4 py-3 font-medium">{order.orderNumber}</td>
-                    <td className="px-4 py-3">{order.date}</td>
-                    <td className="px-4 py-3">{order.brandName}</td>
-                    <td className="px-4 py-3">{order.customerName}</td>
-                    <td className="px-4 py-3">₹{order.totalAmount}</td>
-                    <td className="px-4 py-3 capitalize">{order.paymentMethod}</td>
-                    <td className="px-4 py-3 capitalize">{order.orderStatus}</td>
+                  <tr key={order.orderNumber} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="px-6 py-4 font-mono font-semibold text-blue-600">{order.orderNumber}</td>
+                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{order.date}</td>
+                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{order.brandName}</td>
+                    <td className="px-6 py-4 font-medium text-slate-800 dark:text-white">{order.customerName}</td>
+                    <td className="px-6 py-4 text-right font-bold text-slate-900 dark:text-white">₹{order.totalAmount?.toLocaleString()}</td>
+                    <td className="px-6 py-4 text-center capitalize text-slate-600 dark:text-slate-400">{order.paymentMethod}</td>
+                    <td className="px-6 py-4 text-center capitalize text-slate-600 dark:text-slate-400">{order.orderStatus}</td>
                   </tr>
                 ))
               )}
@@ -252,29 +219,44 @@ export default function OrdersReportTab() {
           </table>
         </div>
 
-        {/* Pagination */}
-        <div className="flex justify-between items-center p-4 border-t">
-          <button
-            disabled={page === 1}
-            onClick={() => setPage((p) => p - 1)}
-            className="px-4 py-2 border rounded disabled:opacity-50"
-          >
-            Prev
-          </button>
-
-          <span className="text-sm text-gray-600">
-            Page {page} / {Math.ceil(total / 10)}
-          </span>
-
-          <button
-            disabled={page >= Math.ceil(total / 10)}
-            onClick={() => setPage((p) => p + 1)}
-            className="px-4 py-2 border rounded disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
+        {pagination.total > 0 && (
+          <Pagination
+            currentPage={pagination.page}
+            totalPages={pagination.pages}
+            totalItems={pagination.total}
+            pageSize={pagination.limit}
+            onPageChange={setPage}
+          />
+        )}
       </div>
     </div>
+  );
+}
+
+function StatCard({ label, value, icon: Icon, color }: { label: string, value: number | string, icon: any, color: "blue" | "amber" | "emerald" | "red" }) {
+  const styles = {
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
+    amber: "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400",
+    emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400",
+    red: "bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400",
+  };
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 group"
+    >
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">{label}</p>
+          <h3 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{value}</h3>
+        </div>
+        <div className={`p-3.5 rounded-xl ${styles[color]} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
+          <Icon className="w-6 h-6" />
+        </div>
+      </div>
+    </motion.div>
   );
 }

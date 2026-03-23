@@ -29,8 +29,8 @@ export default function BannerCard({
   const [isHovered, setIsHovered] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const handleDeleteClick = () => {
-    setShowDeleteConfirm(true);
+   const handleDeleteClick = () => {
+    setShowDeleteConfirm(true); 
   };
 
   const handleConfirmDelete = () => {
@@ -53,16 +53,16 @@ export default function BannerCard({
 
   return (
     <>
-      <motion.div
-        layout
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className="group relative bg-white rounded-3xl shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col h-full overflow-hidden border border-slate-100"
-      >
-        {/* Drag Handle */}
+    <motion.div 
+      layout
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="group relative bg-white rounded-3xl shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col h-full overflow-hidden border border-slate-100"
+    >
+      {/* Drag Handle */}
         <div
           {...dragHandleProps}
           className="absolute top-4 left-4 z-30 p-2 bg-white/20 backdrop-blur-md rounded-xl text-white opacity-0 group-hover:opacity-100 cursor-move hover:bg-white/30 transition-all duration-300 border border-white/20 shadow-lg"
@@ -196,19 +196,19 @@ export default function BannerCard({
                 label="Edit"
                 onClick={(e) => { e.stopPropagation(); onEdit(banner); }}
               />
+              <ActionButton 
+                icon={<Trash2 className="w-4 h-4" />} 
+                label="Delete"
+                onClick={(e) => { e.stopPropagation(); handleDeleteClick(); }}
+                color="red"
+              />
             </div>
-            <ActionButton
-              icon={<Trash2 className="w-4 h-4" />}
-              label="Delete"
-              onClick={(e) => { e.stopPropagation(); handleDeleteClick(); }}
-              color="red"
-            />
           </motion.div>
         </div>
-      </motion.div>
+    </motion.div>
 
-      {showDeleteConfirm && createPortal(
-        <ConfirmDialog
+    {showDeleteConfirm && createPortal(
+      <ConfirmDialog
           isOpen={showDeleteConfirm}
           title="Delete Banner"
           message={`Are you sure you want to delete "${banner.title}"?`}
@@ -218,30 +218,31 @@ export default function BannerCard({
           confirmButtonColor="bg-red-600"
         />,
         document.body
-      )}
+    )}
     </>
   );
 }
 
 function ActionButton({ icon, label, onClick, active, color = "slate" }: { icon: React.ReactNode, label: string, onClick: (e: React.MouseEvent) => void, active?: boolean, color?: "green" | "red" | "slate" }) {
   const colors = {
-    green: active ? "text-green-600 bg-green-50 hover:bg-green-100" : "text-slate-400 hover:text-green-600 hover:bg-green-50",
-    red: "text-red-500 hover:bg-red-50 hover:text-red-600",
-    slate: "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+      green: active ? "text-green-600 bg-green-50 hover:bg-green-100" : "text-slate-400 hover:text-green-600 hover:bg-green-50",
+      red: "text-red-500 hover:bg-red-50 hover:text-red-600",
+      slate: "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
   };
 
   return (
-    <div className="relative group/btn">
-      <button
-        onClick={onClick}
-        className={`p-2.5 rounded-xl transition-all duration-200 ${colors[color]}`}
-      >
-        {icon}
-      </button>
-      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-[10px] font-bold text-white bg-slate-900 rounded-lg opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-xl transform translate-y-1 group-hover/btn:translate-y-0">
-        {label}
-        <span className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900" />
-      </span>
-    </div>
+      <div className="relative group/btn">
+          <button
+              onClick={onClick}
+              className={`p-2.5 rounded-xl transition-all duration-200 ${colors[color]}`}
+          >
+              {icon}
+          </button>
+          <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-[10px] font-bold text-white bg-slate-900 rounded-lg opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-xl transform translate-y-1 group-hover/btn:translate-y-0">
+              {label}
+              <span className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900" />
+          </span>
+      </div>
+      
   );
 }

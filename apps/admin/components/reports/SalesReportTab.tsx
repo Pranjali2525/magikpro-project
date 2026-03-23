@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Download, Calendar, Filter, TrendingUp, ShoppingBag, Landmark } from "lucide-react";
+import { Download, Calendar, Filter, TrendingUp, ShoppingBag, Landmark, Loader2 } from "lucide-react";
 import { reportService } from "@/services/report.service";
 import { orderService } from "@/services/order.service";
 import { brandService } from "@/services/brand.service";
+import { motion } from "framer-motion";
+import Pagination from "../ui/Pagination";
 
 export default function SalesReportTab() {
   const [loading, setLoading] = useState(false);
@@ -105,31 +107,31 @@ export default function SalesReportTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-gray-400" />
+            <Calendar className="w-4 h-4 text-slate-400" />
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none bg-white dark:bg-slate-900 dark:text-white"
             />
-            <span className="text-gray-400">to</span>
+            <span className="text-slate-400">to</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none bg-white dark:bg-slate-900 dark:text-white"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-400" />
+            <Filter className="w-4 h-4 text-slate-400" />
             <select
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none min-w-40"
+              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none min-w-40 bg-white dark:bg-slate-900 dark:text-white"
             >
               <option value="">All Brands</option>
               {brands.map((brand) => (
@@ -143,107 +145,128 @@ export default function SalesReportTab() {
           <button
             onClick={handleExport}
             disabled={exporting}
-            className={`
-              ml-auto flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all
-              ${exporting ? "opacity-50 cursor-not-allowed" : ""}
-            `}
+            className="ml-auto flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all disabled:opacity-50 shadow-lg shadow-blue-200 dark:shadow-blue-900/30"
           >
             {exporting ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Download className="w-4 h-4" />
             )}
-            <span>Export CSV</span>
+            <span className="text-sm font-medium">Export CSV</span>
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-3 bg-blue-50 rounded-xl">
-            <TrendingUp className="w-6 h-6 text-blue-600" />
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Total Sales</p>
-            <p className="text-2xl font-bold text-gray-900">₹{stats.totalSales.toLocaleString()}</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-3 bg-green-50 rounded-xl">
-            <ShoppingBag className="w-6 h-6 text-green-600" />
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Total Orders</p>
-            <p className="text-2xl font-bold text-gray-900">{stats.totalOrders}</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="p-3 bg-orange-50 rounded-xl">
-            <Landmark className="w-6 h-6 text-orange-600" />
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Total Tax (Est.)</p>
-            <p className="text-2xl font-bold text-gray-900">₹{stats.totalTax.toLocaleString()}</p>
-          </div>
-        </div>
+        <StatCard 
+          label="Total Sales" 
+          value={`₹${stats.totalSales.toLocaleString()}`} 
+          icon={TrendingUp} 
+          color="blue" 
+          delay={0.1}
+        />
+        <StatCard 
+          label="Total Orders" 
+          value={stats.totalOrders} 
+          icon={ShoppingBag} 
+          color="emerald" 
+          delay={0.2}
+        />
+        <StatCard 
+          label="Total Tax (Est.)" 
+          value={`₹${stats.totalTax.toLocaleString()}`} 
+          icon={Landmark} 
+          color="orange" 
+          delay={0.3}
+        />
       </div>
 
-
-
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-gray-600">
+          <table className="min-w-full text-sm divide-y divide-slate-200 dark:divide-slate-800">
+            <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs uppercase font-bold tracking-wider">
               <tr>
-                <th className="px-4 py-3 text-left">Order</th>
-                <th className="px-4 py-3 text-left">Date</th>
-                <th className="px-4 py-3 text-left">Brand</th>
-                <th className="px-4 py-3 text-left">Customer</th>
-                <th className="px-4 py-3 text-left">Amount</th>
-                <th className="px-4 py-3 text-left">Payment</th>
+                <th className="px-6 py-4 text-left">Order</th>
+                <th className="px-6 py-4 text-left">Date</th>
+                <th className="px-6 py-4 text-left">Brand</th>
+                <th className="px-6 py-4 text-left">Customer</th>
+                <th className="px-6 py-4 text-right">Amount</th>
+                <th className="px-6 py-4 text-center">Payment</th>
               </tr>
             </thead>
 
-            <tbody>
-              {tableData.map((row, i) => (
-                <tr key={i} className="border-t">
-                  <td className="px-4 py-3 font-medium">{row.orderNumber}</td>
-                  <td className="px-4 py-3">{row.date}</td>
-                  <td className="px-4 py-3">{row.brandName}</td>
-                  <td className="px-4 py-3">{row.customerName}</td>
-                  <td className="px-4 py-3">₹{row.totalAmount}</td>
-                  <td className="px-4 py-3 capitalize">{row.paymentMethod}</td>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {tableData.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="text-center py-12 text-slate-500 dark:text-slate-400">
+                    No sales data found for this period
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                tableData.map((row, i) => (
+                  <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="px-6 py-4 font-mono font-semibold text-blue-600 dark:text-blue-400">
+                      {row.orderNumber}
+                    </td>
+                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{row.date}</td>
+                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{row.brandName}</td>
+                    <td className="px-6 py-4 font-medium text-slate-800 dark:text-white">{row.customerName}</td>
+                    <td className="px-6 py-4 text-right font-bold text-slate-900 dark:text-white">
+                      ₹{row.totalAmount?.toLocaleString()}
+                    </td>
+                    <td className="px-6 py-4 text-center capitalize text-slate-600 dark:text-slate-400">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        row.paymentMethod === 'cod' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
+                        row.paymentMethod === 'prepaid' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                        'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400'
+                      }`}>
+                        {row.paymentMethod || 'N/A'}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
-        {/* Pagination */}
-        <div className="flex justify-between items-center p-4">
-          <button
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-            className="px-3 py-1 border rounded"
-          >
-            Prev
-          </button>
-
-          <span className="text-sm">
-            Page {page} / {Math.ceil(total / 10)}
-          </span>
-
-          <button
-            disabled={page * 10 >= total}
-            onClick={() => setPage(page + 1)}
-            className="px-3 py-1 border rounded"
-          >
-            Next
-          </button>
-        </div>
+        {total > 0 && (
+          <Pagination
+            currentPage={page}
+            totalPages={Math.ceil(total / 10)}
+            totalItems={total}
+            pageSize={10}
+            onPageChange={setPage}
+          />
+        )}
       </div>
     </div>
+  );
+}
+
+function StatCard({ label, value, icon: Icon, color, delay }: { label: string, value: string | number, icon: any, color: "blue" | "emerald" | "orange", delay: number }) {
+  const styles = {
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
+    emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400",
+    orange: "bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400",
+  };
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay }}
+      className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 group"
+    >
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">{label}</p>
+          <h3 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{value}</h3>
+        </div>
+        <div className={`p-3.5 rounded-xl ${styles[color]} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
+          <Icon className="w-6 h-6" />
+        </div>
+      </div>
+    </motion.div>
   );
 }

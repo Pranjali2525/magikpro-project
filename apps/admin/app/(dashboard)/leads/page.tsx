@@ -8,6 +8,8 @@ import LeadTabs from "@/components/leads/LeadTabs";
 import LeadTable from "@/components/leads/LeadTable";
 import Pagination from "@/components/ui/Pagination";
 import ImportLeadsModal from "@/components/leads/ImportLeadsModal";
+import { motion } from "framer-motion";
+import { Users, Phone, CheckCircle2, ListFilter } from "lucide-react";
 
 function LeadsContent() {
   const { 
@@ -34,8 +36,10 @@ function LeadsContent() {
   // Calculate counts for tabs
   const totalCounts = {
     all: stats?.overview[0]?.total || 0,
-    magikpro: allLeads.filter(l => l.brandId?.name === "MagikPro").length,
-    nutrinative: allLeads.filter(l => l.brandId?.name === "Nutrinative").length
+    ...brands.reduce((acc, brand) => ({
+      ...acc,
+      [brand._id]: allLeads.filter(l => l.brandId?._id === brand._id).length
+    }), {})
   };
 
   const refreshLeads = () => {
@@ -59,47 +63,56 @@ const handleImport = () => {
 
   return (
     <Layout>
-      <div className="space-y-6">
+      <div className="space-y-8 max-w-[1600px] mx-auto">
         {/* Header */}
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-800">Leads Management</h1>
-            <p className="text-sm text-gray-600 mt-1">
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Leads Management</h1>
+            <p className="text-slate-500 dark:text-slate-400 mt-2 text-lg">
               Track and manage enquiries from both websites
             </p>
           </div>
-
-          {/* Stats Summary */}
-          {stats && (
-            <div className="flex space-x-6">
-              <div className="text-right">
-                <p className="text-xs text-gray-500">New</p>
-                <p className="text-xl font-semibold text-blue-600">{stats.overview[0]?.new || 0}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-gray-500">Contacted</p>
-                <p className="text-xl font-semibold text-yellow-600">{stats.overview[0]?.contacted || 0}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-gray-500">Converted</p>
-                <p className="text-xl font-semibold text-green-600">{stats.overview[0]?.converted || 0}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-gray-500">Total</p>
-                <p className="text-xl font-semibold text-gray-600">{stats.overview[0]?.total || 0}</p>
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Error Message */}
-        {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-sm text-red-600">{error}</p>
+        {/* Stats Grid */}
+        {stats && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+             <StatCard 
+               label="New Leads" 
+               value={stats.overview[0]?.new || 0} 
+               icon={Users} 
+               color="blue" 
+             />
+             <StatCard 
+               label="Contacted" 
+               value={stats.overview[0]?.contacted || 0} 
+               icon={Phone} 
+               color="amber" 
+             />
+             <StatCard 
+               label="Converted" 
+               value={stats.overview[0]?.converted || 0} 
+               icon={CheckCircle2} 
+               color="emerald" 
+             />
+             <StatCard 
+               label="Total Leads" 
+               value={stats.overview[0]?.total || 0} 
+               icon={ListFilter} 
+               color="slate" 
+             />
           </div>
         )}
 
-        <div className="space-y-0">
+        {/* Error Message */}
+        {error && (
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-xl text-red-600 dark:text-red-400 text-sm font-medium flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-red-500" />
+            {error}
+          </motion.div>
+        )}
+
+        <div className="space-y-6">
           {/* Brand Tabs */}
           <LeadTabs 
             brands={brands}
@@ -148,6 +161,34 @@ const handleImport = () => {
     )}
       </div>
     </Layout>
+  );
+}
+
+function StatCard({ label, value, icon: Icon, color }: { label: string, value: number, icon: any, color: "blue" | "amber" | "emerald" | "slate" }) {
+  const styles = {
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
+    amber: "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400",
+    emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400",
+    slate: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+  };
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 group"
+    >
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">{label}</p>
+          <h3 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{value}</h3>
+        </div>
+        <div className={`p-3.5 rounded-xl ${styles[color]} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
+          <Icon className="w-6 h-6" />
+        </div>
+      </div>
+    </motion.div>
   );
 }
 

@@ -2,6 +2,8 @@
 "use client";
 
 import { Brand } from "@/types/brand.types";
+import { motion } from "framer-motion";
+import { Users } from "lucide-react";
 
 interface UserTabsProps {
   brands: Brand[];
@@ -28,115 +30,119 @@ export default function UserTabs({
 
   if (loading && brands.length === 0) {
     return (
-      <div className="border-b border-gray-200">
-        <nav className="flex space-x-8">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="py-4 px-1">
-              <div className="h-6 w-24 bg-gray-200 animate-pulse rounded"></div>
-            </div>
-          ))}
-        </nav>
+      <div className="flex gap-2 p-1 bg-slate-100/50 rounded-xl border border-slate-200/50 w-fit mb-6">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-10 w-32 bg-slate-200 animate-pulse rounded-lg" />
+        ))}
       </div>
     );
   }
 
+  const tabs: {
+    id: string;
+    label: string;
+    value: Brand | null;
+    icon: any;
+    count?: number;
+  }[] = [
+    {
+      id: "all",
+      label: "All Users",
+      value: null,
+      icon: <Users size={18} />,
+      count: counts?.all,
+    },
+  ];
+
+  if (magikproBrand) {
+    tabs.push({
+      id: magikproBrand._id,
+      label: magikproBrand.name,
+      value: magikproBrand,
+      icon: magikproBrand.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img 
+          src={magikproBrand.logo} 
+          alt={magikproBrand.name}
+          className="w-5 h-5 rounded-full object-cover"
+        />
+      ) : (
+        <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center text-[10px] font-bold text-blue-600">
+          M
+        </div>
+      ),
+      count: counts?.magikpro,
+    });
+  }
+
+  if (nutrinativeBrand) {
+    tabs.push({
+      id: nutrinativeBrand._id,
+      label: nutrinativeBrand.name,
+      value: nutrinativeBrand,
+      icon: nutrinativeBrand.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img 
+          src={nutrinativeBrand.logo} 
+          alt={nutrinativeBrand.name}
+          className="w-5 h-5 rounded-full object-cover"
+        />
+      ) : (
+        <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-[10px] font-bold text-emerald-600">
+          N
+        </div>
+      ),
+      count: counts?.nutrinative,
+    });
+  }
+
   return (
-    <div className="border-b border-gray-200">
-      <nav className="flex space-x-8">
-        {/* All Tab */}
-        <button
-          onClick={() => onSelectBrand(null)}
-          className={`
-            py-4 px-1 border-b-2 font-medium text-sm transition-all duration-200 relative
-            ${selectedBrand === null
-              ? "border-blue-500 text-blue-600"
-              : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-            }
-          `}
-        >
-          <div className="flex items-center space-x-2">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <span>All Users</span>
-            {counts?.all !== undefined && (
-              <span className="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full">
-                {counts.all}
+    <div className="flex flex-wrap gap-2 p-1.5 bg-slate-100/80 backdrop-blur-md rounded-2xl border border-slate-200/60 w-fit mb-8 shadow-xs">
+      {tabs.map((tab) => {
+        const isSelected =
+          (selectedBrand === null && tab.value === null) ||
+          (selectedBrand?._id === tab.value?._id);
+
+        return (
+          <button
+            key={tab.id}
+            onClick={() => onSelectBrand(tab.value as Brand | null)}
+            className={`
+              relative flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 select-none
+              ${isSelected ? "text-slate-800" : "text-slate-500 hover:text-slate-700 hover:bg-slate-200/50"}
+            `}
+          >
+            {isSelected && (
+              <motion.div
+                layoutId="activeTab"
+                className="absolute inset-0 bg-white rounded-xl shadow-sm border border-slate-200/50"
+                initial={false}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              />
+            )}
+            
+            <span className="relative z-10 flex items-center justify-center w-5 h-5">
+                {tab.icon}
+            </span>
+            
+            <span className="relative z-10">{tab.label}</span>
+            
+            {tab.count !== undefined && (
+              <span 
+                className={`
+                  relative z-10 ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors
+                  ${isSelected 
+                    ? "bg-slate-100 text-slate-900" 
+                    : "bg-slate-200/50 text-slate-500 group-hover:bg-slate-200"
+                  }
+                `}
+              >
+                {tab.count}
               </span>
             )}
-          </div>
-        </button>
-
-        {/* MagikPro Tab */}
-        {magikproBrand && (
-          <button
-            onClick={() => onSelectBrand(magikproBrand)}
-            className={`
-              py-4 px-1 border-b-2 font-medium text-sm transition-all duration-200 relative
-              ${selectedBrand?._id === magikproBrand._id
-                ? "border-blue-500 text-blue-600"
-                : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-              }
-            `}
-          >
-            <div className="flex items-center space-x-2">
-              {magikproBrand.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img 
-                  src={magikproBrand.logo} 
-                  alt={magikproBrand.name}
-                  className="w-5 h-5 rounded-full"
-                />
-              ) : (
-                <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-600">
-                  M
-                </div>
-              )}
-              <span>{magikproBrand.name}</span>
-              {counts?.magikpro !== undefined && (
-                <span className="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full">
-                  {counts.magikpro}
-                </span>
-              )}
-            </div>
           </button>
-        )}
-
-        {/* Nutrinative Tab */}
-        {nutrinativeBrand && (
-          <button
-            onClick={() => onSelectBrand(nutrinativeBrand)}
-            className={`
-              py-4 px-1 border-b-2 font-medium text-sm transition-all duration-200 relative
-              ${selectedBrand?._id === nutrinativeBrand._id
-                ? "border-blue-500 text-blue-600"
-                : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-              }
-            `}
-          >
-            <div className="flex items-center space-x-2">
-              {nutrinativeBrand.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img 
-                  src={nutrinativeBrand.logo} 
-                  alt={nutrinativeBrand.name}
-                  className="w-5 h-5 rounded-full"
-                />
-              ) : (
-                <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center text-xs font-bold text-green-600">
-                  N
-                </div>
-              )}
-              <span>{nutrinativeBrand.name}</span>
-              {counts?.nutrinative !== undefined && (
-                <span className="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full">
-                  {counts.nutrinative}
-                </span>
-              )}
-            </div>
-          </button>
-        )}
-      </nav>
+        );
+      })}
     </div>
   );
 }

@@ -59,22 +59,6 @@ export default function Pagination({
         <span className="font-medium">{totalItems}</span> results
       </div>
 
-      {/* Page size selector */}
-      {showPageSize && onPageSizeChange && (
-        <div className="flex items-center space-x-2">
-          <label className="text-sm text-gray-600">Show:</label>
-          <select
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="px-2 py-1 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value={10}>10</option>
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-        </div>
-      )}
 
       {/* Pagination buttons */}
       <div className="flex items-center space-x-2">

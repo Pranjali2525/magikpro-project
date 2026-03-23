@@ -2,9 +2,23 @@
 
 import { Order } from "@/types/order.types";
 import { useState } from "react";
-import OrderStatusBadge from "./OrderStatusBadge";
 import OrderViewModal from "./OrderViewModal";
-import ConfirmDialog from "@/components/common/ConfirmDialog";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  Eye, 
+  Trash2, 
+  Search, 
+  ShoppingCart, 
+  CreditCard, 
+  ChevronDown,
+  Calendar, 
+  User, 
+  Package, 
+  Loader2,
+  X
+} from "lucide-react";
+import ConfirmDialog from "../common/ConfirmDialog";
+import { createPortal } from "react-dom";
 
 interface OrdersTableProps {
   orders: Order[];
@@ -22,6 +36,7 @@ export default function OrdersTable({
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [paymentFilter, setPaymentFilter] = useState<string>("");
+  const [orderToDelete, setOrderToDelete] = useState<Order | null>(null);
 
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [updatingPaymentId, setUpdatingPaymentId] = useState<string | null>(
@@ -64,33 +79,16 @@ export default function OrdersTable({
     }
   };
 
-  const handleDeleteClick = (orderId: string, orderNumber: string) => {
-    setDeleteConfirm({
-      isOpen: true,
-      orderId,
-      orderNumber
-    });
+  const handleDeleteClick = (order: Order) => {
+    setOrderToDelete(order);
   };
 
-  const handleConfirmDelete = async () => {
-    await onDelete(deleteConfirm.orderId);
-    setDeleteConfirm({ isOpen: false, orderId: '', orderNumber: '' });
+  const confirmDelete = async () => {
+    if (orderToDelete) {
+      await onDelete(orderToDelete._id);
+      setOrderToDelete(null);
+    }
   };
-
-  const handleCancelDelete = () => {
-    setDeleteConfirm({ isOpen: false, orderId: '', orderNumber: '' });
-  };
-
-  // const formatDate = (dateString: string) => {
-  //   const date = new Date(dateString);
-  //   return date.toLocaleDateString("en-US", {
-  //     year: "numeric",
-  //     month: "short",
-  //     day: "numeric",
-  //     hour: "2-digit",
-  //     minute: "2-digit",
-  //   });
-  // };
 
   const handleGenerateInvoice = async (orderId: string) => {
     try {
@@ -102,6 +100,7 @@ export default function OrdersTable({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
         }
       );
@@ -136,17 +135,14 @@ export default function OrdersTable({
       hour: "2-digit",
       minute: "2-digit"
     });
-
+    
     return (
-      <>
-        <div>{formattedDate}</div>
-        <div className="text-xs text-gray-500">{formattedTime}</div>
-      </>
+      <div className="flex flex-col">
+        <span className="font-medium text-slate-700 dark:text-slate-300">{formattedDate}</span>
+        <span className="text-xs text-slate-400">{formattedTime}</span>
+      </div>
     );
   };
-
-
-
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-IN", {
@@ -154,6 +150,28 @@ export default function OrdersTable({
       currency: "INR",
       minimumFractionDigits: 0,
     }).format(amount);
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "delivered":
+      case "paid":
+        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800";
+      case "shipped":
+        return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800";
+      case "processing":
+        return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800";
+      case "pending":
+        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800";
+      case "cancelled":
+      case "failed":
+        return "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800";
+      case "returned":
+      case "refunded":
+        return "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800";
+      default:
+        return "bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700";
+    }
   };
 
   // Filter orders
@@ -174,40 +192,55 @@ export default function OrdersTable({
     return matchesSearch && matchesStatus && matchesPayment;
   });
 
+  if (orders.length === 0) {
+    return (
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }} 
+        animate={{ opacity: 1, y: 0 }} 
+        className="text-center py-24 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col items-center justify-center"
+      >
+        <div className="w-24 h-24 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mb-6">
+          <ShoppingCart className="w-12 h-12 text-blue-600" />
+        </div>
+        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No orders found</h3>
+        <p className="text-slate-500 dark:text-slate-400 mb-8 max-w-sm mx-auto leading-relaxed">
+          Your order history is currently empty. New orders will appear here once customers start purchasing.
+        </p>
+      </motion.div>
+    );
+  }
+
   return (
-    <>
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+    <div className="space-y-6">
         {/* Filters Bar */}
-        <div className="mt-0 p-2 border-b bg-gray-50/60">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             {/* Search */}
-            <div className="relative flex-1 min-w-65">
+            <div className="relative w-full sm:max-w-md group">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Search className="h-5 w-5 text-slate-400 dark:text-slate-500 group-focus-within:text-blue-500 transition-colors" />
+              </div>
               <input
                 type="text"
-                placeholder="Search by order number, customer name, email or phone..."
+                placeholder="Search orders..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="block w-full pl-10 pr-10 py-3 border border-slate-200 dark:border-slate-700 rounded-xl leading-5 bg-white dark:bg-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 sm:text-sm shadow-sm transition-all hover:border-slate-300 dark:hover:border-slate-600"
               />
-              <svg
-                className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
+              {searchTerm && (
+                <button 
+                  onClick={() => setSearchTerm("")}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
+            <div className="flex flex-wrap gap-3 w-full sm:w-auto">
             <select
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="h-10 min-w-36 rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 bg-white dark:bg-slate-900 dark:text-slate-100 cursor-pointer"
             >
               <option value="">All Payment Status</option>
               <option value="pending">Pending</option>
@@ -219,7 +252,7 @@ export default function OrdersTable({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-10 min-w-36 rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 bg-white dark:bg-slate-900 dark:text-slate-100 cursor-pointer"
             >
               <option value="">All Order Status</option>
               <option value="pending">Pending</option>
@@ -233,128 +266,105 @@ export default function OrdersTable({
         </div>
 
         {/* Table */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+            <thead className="bg-slate-50/80 dark:bg-slate-800/80 backdrop-blur-sm sticky top-0 z-10">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Order
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Customer
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Items
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Total
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Payment
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Date
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
-                </th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Order</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Customer</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Items</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Payment</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Date</th>
+                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {filteredOrders.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={8}
-                    className="px-6 py-8 text-center text-gray-500"
+            <tbody className="bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
+              <AnimatePresence>
+                {filteredOrders.length === 0 ? (
+                  <motion.tr
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                   >
-                    No orders found
-                  </td>
-                </tr>
-              ) : (
-                filteredOrders.map((order) => (
-                  <tr key={order._id} className="hover:bg-gray-50">
+                    <td colSpan={8} className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                      No matching orders found
+                    </td>
+                  </motion.tr>
+                ) : (
+                  filteredOrders.map((order, index) => (
+                    <motion.tr 
+                      key={order._id} 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.05 }}
+                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors group"
+                    >
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        {order.brandId?.logo ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={order.brandId.logo}
-                            alt={order.brandId.name}
-                            className="w-6 h-6 rounded-full mr-2"
-                          />
-                        ) : (
-                          <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600 mr-2">
-                            {order.brandId?.name?.charAt(0)}
+                          <div className="h-10 w-10 shrink-0 relative rounded-full overflow-hidden border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
+                            {order.brandId?.logo ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={order.brandId.logo} alt={order.brandId.name} className="h-full w-full object-cover" />
+                            ) : (
+                              <span className="text-xs font-bold text-slate-500">{order.brandId?.name?.charAt(0)}</span>
+                            )}
                           </div>
-                        )}
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">
+                          <div className="ml-3">
+                            <div className="text-sm font-semibold text-slate-900 dark:text-white font-mono">
                             {order.orderNumber}
                           </div>
-                          <div className="text-xs text-gray-500">
+                            <div className="text-xs text-slate-500 dark:text-slate-400">
                             {order.brandId?.name}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-gray-900">
-                        {order.customer.name}
-                      </div>
-                      <div className="text-sm text-gray-500">
+                        <div className="flex flex-col">
+                          <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{order.customer.name}</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                         {order.customer.email}
-                      </div>
-                      <div className="text-xs text-gray-400">
+                          </span>
+                          <span className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                         {order.customer.phone}
-                      </div>
+                          </span>
+                        </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">
-                        {order.items.length} item
-                        {order.items.length > 1 ? "s" : ""}
+                        <div className="flex flex-col">
+                          <div className="text-sm text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                            <Package className="w-3.5 h-3.5 text-slate-400" />
+                            <span>{order.items.length} item{order.items.length > 1 ? "s" : ""}</span>
                       </div>
-                      <div className="text-xs text-gray-500">
+                          <span className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1 max-w-37.5" title={order.items.map(i => i.name).join(", ")}>
                         {order.items
-                          .map((item) => item.quantity + "x " + item.name)
+                              .map((item) => `${item.quantity}x ${item.name}`)
                           .join(", ")
-                          .substring(0, 30)}
-                        {order.items.length > 1 ? "..." : ""}
-                      </div>
+                            }
+                          </span>
+                        </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-semibold text-gray-900">
+                        <div className="text-sm font-bold text-slate-900 dark:text-white">
                         {formatCurrency(order.totalAmount)}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="relative">
+                        <div className="flex flex-col gap-1">
+                          <div className="relative w-fit">
                         {updatingPaymentId === order._id ? (
                           <div className="flex items-center space-x-2">
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                            <span className="text-xs text-gray-500">
-                              Updating...
-                            </span>
+                                <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
                           </div>
                         ) : (
                           <select
                             value={order.paymentStatus}
                             onChange={(e) =>
-                              handlePaymentStatusChange(
-                                order._id,
-                                e.target.value,
-                              )
+                                  handlePaymentStatusChange(order._id, e.target.value)
                             }
-                            className={`text-xs font-medium px-2 py-1 rounded-full border-0 ${order.paymentStatus === "paid"
-                                ? "bg-green-100 text-green-800"
-                                : order.paymentStatus === "pending"
-                                  ? "bg-yellow-100 text-yellow-800"
-                                  : order.paymentStatus === "failed"
-                                    ? "bg-red-100 text-red-800"
-                                    : "bg-gray-100 text-gray-800"
-                              }`}
+                                className={`text-xs font-medium px-2.5 py-1 rounded-full border appearance-none pr-6 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-slate-900 focus:ring-blue-500 transition-all ${getStatusColor(order.paymentStatus)}`}
                           >
                             <option value="pending">Pending</option>
                             <option value="paid">Paid</option>
@@ -362,40 +372,32 @@ export default function OrdersTable({
                             <option value="refunded">Refunded</option>
                           </select>
                         )}
+                         <ChevronDown
+                            size={14}
+                            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500"
+                          />
+                            {/* Custom arrow for select if needed, or rely on native */}
                       </div>
                       {order.paymentMethod && (
-                        <div className="text-xs text-gray-500 mt-1">
+                            <div className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                              <CreditCard className="w-3 h-3" />
                           {order.paymentMethod.toUpperCase()}
                         </div>
                       )}
+                        </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="relative">
+                        <div className="relative w-fit">
                         {updatingOrderId === order._id ? (
                           <div className="flex items-center space-x-2">
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                            <span className="text-xs text-gray-500">
-                              Updating...
-                            </span>
+                              <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
                           </div>
                         ) : (
                           <select
                             value={order.orderStatus}
-                            onChange={(e) =>
-                              handleStatusChange(order._id, e.target.value)
-                            }
-                            className={`text-xs font-medium px-2 py-1 rounded-full border-0 ${order.orderStatus === "delivered"
-                                ? "bg-green-100 text-green-800"
-                                : order.orderStatus === "shipped"
-                                  ? "bg-blue-100 text-blue-800"
-                                  : order.orderStatus === "processing"
-                                    ? "bg-purple-100 text-purple-800"
-                                    : order.orderStatus === "pending"
-                                      ? "bg-yellow-100 text-yellow-800"
-                                      : order.orderStatus === "cancelled"
-                                        ? "bg-red-100 text-red-800"
-                                        : "bg-gray-100 text-gray-800"
-                              }`}
+                              onChange={(e) => handleStatusChange(order._id, e.target.value)}
+                              className={`text-xs font-medium px-2.5 py-1 rounded-full border appearance-none pr-6 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-slate-900 focus:ring-blue-500 transition-all ${getStatusColor(order.orderStatus)}`}
+                              style={{ backgroundImage: 'none' }}
                           >
                             <option value="pending">Pending</option>
                             <option value="processing">Processing</option>
@@ -405,37 +407,24 @@ export default function OrdersTable({
                             <option value="returned">Returned</option>
                           </select>
                         )}
+                        <ChevronDown
+                            size={14}
+                            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500"
+                          />
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
                       {formatDate(order.createdAt)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <button
-                        onClick={() => handleViewOrder(order)}
-                        className="text-blue-600 hover:text-blue-900 mr-3"
-                        title="View Details"
-                      >
-                        <svg
-                          className="w-5 h-5"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => handleViewOrder(order)}
+                          className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+                          title="View Order"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                          />
-                        </svg>
-                      </button>
+                          <Eye className="w-4 h-4" />
+                        </button>
                       <button
                         onClick={() => handleGenerateInvoice(order._id)}
                         className="text-green-600 hover:text-green-900 mr-3"
@@ -443,50 +432,46 @@ export default function OrdersTable({
                       >
                         🧾
                       </button>
-                      <button
-                        onClick={() => handleDeleteClick(order._id, order.orderNumber)}
-                        className="text-red-600 hover:text-red-900"
-                        title="Delete"
-                      >
-                        <svg
-                          className="w-5 h-5"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
+                        <button
+                          onClick={() => handleDeleteClick(order)}
+                          className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                          title="Delete Order"
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                          />
-                        </svg>
-                      </button>
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))
               )}
+              </AnimatePresence>
             </tbody>
           </table>
         </div>
 
       </div>
 
+      {/* Delete Confirmation Dialog */}
+      {orderToDelete && createPortal(
+        <ConfirmDialog
+          isOpen={!!orderToDelete}
+          title="Delete Order"
+          message={`Are you sure you want to delete order #${orderToDelete.orderNumber}? This action cannot be undone.`}
+          onConfirm={confirmDelete}
+          onCancel={() => setOrderToDelete(null)}
+        />,
+        document.body
+      )}
+
       {/* View Order Modal */}
-      <OrderViewModal
+      {viewModalOpen && (
+        <OrderViewModal
         isOpen={viewModalOpen}
         onClose={() => setViewModalOpen(false)}
         order={selectedOrder}
         onStatusUpdate={onStatusUpdate}
       />
-
-      <ConfirmDialog
-        isOpen={deleteConfirm.isOpen}
-        title="Delete Order"
-        message={`Are you sure you want to delete order "${deleteConfirm.orderNumber}"?`}
-        onConfirm={handleConfirmDelete}
-        onCancel={handleCancelDelete}
-      />
-    </>
+      )}
+    </div>
   );
 }
