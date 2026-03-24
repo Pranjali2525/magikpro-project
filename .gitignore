@@ -36,3 +36,10 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Uploaded media (do not commit direct videos)
+apps/api/uploads/*.mp4
+apps/api/uploads/*.mov
+apps/api/uploads/*.avi
+apps/api/uploads/*.mkv
+apps/api/uploads/*.webm

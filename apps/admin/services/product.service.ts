@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 const getToken = () => {
   return localStorage.getItem("token") || document.cookie.replace(/(?:(?:^|.*;\s*)adminToken\s*\=\s*([^;]*).*$)|^.*$/, "$1");
@@ -58,13 +58,18 @@ export const productService = {
 
   // Update product
   updateProduct: async (id: string, productData: any) => {
+    const isFormData = typeof FormData !== "undefined" && productData instanceof FormData;
     const response = await fetch(`${API_URL}/admin/products/${id}`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${getToken()}`
-      },
-      body: JSON.stringify(productData)
+      headers: isFormData
+        ? {
+            Authorization: `Bearer ${getToken()}`
+          }
+        : {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`
+          },
+      body: isFormData ? productData : JSON.stringify(productData)
     });
     return response.json();
   },

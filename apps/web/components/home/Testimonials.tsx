@@ -6,7 +6,9 @@ import { Star } from 'lucide-react';
 
 interface TestimonialsProps {
   testimonials: Testimonial[];
-  theme: any;
+  theme: {
+    primary: string;
+  };
 }
 
 export default function Testimonials({ testimonials, theme }: TestimonialsProps) {
@@ -14,7 +16,7 @@ export default function Testimonials({ testimonials, theme }: TestimonialsProps)
   const displayTestimonials = testimonials.length ? testimonials : [
     {
       id: '1',
-      name: 'Sarah Johnson',
+      name: 'Ananya Kulkarni',
       role: 'Verified Buyer',
       content: 'Amazing quality products! The customer service is excellent and delivery was super fast. Highly recommended!',
       rating: 5,
@@ -22,7 +24,7 @@ export default function Testimonials({ testimonials, theme }: TestimonialsProps)
     },
     {
       id: '2',
-      name: 'Michael Chen',
+      name: 'Rohit Mehta',
       role: 'Regular Customer',
       content: 'I have been using their products for months now. Consistent quality and great value for money.',
       rating: 5,
@@ -39,7 +41,7 @@ export default function Testimonials({ testimonials, theme }: TestimonialsProps)
   ];
 
   return (
-    <section className="py-20 bg-gray-50">
+    <section className="py-16 md:py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -79,10 +81,11 @@ export default function Testimonials({ testimonials, theme }: TestimonialsProps)
               </div>
 
               {/* Content */}
-              <p className="text-gray-600 mb-4 italic">"{testimonial.content}"</p>
+              <p className="text-gray-600 mb-4 italic">&ldquo;{testimonial.content}&rdquo;</p>
 
               {/* Author */}
               <div className="flex items-center space-x-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={testimonial.avatar}
                   alt={testimonial.name}

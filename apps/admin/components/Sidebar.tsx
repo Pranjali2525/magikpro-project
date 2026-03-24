@@ -15,56 +15,64 @@ import {
   Menu,
   ChevronLeft,
   LogOut,
-  Building2,
-  Image as ImageIcon,
-  Tags,
-  UserCircle,
   Rocket,
   Search,
   ChevronDown,
+  BarChart3,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-const menu = [
-    { name: "Dashboard", href: "/", icon: LayoutDashboard },
-    {
-      name: "Catalog",
-      icon: Package,
-      items: [
-        { name: "Products", href: "/products" },
-        { name: "Categories", href: "/categories" },
-        { name: "Brands", href: "/brands" },
-        { name: "Inventory", href: "/inventory" },
-      ]
-    },
-    {
-      name: "Sales",
-      icon: ShoppingCart,
-      items: [
-        { name: "Orders", href: "/orders", notificationId: "orders" },
-        { name: "Invoices", href: "/invoices" },
-        { name: "Leads", href: "/leads", notificationId: "leads" },
-      ]
-    },
-    {
-      name: "Content",
-      icon: Newspaper,
-      items: [
-        { name: "Banners", href: "/banners" },
-        { name: "Promotions", href: "/promotions" },
-        { name: "Blogs", href: "/blogs" },
-      ]
-    },
-    { name: "Users", href: "/users", icon: Users },
+interface SidebarSubItem {
+  name: string;
+  href: string;
+  notificationId?: string;
+}
+
+interface SidebarMenuItem {
+  name: string;
+  href?: string;
+  icon: LucideIcon;
+  items?: SidebarSubItem[];
+  notificationId?: string;
+}
+
+const menu: SidebarMenuItem[] = [
+  { name: "Dashboard", href: "/", icon: LayoutDashboard },
+  {
+    name: "Catalog",
+    icon: Package,
+    items: [
+      { name: "Products", href: "/products" },
+      { name: "Categories", href: "/categories" },
+      { name: "Brands", href: "/brands" },
+      { name: "Inventory", href: "/inventory" },
+    ],
+  },
+  {
+    name: "Sales",
+    icon: ShoppingCart,
+    items: [
+      { name: "Orders", href: "/orders", notificationId: "orders" },
+      { name: "Invoices", href: "/invoices" },
+      { name: "Leads", href: "/leads", notificationId: "leads" },
+    ],
+  },
+  {
+    name: "Content",
+    icon: Newspaper,
+    items: [
+      { name: "Banners", href: "/banners" },
+      { name: "Promotions", href: "/promotions" },
+      { name: "Blogs", href: "/blogs" },
+      { name: "Stories", href: "/trusted-stories" },
+    ],
+  },
+  { name: "Users", href: "/users", icon: Users },
+  { name: "Reports", href: "/reports", icon: BarChart3 },
 ];
 
 interface SidebarItemProps {
-  item: {
-    name: string;
-    href?: string;
-    icon: any;
-    items?: { name: string; href: string; notificationId?: string; }[];
-    notificationId?: string;
-  };
+  item: SidebarMenuItem;
   count: number;
   isCollapsed: boolean;
   pathname: string;
@@ -76,7 +84,7 @@ function SidebarItem({ item, count, isCollapsed, pathname, onClick, onToggleColl
   const Icon = item.icon;
   const [isExpanded, setIsExpanded] = useState(false);
   
-  const hasSubmenu = item.items && item.items.length > 0;
+  const hasSubmenu = Boolean(item.items && item.items.length > 0);
   
   // Check active state
   const isChildActive = hasSubmenu 
@@ -90,7 +98,7 @@ function SidebarItem({ item, count, isCollapsed, pathname, onClick, onToggleColl
     if (isChildActive) setIsExpanded(true);
   }, [isChildActive]);
 
-  const handleParentClick = (e: React.MouseEvent<any>) => {
+  const handleParentClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (hasSubmenu) {
       e.preventDefault();
       if (isCollapsed && onToggleCollapse) {
@@ -247,15 +255,17 @@ export default function Sidebar({
 
   // Flatten menu for search, preserve hierarchy otherwise
   const displayMenu = searchQuery
-    ? menu.reduce((acc: any[], item: any) => {
+    ? menu.reduce((acc: SidebarMenuItem[], item) => {
         // Parent match
         if (item.name.toLowerCase().includes(searchQuery.toLowerCase())) {
           acc.push(item);
         }
         // Children match
         if (item.items) {
-          const matchingChildren = item.items.filter((sub: any) => sub.name.toLowerCase().includes(searchQuery.toLowerCase()));
-          matchingChildren.forEach((sub: any) => acc.push({ ...sub, icon: item.icon }));
+          const matchingChildren = item.items.filter((sub) =>
+            sub.name.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+          matchingChildren.forEach((sub) => acc.push({ ...sub, icon: item.icon }));
         }
         return acc;
       }, [])
@@ -330,12 +340,12 @@ export default function Sidebar({
       {/* ================= NAVIGATION ================= */}
       <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 hover:scrollbar-thumb-slate-300 dark:hover:scrollbar-thumb-slate-700">
         {displayMenu.length > 0 ? (
-          displayMenu.map((item: any) => {
+          displayMenu.map((item) => {
             const isParent = !!item.items;
             let count = 0;
 
             if (isParent) {
-              count = item.items.reduce((sum: number, subItem: any) => {
+              count = item.items!.reduce((sum, subItem) => {
                 return sum + (notificationCounts[subItem.notificationId] || 0);
               }, 0);
             } else if (item.notificationId) {

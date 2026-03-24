@@ -5,7 +5,9 @@ import { motion } from 'framer-motion';
 import { Mail, Send, CheckCircle } from 'lucide-react';
 
 interface NewsletterSectionProps {
-  theme: any;
+  theme: {
+    primary: string;
+  };
 }
 
 export default function NewsletterSection({ theme }: NewsletterSectionProps) {
@@ -28,7 +30,7 @@ export default function NewsletterSection({ theme }: NewsletterSectionProps) {
   };
 
   return (
-    <section className="py-20 bg-white border-t border-gray-200">
+    <section className="py-16 md:py-20 bg-white border-t border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
