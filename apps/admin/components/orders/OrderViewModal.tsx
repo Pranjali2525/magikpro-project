@@ -18,16 +18,21 @@ interface OrderViewModalProps {
 
 export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate }: OrderViewModalProps) {
   const [updating, setUpdating] = useState(false);
-  const [trackingNumber, setTrackingNumber] = useState("");
-  const [notes, setNotes] = useState("");
+  const [formData, setFormData] = useState({
+    trackingNumber: "",
+    notes: "",
+    orderStatus: "",
+    paymentStatus: ""
+  });
 
   useEffect(() => {
     if (order) {
-      setTrackingNumber(order.trackingNumber || "");
-      setNotes(order.notes || "");
-    } else {
-      setTrackingNumber("");
-      setNotes("");
+      setFormData({
+        trackingNumber: order.trackingNumber || "",
+        notes: order.notes || "",
+        orderStatus: order.orderStatus || "pending",
+        paymentStatus: order.paymentStatus || "pending"
+      });
     }
   }, [order]);
 
@@ -54,6 +59,7 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
 
   const handleStatusUpdate = async (field: string, value: string) => {
     if (!order) return;
+    setFormData(prev => ({ ...prev, [field]: value }));
     setUpdating(true);
     await onStatusUpdate(order._id, { [field]: value });
     setUpdating(false);
@@ -62,29 +68,38 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
   const handleSaveTracking = async () => {
     if (!order) return;
     setUpdating(true);
-    await onStatusUpdate(order._id, { trackingNumber, notes });
+    // Send all form data to ensure everything is saved
+    const success = await onStatusUpdate(order._id, { 
+      trackingNumber: formData.trackingNumber, 
+      notes: formData.notes,
+      orderStatus: formData.orderStatus,
+      paymentStatus: formData.paymentStatus
+    });
     setUpdating(false);
+    if (success) {
+      onClose();
+    }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case "delivered":
       case "paid":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800";
+        return "bg-emerald-50 text-emerald-700 border-emerald-200";
       case "shipped":
-        return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800";
+        return "bg-blue-50 text-blue-700 border-blue-200";
       case "processing":
-        return "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800";
+        return "bg-purple-50 text-purple-700 border-purple-200";
       case "pending":
-        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800";
+        return "bg-amber-50 text-amber-700 border-amber-200";
       case "cancelled":
       case "failed":
-        return "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800";
+        return "bg-red-50 text-red-700 border-red-200";
       case "returned":
       case "refunded":
-        return "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800";
+        return "bg-orange-50 text-orange-700 border-orange-200";
       default:
-        return "bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700";
+        return "bg-slate-50 text-slate-700 border-slate-200";
     }
   };
 
@@ -103,12 +118,12 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
         <motion.div 
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
+          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
         >
           {!order ? (
             <div className="p-20 text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-slate-500 dark:text-slate-400">Loading order details...</p>
+              <p className="mt-4 text-slate-500">Loading order details...</p>
             </div>
           ) : (
             <>
@@ -146,17 +161,17 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
               </div>
 
               {/* Content */}
-              <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800">
+              <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200">
                 
                 {/* Status Control Panel */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                  <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 block">Order Status</label>
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 block">Order Status</label>
                     <select
-                      value={order.orderStatus}
+                      value={formData.orderStatus}
                       onChange={(e) => handleStatusUpdate("orderStatus", e.target.value)}
                       disabled={updating}
-                      className={`w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-slate-900 transition-all cursor-pointer ${getStatusColor(order.orderStatus)}`}
+                      className={`w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-1 transition-all cursor-pointer ${getStatusColor(formData.orderStatus)}`}
                     >
                       <option value="pending">Pending</option>
                       <option value="processing">Processing</option>
@@ -167,13 +182,13 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                     </select>
                   </div>
 
-                  <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 block">Payment Status</label>
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 block">Payment Status</label>
                     <select
-                      value={order.paymentStatus}
+                      value={formData.paymentStatus}
                       onChange={(e) => handleStatusUpdate("paymentStatus", e.target.value)}
                       disabled={updating}
-                      className={`w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-slate-900 transition-all cursor-pointer ${getStatusColor(order.paymentStatus)}`}
+                      className={`w-full px-3 py-2 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-1 transition-all cursor-pointer ${getStatusColor(formData.paymentStatus)}`}
                     >
                       <option value="pending">Pending</option>
                       <option value="paid">Paid</option>
@@ -182,13 +197,13 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                     </select>
                   </div>
 
-                  <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 flex flex-col justify-center">
-                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Payment Method</label>
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-center">
+                    <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 block">Payment Method</label>
                     <div className="flex items-center gap-2">
-                      <div className="p-1.5 bg-white dark:bg-slate-700 rounded text-slate-600 dark:text-slate-300 shadow-sm">
+                      <div className="p-1.5 bg-white rounded text-slate-600 shadow-sm">
                         <CreditCard className="w-4 h-4" />
                       </div>
-                      <span className="font-semibold text-slate-800 dark:text-white capitalize">{order.paymentMethod || "N/A"}</span>
+                      <span className="font-semibold text-slate-800 capitalize">{order.paymentMethod || "N/A"}</span>
                     </div>
                   </div>
                 </div>
@@ -197,15 +212,15 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                   {/* Left Column: Items & Summary */}
                   <div className="lg:col-span-2 space-y-8">
                     {/* Order Items */}
-                    <div className="bg-white dark:bg-slate-900 rounded-xl">
-                      <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+                    <div className="bg-white rounded-xl">
+                      <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
                         <ShoppingBag className="w-5 h-5 text-blue-500" />
                         Order Items
                       </h3>
                       <div className="space-y-3">
                         {(order.items || []).map((item, index) => (
-                          <div key={index} className="flex items-center gap-4 p-4 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                            <div className="w-16 h-16 shrink-0 bg-slate-100 dark:bg-slate-700 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600">
+                          <div key={index} className="flex items-center gap-4 p-4 bg-white border border-slate-100 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div className="w-16 h-16 shrink-0 bg-slate-100 rounded-lg overflow-hidden border border-slate-200">
                               {item.productId?.images?.[0] ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={item.productId.images[0]} alt={item.name} className="w-full h-full object-cover" />
@@ -216,11 +231,11 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-semibold text-slate-800 dark:text-white truncate">{item.name}</p>
-                              <p className="text-sm text-slate-500 dark:text-slate-400">Qty: {item.quantity} × {formatCurrency(item.price)}</p>
+                              <p className="font-semibold text-slate-800 truncate">{item.name}</p>
+                              <p className="text-sm text-slate-500">Qty: {item.quantity} × {formatCurrency(item.price)}</p>
                             </div>
                             <div className="text-right">
-                              <p className="font-bold text-slate-900 dark:text-white">{formatCurrency(item.total)}</p>
+                              <p className="font-bold text-slate-900">{formatCurrency(item.total)}</p>
                             </div>
                           </div>
                         ))}
@@ -228,34 +243,34 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                     </div>
 
                     {/* Order Summary */}
-                    <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-2xl border border-slate-100 dark:border-slate-800">
-                      <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider mb-4">Financial Summary</h3>
+                    <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                      <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4">Financial Summary</h3>
                       <div className="space-y-3 text-sm">
-                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <div className="flex justify-between text-slate-600">
                           <span>Subtotal</span>
-                          <span className="font-medium text-slate-900 dark:text-white">{formatCurrency(order.subtotal)}</span>
+                          <span className="font-medium text-slate-900">{formatCurrency(order.subtotal)}</span>
                         </div>
                         {order.tax > 0 && (
-                          <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                          <div className="flex justify-between text-slate-600">
                             <span>Tax</span>
-                            <span className="font-medium text-slate-900 dark:text-white">+ {formatCurrency(order.tax)}</span>
+                            <span className="font-medium text-slate-900">+ {formatCurrency(order.tax)}</span>
                           </div>
                         )}
                         {order.shippingCost > 0 && (
-                          <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                          <div className="flex justify-between text-slate-600">
                             <span>Shipping</span>
-                            <span className="font-medium text-slate-900 dark:text-white">+ {formatCurrency(order.shippingCost)}</span>
+                            <span className="font-medium text-slate-900">+ {formatCurrency(order.shippingCost)}</span>
                           </div>
                         )}
                         {order.discount > 0 && (
-                          <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-medium">
+                          <div className="flex justify-between text-emerald-600 font-medium">
                             <span>Discount</span>
                             <span>- {formatCurrency(order.discount)}</span>
                           </div>
                         )}
-                        <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between items-end">
-                          <span className="font-bold text-slate-800 dark:text-white text-base">Total Amount</span>
-                          <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{formatCurrency(order.totalAmount)}</span>
+                        <div className="pt-3 mt-3 border-t border-slate-200 flex justify-between items-end">
+                          <span className="font-bold text-slate-800 text-base">Total Amount</span>
+                          <span className="text-2xl font-bold text-blue-600">{formatCurrency(order.totalAmount)}</span>
                         </div>
                       </div>
                     </div>
@@ -264,8 +279,8 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                   {/* Right Column: Customer & Logistics */}
                   <div className="space-y-6">
                     {/* Customer Info */}
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm">
-                      <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
+                      <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <User className="w-4 h-4 text-indigo-500" />
                         Customer
                       </h3>
@@ -273,21 +288,21 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                         <div className="flex items-start gap-3">
                           <User className="w-4 h-4 text-slate-400 mt-0.5" />
                           <div>
-                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{order.customer?.name || 'N/A'}</p>
+                            <p className="text-sm font-semibold text-slate-900">{order.customer?.name || 'N/A'}</p>
                             <p className="text-xs text-slate-500">Customer</p>
                           </div>
                         </div>
                         <div className="flex items-start gap-3">
                           <Mail className="w-4 h-4 text-slate-400 mt-0.5" />
                           <div>
-                            <p className="text-sm font-medium text-slate-700 dark:text-slate-300 break-all">{order.customer?.email || 'N/A'}</p>
+                            <p className="text-sm font-medium text-slate-700 break-all">{order.customer?.email || 'N/A'}</p>
                             <p className="text-xs text-slate-500">Email</p>
                           </div>
                         </div>
                         <div className="flex items-start gap-3">
                           <Phone className="w-4 h-4 text-slate-400 mt-0.5" />
                           <div>
-                            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{order.customer?.phone || 'N/A'}</p>
+                            <p className="text-sm font-medium text-slate-700">{order.customer?.phone || 'N/A'}</p>
                             <p className="text-xs text-slate-500">Phone</p>
                           </div>
                         </div>
@@ -295,12 +310,12 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                     </div>
 
                     {/* Shipping Address */}
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm">
-                      <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
+                      <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <MapPin className="w-4 h-4 text-red-500" />
                         Delivery Address
                       </h3>
-                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-sm text-slate-600 leading-relaxed">
                         {order.customer?.address}
                         {order.customer?.city && <>, {order.customer.city}</>}
                         {order.customer?.state && <>, {order.customer.state}</>}
@@ -310,36 +325,36 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                     </div>
 
                     {/* Tracking & Notes */}
-                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 p-5">
-                      <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <div className="bg-slate-50 rounded-xl border border-slate-100 p-5">
+                      <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <Truck className="w-4 h-4 text-orange-500" />
                         Logistics
                       </h3>
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                          <label className="block text-xs font-semibold text-slate-500 mb-1.5">
                             Tracking Number
                           </label>
                           <div className="relative">
                             <input
                               type="text"
-                              value={trackingNumber}
-                              onChange={(e) => setTrackingNumber(e.target.value)}
-                              className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                              value={formData.trackingNumber}
+                              onChange={(e) => setFormData(prev => ({ ...prev, trackingNumber: e.target.value }))}
+                              className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                               placeholder="e.g. TRK123456789"
                             />
                             <Truck className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
                           </div>
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                          <label className="block text-xs font-semibold text-slate-500 mb-1.5">
                             Internal Notes
                           </label>
                           <textarea
                             rows={3}
-                            value={notes}
-                            onChange={(e) => setNotes(e.target.value)}
-                            className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none"
+                            value={formData.notes}
+                            onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none"
                             placeholder="Private notes about this order..."
                           />
                         </div>
@@ -347,7 +362,7 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                       <button
                         onClick={handleSaveTracking}
                         disabled={updating}
-                        className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 dark:bg-blue-600 text-white rounded-lg hover:bg-slate-800 dark:hover:bg-blue-700 transition-all disabled:opacity-70 text-sm font-medium shadow-lg shadow-slate-200 dark:shadow-none"
+                        className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-all disabled:opacity-70 text-sm font-medium shadow-lg shadow-slate-200"
                       >
                         <Save className="w-4 h-4" />
                         {updating ? "Saving..." : "Save Details"}
@@ -355,25 +370,25 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                     </div>
 
                     {/* Order Timeline */}
-                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm">
-                      <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
+                      <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
                         <Clock className="w-4 h-4 text-blue-500" />
                         Order Timeline
                       </h3>
                       <div className="relative pl-4 space-y-6">
                         {/* Vertical Connector Line */}
-                        <div className="absolute left-0 top-2 bottom-2 w-0.5 bg-slate-100 dark:bg-slate-800" />
+                        <div className="absolute left-0 top-2 bottom-2 w-0.5 bg-slate-100" />
                         
                         {/* Dynamic History or Fallback */}
                         {((order as any).statusHistory?.length > 0) ? (
                           [...(order as any).statusHistory].reverse().map((history: any, index: number) => (
                             <div key={index} className="relative">
-                              <div className={`absolute -left-5.25 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-slate-900 ${index === 0 ? 'bg-blue-500 ring-2 ring-blue-100 dark:ring-blue-900/30' : 'bg-slate-300 dark:bg-slate-600'}`} />
+                              <div className={`absolute -left-5.25 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white ${index === 0 ? 'bg-blue-500 ring-2 ring-blue-100' : 'bg-slate-300'}`} />
                               <div className="flex flex-col">
-                                <span className="text-sm font-medium text-slate-800 dark:text-white capitalize">
+                                <span className="text-sm font-medium text-slate-800 capitalize">
                                   {history.status.replace(/_/g, ' ')}
                                 </span>
-                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                <span className="text-xs text-slate-500">
                                   {formatDate(history.date || history.timestamp || new Date().toISOString())}
                                 </span>
                                 {history.comment && (
@@ -385,17 +400,17 @@ export default function OrderViewModal({ isOpen, onClose, order, onStatusUpdate 
                         ) : (
                           <>
                             <div className="relative">
-                              <div className="absolute -left-5.25 top-1.5 h-2.5 w-2.5 rounded-full bg-blue-500 ring-2 ring-blue-100 dark:ring-blue-900/30 border-2 border-white dark:border-slate-900" />
+                              <div className="absolute -left-5.25 top-1.5 h-2.5 w-2.5 rounded-full bg-blue-500 ring-2 ring-blue-100 border-2 border-white" />
                               <div className="flex flex-col">
-                                <span className="text-sm font-medium text-slate-800 dark:text-white capitalize">{order.orderStatus}</span>
-                                <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(order.updatedAt)}</span>
+                                <span className="text-sm font-medium text-slate-800 capitalize">{order.orderStatus}</span>
+                                <span className="text-xs text-slate-500">{formatDate(order.updatedAt)}</span>
                               </div>
                             </div>
                             <div className="relative">
-                              <div className="absolute -left-5.25 top-1.5 h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600 border-2 border-white dark:border-slate-900" />
+                              <div className="absolute -left-5.25 top-1.5 h-2.5 w-2.5 rounded-full bg-slate-300 border-2 border-white" />
                               <div className="flex flex-col">
-                                <span className="text-sm font-medium text-slate-800 dark:text-white">Order Placed</span>
-                                <span className="text-xs text-slate-500 dark:text-slate-400">{formatDate(order.createdAt)}</span>
+                                <span className="text-sm font-medium text-slate-800">Order Placed</span>
+                                <span className="text-xs text-slate-500">{formatDate(order.createdAt)}</span>
                               </div>
                             </div>
                           </>

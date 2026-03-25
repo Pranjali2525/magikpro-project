@@ -40,7 +40,7 @@ export default function BlogViewModal({ isOpen, onClose, blog }: BlogViewModalPr
         <motion.div 
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
+          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
         >
           {/* Header */}
           <div className="relative bg-linear-to-r from-blue-600 to-indigo-600 p-6 sm:p-8 shrink-0">
@@ -73,15 +73,15 @@ export default function BlogViewModal({ isOpen, onClose, blog }: BlogViewModalPr
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800">
+          <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200">
             {/* Featured Image */}
             {primaryImage && (
-              <div className="mb-8 rounded-xl overflow-hidden shadow-lg border border-slate-100 dark:border-slate-800">
+              <div className="mb-8 rounded-xl overflow-hidden shadow-lg border border-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={primaryImage}
                   alt={blog.title}
-                  className="w-full max-h-[400px] object-cover"
+                  className="w-full max-h-100 object-cover"
                 />
               </div>
             )}
@@ -89,7 +89,7 @@ export default function BlogViewModal({ isOpen, onClose, blog }: BlogViewModalPr
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Main Content */}
               <div className="lg:col-span-2">
-                <div className="prose prose-slate dark:prose-invert max-w-none">
+                <div className="prose prose-slate max-w-none">
                   <div dangerouslySetInnerHTML={{ __html: blog.content }} />
                 </div>
               </div>
@@ -97,38 +97,38 @@ export default function BlogViewModal({ isOpen, onClose, blog }: BlogViewModalPr
               {/* Sidebar */}
               <div className="space-y-6">
                 {/* SEO Card */}
-                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700/50 p-5">
-                  <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+                <div className="bg-slate-50 rounded-xl border border-slate-200 p-5">
+                  <h3 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
                     <Globe className="w-4 h-4 text-green-500" />
                     SEO Metadata
                   </h3>
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">SEO Title</label>
-                      <p className="text-sm text-slate-700 dark:text-slate-300 font-medium">{blog.seo?.title || "Not set"}</p>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">SEO Title</label>
+                      <p className="text-sm text-slate-700 font-medium">{blog.seo?.title || "Not set"}</p>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Description</label>
-                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{blog.seo?.description || "Not set"}</p>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">Description</label>
+                      <p className="text-sm text-slate-600 leading-relaxed">{blog.seo?.description || "Not set"}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Additional Info */}
-                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm">
-                  <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
+                  <h3 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
                     <Tag className="w-4 h-4 text-blue-500" />
                     Details
                   </h3>
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Slug</label>
-                      <code className="text-xs bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-600 dark:text-slate-300 block w-full truncate border border-slate-200 dark:border-slate-700">
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">Slug</label>
+                      <code className="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600 block w-full truncate border border-slate-200">
                         {blog.slug}
                       </code>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ID</label>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">ID</label>
                       <code className="text-xs text-slate-400 font-mono">
                         {blog._id}
                       </code>
@@ -140,10 +140,10 @@ export default function BlogViewModal({ isOpen, onClose, blog }: BlogViewModalPr
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md flex justify-end sticky bottom-0 z-10">
+          <div className="p-4 border-t border-slate-100 bg-white/50 backdrop-blur-md flex justify-end sticky bottom-0 z-10">
             <button
               onClick={onClose}
-              className="px-6 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="px-6 py-2.5 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 transition-colors"
             >
               Close
             </button>

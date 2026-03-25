@@ -107,7 +107,7 @@ export default function SalesReportTab() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+      <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-slate-400" />
@@ -115,14 +115,14 @@ export default function SalesReportTab() {
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none bg-white dark:bg-slate-900 dark:text-white"
+              className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none bg-white"
             />
             <span className="text-slate-400">to</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none bg-white dark:bg-slate-900 dark:text-white"
+              className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none bg-white"
             />
           </div>
 
@@ -131,7 +131,7 @@ export default function SalesReportTab() {
             <select
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
-              className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none min-w-40 bg-white dark:bg-slate-900 dark:text-white"
+              className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 outline-none min-w-40 bg-white"
             >
               <option value="">All Brands</option>
               {brands.map((brand) => (
@@ -145,7 +145,7 @@ export default function SalesReportTab() {
           <button
             onClick={handleExport}
             disabled={exporting}
-            className="ml-auto flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all disabled:opacity-50 shadow-lg shadow-blue-200 dark:shadow-blue-900/30"
+            className="ml-auto flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all disabled:opacity-50 shadow-lg shadow-blue-200"
           >
             {exporting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -181,10 +181,10 @@ export default function SalesReportTab() {
         />
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm divide-y divide-slate-200 dark:divide-slate-800">
-            <thead className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs uppercase font-bold tracking-wider">
+          <table className="min-w-full text-sm divide-y divide-slate-200">
+            <thead className="bg-slate-50/80 text-slate-500 text-xs uppercase font-bold tracking-wider">
               <tr>
                 <th className="px-6 py-4 text-left">Order</th>
                 <th className="px-6 py-4 text-left">Date</th>
@@ -195,30 +195,30 @@ export default function SalesReportTab() {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-100">
               {tableData.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-slate-500 dark:text-slate-400">
+                  <td colSpan={6} className="text-center py-12 text-slate-500">
                     No sales data found for this period
                   </td>
                 </tr>
               ) : (
                 tableData.map((row, i) => (
-                  <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="px-6 py-4 font-mono font-semibold text-blue-600 dark:text-blue-400">
+                  <tr key={i} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="px-6 py-4 font-mono font-semibold text-blue-600">
                       {row.orderNumber}
                     </td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{row.date}</td>
-                    <td className="px-6 py-4 text-slate-600 dark:text-slate-400">{row.brandName}</td>
-                    <td className="px-6 py-4 font-medium text-slate-800 dark:text-white">{row.customerName}</td>
-                    <td className="px-6 py-4 text-right font-bold text-slate-900 dark:text-white">
+                    <td className="px-6 py-4 text-slate-600">{row.date}</td>
+                    <td className="px-6 py-4 text-slate-600">{row.brandName}</td>
+                    <td className="px-6 py-4 font-medium text-slate-800">{row.customerName}</td>
+                    <td className="px-6 py-4 text-right font-bold text-slate-900">
                       ₹{row.totalAmount?.toLocaleString()}
                     </td>
-                    <td className="px-6 py-4 text-center capitalize text-slate-600 dark:text-slate-400">
+                    <td className="px-6 py-4 text-center capitalize text-slate-600">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        row.paymentMethod === 'cod' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400' :
-                        row.paymentMethod === 'prepaid' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                        'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400'
+                        row.paymentMethod === 'cod' ? 'bg-orange-100 text-orange-700' :
+                        row.paymentMethod === 'prepaid' ? 'bg-blue-100 text-blue-700' :
+                        'bg-slate-100 text-slate-700'
                       }`}>
                         {row.paymentMethod || 'N/A'}
                       </span>
@@ -246,9 +246,9 @@ export default function SalesReportTab() {
 
 function StatCard({ label, value, icon: Icon, color, delay }: { label: string, value: string | number, icon: any, color: "blue" | "emerald" | "orange", delay: number }) {
   const styles = {
-    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
-    emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400",
-    orange: "bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400",
+    blue: "bg-blue-50 text-blue-600",
+    emerald: "bg-emerald-50 text-emerald-600",
+    orange: "bg-orange-50 text-orange-600",
   };
 
   return (
@@ -256,12 +256,12 @@ function StatCard({ label, value, icon: Icon, color, delay }: { label: string, v
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay }}
-      className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 group"
+      className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 group"
     >
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">{label}</p>
-          <h3 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{value}</h3>
+          <p className="text-sm font-medium text-slate-500 mb-1">{label}</p>
+          <h3 className="text-3xl font-bold text-slate-900 tracking-tight">{value}</h3>
         </div>
         <div className={`p-3.5 rounded-xl ${styles[color]} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
           <Icon className="w-6 h-6" />

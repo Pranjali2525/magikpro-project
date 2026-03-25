@@ -147,7 +147,7 @@ export default function BlogModal({
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col"
+          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col"
         >
           {/* Header */}
           <div className="relative bg-linear-to-r from-blue-600 to-indigo-600 p-6 shrink-0">
@@ -172,12 +172,12 @@ export default function BlogModal({
           </div>
 
           {/* Form */}
-          <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800">
+          <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200">
           <form onSubmit={handleSubmit} className="space-y-8">
             {/* Brand Selection - Show in create mode or when no default brand */}
             {(mode === "create" && (!defaultBrandId || brands.length > 1)) && (
               <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                   Brand <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -187,8 +187,8 @@ export default function BlogModal({
                 <select
                   value={formData.brandId}
                   onChange={(e) => setFormData({ ...formData, brandId: e.target.value })}
-                    className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all appearance-none ${
-                      errors.brandId ? "border-red-500" : "border-slate-200 dark:border-slate-700"
+                    className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all appearance-none ${
+                      errors.brandId ? "border-red-500" : "border-slate-200"
                   }`}
                 >
                   <option value="">Select Brand</option>
@@ -205,7 +205,7 @@ export default function BlogModal({
 
             {/* Title */}
             <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                 Blog Title <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -216,8 +216,8 @@ export default function BlogModal({
                 type="text"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 ${
-                    errors.title ? "border-red-500" : "border-slate-200 dark:border-slate-700"
+                  className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 ${
+                    errors.title ? "border-red-500" : "border-slate-200"
                 }`}
                 placeholder="e.g., 5 Benefits of Whey Protein"
               />
@@ -226,29 +226,29 @@ export default function BlogModal({
             </div>
 
             {/* Featured Images */}
-            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700/50 p-5">
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+            <div className="bg-slate-50 rounded-xl border border-slate-200 p-5">
+              <h3 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-blue-500" />
                 Media
               </h3>
               
-              <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-medium text-slate-500 mb-1.5">
                 Blog Image URLs
               </label>
               <textarea
                 rows={3}
                 value={imagesText}
                 onChange={(e) => handleImagesTextChange(e.target.value)}
-                className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 text-sm font-mono"
+                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 text-sm font-mono"
                 placeholder={`https://example.com/image-1.jpg\nhttps://example.com/image-2.jpg\nhttps://example.com/image-3.jpg`}
               />
               <p className="text-xs text-slate-400 mt-1.5">Enter one URL per line. The first image will be the main featured image.</p>
 
               {formData.featuredImages.length > 0 && (
                 <div className="mt-4">
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2 font-medium">
+                  <div className="flex items-center justify-between text-xs text-slate-500 mb-2 font-medium">
                     <span>Preview ({formData.featuredImages.length})</span>
-                    <span className="bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full text-[10px]">
+                    <span className="bg-slate-200 px-2 py-0.5 rounded-full text-[10px]">
                       {previewIndex + 1} / {formData.featuredImages.length}
                     </span>
                   </div>
@@ -290,7 +290,7 @@ export default function BlogModal({
 
             {/* Content */}
             <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                 Blog Content <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -301,8 +301,8 @@ export default function BlogModal({
                 rows={12}
                 value={formData.content}
                 onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  className={`w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800/50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-y ${
-                    errors.content ? "border-red-500" : "border-slate-200 dark:border-slate-700"
+                  className={`w-full pl-10 pr-4 py-3 bg-slate-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-y ${
+                    errors.content ? "border-red-500" : "border-slate-200"
                 }`}
                 placeholder="Write your blog content here..."
               />
@@ -311,14 +311,14 @@ export default function BlogModal({
             </div>
 
             {/* SEO Information */}
-            <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700/50 p-5">
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+            <div className="bg-slate-50 rounded-xl border border-slate-200 p-5">
+              <h3 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
                 <Globe className="w-4 h-4 text-green-500" />
                 SEO Information
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">
                     SEO Title
                   </label>
                   <input
@@ -328,12 +328,12 @@ export default function BlogModal({
                       ...formData,
                       seo: { ...formData.seo, title: e.target.value }
                     })}
-                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                    className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                     placeholder="SEO optimized title"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-500 mb-1.5">
                     SEO Description
                   </label>
                   <textarea
@@ -343,7 +343,7 @@ export default function BlogModal({
                       ...formData,
                       seo: { ...formData.seo, description: e.target.value }
                     })}
-                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none"
+                    className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none"
                     placeholder="SEO meta description"
                   />
                 </div>
@@ -353,18 +353,18 @@ export default function BlogModal({
           </div>
 
           {/* Form Actions Footer */}
-          <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md flex justify-end gap-3 sticky bottom-0 z-10">
+          <div className="p-6 border-t border-slate-100 bg-white/50 backdrop-blur-md flex justify-end gap-3 sticky bottom-0 z-10">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                className="px-6 py-2.5 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 disabled:opacity-70 transition-all shadow-lg shadow-blue-200 dark:shadow-blue-900/30 hover:shadow-blue-300 flex items-center gap-2"
+                className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 disabled:opacity-70 transition-all shadow-lg shadow-blue-200 hover:shadow-blue-300 flex items-center gap-2"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {loading ? (mode === "create" ? "Creating..." : "Updating...") : (mode === "create" ? "Create Blog" : "Update Blog")}

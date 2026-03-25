@@ -69,11 +69,11 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800 dark:text-white">Site Configuration</h2>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Configure shipping, taxes, and order constraints.</p>
+          <h2 className="text-2xl font-bold text-slate-800">Site Configuration</h2>
+          <p className="text-slate-500 mt-1">Configure shipping, taxes, and order constraints.</p>
         </div>
       </div>
       
@@ -85,8 +85,8 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
             exit={{ opacity: 0, y: -10 }}
             className={`p-4 rounded-xl flex items-center gap-3 ${
               message.type === 'success' 
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800' 
-                : 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800'
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
+                : 'bg-red-50 text-red-700 border border-red-200'
             }`}
           >
             {message.type === 'success' ? <Check className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
@@ -97,19 +97,19 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Free Shipping */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex items-center gap-3">
-            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
+            <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
               <Truck className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-800 dark:text-white text-lg">Shipping Configuration</h3>
+            <h3 className="font-bold text-slate-800 text-lg">Shipping Configuration</h3>
           </div>
           
           <div className="p-6 space-y-6">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <label htmlFor="freeShippingEnabled" className="text-base font-semibold text-slate-700 dark:text-slate-300">Free Shipping</label>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Enable free shipping above a certain amount.</p>
+                <label htmlFor="freeShippingEnabled" className="text-base font-semibold text-slate-700">Free Shipping</label>
+                <p className="text-sm text-slate-500">Enable free shipping above a certain amount.</p>
               </div>
               <button
                 type="button"
@@ -117,7 +117,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                 aria-checked={formData.freeShippingEnabled}
                 onClick={() => setFormData({ ...formData, freeShippingEnabled: !formData.freeShippingEnabled })}
                 className={`${
-                  formData.freeShippingEnabled ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-700'
+                  formData.freeShippingEnabled ? 'bg-blue-600' : 'bg-slate-200'
                 } relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2`}
               >
                 <span
@@ -138,7 +138,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                   className="overflow-hidden"
                 >
                   <div className="pt-2">
-                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
                       Minimum Cart Total (₹)
                     </label>
                     <div className="relative max-w-sm">
@@ -150,7 +150,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                         min="0"
                         value={formData.freeShippingMinAmount}
                         onChange={(e) => setFormData({ ...formData, freeShippingMinAmount: Number(e.target.value) })}
-                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
+                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50"
                       />
                     </div>
                   </div>
@@ -161,19 +161,19 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
         </div>
 
         {/* Tax Settings */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex items-center gap-3">
-            <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600 dark:text-purple-400">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
+            <div className="p-2 bg-purple-50 rounded-lg text-purple-600">
               <Receipt className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-800 dark:text-white text-lg">Tax Configuration</h3>
+            <h3 className="font-bold text-slate-800 text-lg">Tax Configuration</h3>
           </div>
           
           <div className="p-6 space-y-6">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <label htmlFor="taxEnabled" className="text-base font-semibold text-slate-700 dark:text-slate-300">Tax Calculation</label>
-                <p className="text-sm text-slate-500 dark:text-slate-400">Apply tax to orders at checkout.</p>
+                <label htmlFor="taxEnabled" className="text-base font-semibold text-slate-700">Tax Calculation</label>
+                <p className="text-sm text-slate-500">Apply tax to orders at checkout.</p>
               </div>
               <button
                 type="button"
@@ -181,7 +181,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                 aria-checked={formData.taxEnabled}
                 onClick={() => setFormData({ ...formData, taxEnabled: !formData.taxEnabled })}
                 className={`${
-                  formData.taxEnabled ? 'bg-purple-600' : 'bg-slate-200 dark:bg-slate-700'
+                  formData.taxEnabled ? 'bg-purple-600' : 'bg-slate-200'
                 } relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2`}
               >
                 <span
@@ -202,7 +202,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                   className="overflow-hidden"
                 >
                   <div className="pt-2">
-                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
                       Tax Rate (%)
                     </label>
                     <div className="relative max-w-sm">
@@ -216,7 +216,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                         step="0.1"
                         value={formData.taxRate}
                         onChange={(e) => setFormData({ ...formData, taxRate: Number(e.target.value) })}
-                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
+                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all bg-slate-50/50"
                       />
                     </div>
                   </div>
@@ -227,17 +227,17 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
         </div>
 
         {/* Order Limits */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex items-center gap-3">
-            <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
+            <div className="p-2 bg-amber-50 rounded-lg text-amber-600">
               <ShoppingCart className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-slate-800 dark:text-white text-lg">Order Limits</h3>
+            <h3 className="font-bold text-slate-800 text-lg">Order Limits</h3>
           </div>
           
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Minimum Order Value (₹)</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">Minimum Order Value (₹)</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                   <IndianRupee className="w-4 h-4" />
@@ -247,13 +247,13 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                   min="0"
                   value={formData.minOrderAmount}
                   onChange={(e) => setFormData({ ...formData, minOrderAmount: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 placeholder-slate-400"
+                  className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all bg-slate-50/50 placeholder-slate-400"
                   placeholder="0 (No minimum)"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Maximum Order Value (₹)</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">Maximum Order Value (₹)</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                   <IndianRupee className="w-4 h-4" />
@@ -263,7 +263,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                   min="0"
                   value={formData.maxOrderAmount}
                   onChange={(e) => setFormData({ ...formData, maxOrderAmount: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 placeholder-slate-400"
+                  className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all bg-slate-50/50 placeholder-slate-400"
                   placeholder="Unlimited"
                 />
               </div>

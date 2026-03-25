@@ -20,13 +20,16 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (!announcements.length || announcements[currentIndex]?.isMarquee) return;
+    if (!announcements.length) return;
+
+    const currentAnnouncement = announcements[currentIndex];
+    const duration = currentAnnouncement?.isMarquee ? 15000 : 5000;
 
     const timer = setInterval(() => {
       if (!isPaused) {
         setCurrentIndex((prev) => (prev + 1) % announcements.length);
       }
-    }, 5000);
+    }, duration);
 
     return () => clearInterval(timer);
   }, [announcements, currentIndex, isPaused]);
@@ -44,11 +47,11 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
       >
         <div className="promo-marquee" aria-live="polite">
           <div className="promo-marquee-track">
-            {[0, 1].map((item) => (
+            {[...Array(10)].map((_, i) => (
               <span
-                key={item}
+                key={i}
                 className="inline-flex items-center gap-2 px-4 text-xs font-semibold tracking-wide sm:text-sm"
-                aria-hidden={item === 1}
+                aria-hidden={i > 0}
               >
                 <Sparkles size={14} className="text-blue-600" />
                 <span>{promoMarqueeText}</span>
