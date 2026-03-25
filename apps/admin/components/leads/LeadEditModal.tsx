@@ -85,7 +85,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
         >
           {/* Header */}
           <div className="relative bg-linear-to-r from-blue-600 to-indigo-600 p-6 shrink-0">
@@ -108,10 +108,10 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
           </div>
 
           {/* Form Content */}
-          <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800">
+          <div className="flex-1 overflow-y-auto p-6 sm:p-8 scrollbar-thin scrollbar-thumb-slate-200">
             <form onSubmit={handleSubmit} className="space-y-8">
               {error && (
-                <div className="p-4 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm rounded-xl font-medium border border-red-100 dark:border-red-800/50 flex items-center gap-2">
+                <div className="p-4 bg-red-50 text-red-600 text-sm rounded-xl font-medium border border-red-100 flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-red-500" />
                   {error}
                 </div>
@@ -119,7 +119,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
 
               {/* Personal Information Group */}
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2">
                   <User className="w-4 h-4 text-blue-500" />
                   Contact Information
                 </h3>
@@ -127,7 +127,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Name */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                       Name
                     </label>
                     <div className="relative">
@@ -138,7 +138,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                         type="text"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                         required
                         placeholder="John Doe"
                       />
@@ -147,7 +147,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
 
                   {/* Email */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                       Email
                     </label>
                     <div className="relative">
@@ -158,7 +158,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                         type="email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                         required
                         placeholder="john@example.com"
                       />
@@ -167,7 +167,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
 
                   {/* Phone */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                       Phone
                     </label>
                     <div className="relative">
@@ -178,7 +178,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                         type="tel"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                         required
                         placeholder="+91 98765 43210"
                       />
@@ -189,7 +189,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* City */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                       City
                     </label>
                     <div className="relative">
@@ -200,7 +200,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                         type="text"
                         value={formData.city}
                         onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                         placeholder="Mumbai"
                       />
                     </div>
@@ -208,7 +208,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
 
                   {/* State */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                       State
                     </label>
                     <div className="relative">
@@ -219,7 +219,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                         type="text"
                         value={formData.state}
                         onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                         placeholder="Maharashtra"
                       />
                     </div>
@@ -229,7 +229,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
 
               {/* Business Information Group */}
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-2">
                   <Briefcase className="w-4 h-4 text-purple-500" />
                   Business Details
                 </h3>
@@ -237,7 +237,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Business Name */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                       Business Name
                     </label>
                     <div className="relative">
@@ -248,7 +248,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                         type="text"
                         value={formData.businessName}
                         onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                         placeholder="Company Ltd."
                       />
                     </div>
@@ -256,7 +256,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
 
                   {/* Business Type */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                       Business Type
                     </label>
                     <div className="relative">
@@ -267,7 +267,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                         type="text"
                         value={formData.businessType}
                         onChange={(e) => setFormData({ ...formData, businessType: e.target.value })}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
                         placeholder="Retail, Wholesale, etc."
                       />
                     </div>
@@ -275,7 +275,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
 
                   {/* Annual Turnover */}
                   <div className="md:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                       Annual Turnover
                     </label>
                     <div className="relative">
@@ -285,7 +285,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                       <select
                         value={formData.annualTurnover}
                         onChange={(e) => setFormData({ ...formData, annualTurnover: e.target.value })}
-                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all appearance-none cursor-pointer"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all appearance-none cursor-pointer"
                       >
                         <option value="">Select Turnover Range</option>
                         <option value="Under 10 Lakhs">Under 10 Lakhs</option>
@@ -301,7 +301,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
 
               {/* Message */}
               <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                   Message / Notes
                 </label>
                 <div className="relative">
@@ -312,7 +312,7 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
                     rows={3}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none"
+                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none"
                     placeholder="Additional details about the lead..."
                   />
                 </div>
@@ -321,18 +321,18 @@ export default function LeadEditModal({ isOpen, onClose, lead, onUpdate }: LeadE
           </div>
 
           {/* Footer Actions */}
-          <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md flex justify-end gap-3 sticky bottom-0 z-10">
+          <div className="p-6 border-t border-slate-100 bg-white/50 backdrop-blur-md flex justify-end gap-3 sticky bottom-0 z-10">
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="px-6 py-2.5 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSubmit}
               disabled={loading}
-              className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 disabled:opacity-70 transition-all shadow-lg shadow-blue-200 dark:shadow-blue-900/30 hover:shadow-blue-300 flex items-center gap-2"
+              className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 disabled:opacity-70 transition-all shadow-lg shadow-blue-200 hover:shadow-blue-300 flex items-center gap-2"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {loading ? "Updating..." : "Update Lead"}

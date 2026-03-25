@@ -3,7 +3,7 @@
 
 import { RecentOrder } from "@/types/dashboard.types";
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Order } from "@/types/order.types";
 import { orderService } from "@/services/order.service";
@@ -31,6 +31,11 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [optimisticOrders, setOptimisticOrders] = useState<RecentOrder[]>(orders);
+
+  useEffect(() => {
+    setOptimisticOrders(orders);
+  }, [orders]);
 
   const getStatusStyles = (status: string) => {
     switch (status) {
@@ -112,14 +117,30 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
   };
 
   const handleStatusUpdate = async (id: string, data: any): Promise<boolean> => {
-    if (selectedOrder?._id === id) {
-      // Optimistically update the modal's state
-      setSelectedOrder(prev => prev ? { ...prev, ...data } as Order : null);
+    // Optimistically update the list state immediately
+    setOptimisticOrders(prev => prev.map(order => 
+      order._id === id ? { ...order, ...data } : order
+    ));
+
+    try {
+      const response = await orderService.updateOrder(id, data);
+      if (response.success) {
+        if (selectedOrder?._id === id) {
+          // Optimistically update the modal's state
+          setSelectedOrder(prev => {
+            if (!prev) return null;
+            return { ...prev, ...data };
+          });
+        }
+        // Refresh server-side props for the page to get the latest order list
+        router.refresh();
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error("Failed to update order:", error);
+      return false;
     }
-    // Refresh server-side props for the page to get the latest order list
-    router.refresh();
-    
-    return true;
   };
 
   return (
@@ -144,7 +165,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
       </div>
 
       <div className="flex-1 space-y-3">
-        {orders.map((order, index) => (
+        {optimisticOrders.map((order, index) => (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -239,7 +260,7 @@ export default function RecentOrders({ orders }: RecentOrdersProps) {
           </motion.div>
         ))}
 
-        {orders.length === 0 && (
+        {optimisticOrders.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 text-center bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-gray-300 mb-4 shadow-sm border border-gray-100">
               <ShoppingBag size={28} />

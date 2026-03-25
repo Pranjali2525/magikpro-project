@@ -5,11 +5,14 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import ProductCard from '../products/ProductCard';
 import { ProductPreview } from '../../types/product';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface FeaturedProductsProps {
   products: FeaturedProduct[];
-  theme: any;
+  theme: {
+    name: string;
+    primary: string;
+  };
   limit?: number; 
 }
 
@@ -40,7 +43,7 @@ export default function FeaturedProducts({
   }));
 
   return (
-    <section className="py-24 bg-linear-to-b from-gray-50 to-white">
+    <section className="py-16 md:py-20 bg-linear-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -49,17 +52,6 @@ export default function FeaturedProducts({
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span 
-            className="inline-flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium mb-4"
-            style={{ 
-              backgroundColor: `${theme.primary}15`,
-              color: theme.primary 
-            }}
-          >
-            <Sparkles size={16} />
-            <span>Curated Selection</span>
-          </span>
-          
           <h2 className="text-4xl md:text-5xl font-bold mb-4">
             Featured <span style={{ color: theme.primary }}>Products</span>
           </h2>

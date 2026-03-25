@@ -89,21 +89,21 @@ export default function CategoryModal({
             initial={{ scale: 0.95, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white/50 backdrop-blur-md">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl">
+                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
                   <FolderPlus className="w-5 h-5" />
                 </div>
-                <h2 className="text-lg font-bold text-slate-800 dark:text-white">
+                <h2 className="text-lg font-bold text-slate-800">
                   {mode === "create" ? "New Category" : "Edit Category"}
                 </h2>
               </div>
               <button 
                 onClick={onClose}
-                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -114,7 +114,7 @@ export default function CategoryModal({
               {/* Brand Selection */}
               {(mode === "create" && (!defaultBrandId || brands.length > 1)) && (
                 <div className="space-y-1.5">
-                  <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  <label className="text-sm font-semibold text-slate-700">
                     Brand <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -124,8 +124,8 @@ export default function CategoryModal({
                     <select
                       value={formData.brandId}
                       onChange={(e) => setFormData({ ...formData, brandId: e.target.value })}
-                      className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 ${
-                        errors.brandId ? "border-red-500" : "border-slate-200 dark:border-slate-700"
+                      className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 ${
+                        errors.brandId ? "border-red-500" : "border-slate-200"
                       }`}
                       autoFocus
                     >
@@ -143,7 +143,7 @@ export default function CategoryModal({
 
               {/* Category Name */}
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <label className="text-sm font-semibold text-slate-700">
                   Category Name <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
@@ -154,8 +154,8 @@ export default function CategoryModal({
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 placeholder-slate-400 ${
-                      errors.name ? "border-red-500" : "border-slate-200 dark:border-slate-700"
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 placeholder-slate-400 ${
+                      errors.name ? "border-red-500" : "border-slate-200"
                     }`}
                     placeholder="e.g., Protein Powders"
                   />
@@ -168,7 +168,7 @@ export default function CategoryModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                  className="px-5 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
                 >
                   Cancel
                 </button>

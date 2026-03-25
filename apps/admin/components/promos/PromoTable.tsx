@@ -106,10 +106,10 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
 
   const getStatusBadge = (status: string) => {
     const styles = status === 'active' 
-      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+      ? "bg-green-100 text-green-800"
       : status === 'expired'
-      ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-      : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400";
+      ? "bg-red-100 text-red-800"
+      : "bg-gray-100 text-gray-800";
     
     return (
       <span className={`px-2 py-1 text-xs font-medium rounded-full ${styles}`}>
@@ -131,13 +131,13 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
       <motion.div 
         initial={{ opacity: 0, y: 20 }} 
         animate={{ opacity: 1, y: 0 }} 
-        className="text-center py-24 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col items-center justify-center"
+        className="text-center py-24 bg-white rounded-3xl border border-slate-200 shadow-xs flex flex-col items-center justify-center"
       >
-        <div className="w-24 h-24 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mb-6">
+        <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center mb-6">
           <Ticket className="w-12 h-12 text-blue-600" />
         </div>
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No promotions found</h3>
-        <p className="text-slate-500 dark:text-slate-400 mb-8 max-w-sm mx-auto leading-relaxed">
+        <h3 className="text-xl font-bold text-slate-900 mb-2">No promotions found</h3>
+        <p className="text-slate-500 mb-8 max-w-sm mx-auto leading-relaxed">
           Get started by creating your first promo code to boost sales.
         </p>
         {onCreate && (
@@ -174,7 +174,7 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 bg-white dark:bg-slate-900 dark:text-slate-100"
+            className="px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 bg-white"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -197,21 +197,21 @@ export default function PromoTable({ promos, onStatusToggle, onDelete, onEdit, o
 
       {/* Table */}
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
-            <thead className="bg-slate-50/80 dark:bg-slate-800/80 backdrop-blur-sm sticky top-0 z-10">
+          <table className="min-w-full divide-y divide-slate-200">
+            <thead className="bg-slate-50/80 backdrop-blur-sm sticky top-0 z-10">
               <tr>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Code</th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Discount</th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Usage</th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Validity</th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
-                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actions</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Code</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Discount</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Usage</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Validity</th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="bg-white divide-y divide-slate-100">
               {filteredPromos.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                  <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
                     No matching promotions found
                   </td>
                 </tr>

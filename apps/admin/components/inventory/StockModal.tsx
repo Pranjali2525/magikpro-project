@@ -37,7 +37,7 @@ export default function StockModal({ isOpen, onClose, onSubmit }: any) {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
+              className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
             >
               {/* HEADER */}
               <div className="relative bg-linear-to-r from-blue-600 to-indigo-600 p-6 shrink-0">
@@ -67,11 +67,11 @@ export default function StockModal({ isOpen, onClose, onSubmit }: any) {
                     onClick={() => setType("add")}
                     className={`flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all duration-200 ${
                       type === "add"
-                        ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400"
-                        : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                        : "border-slate-200 hover:border-slate-300 text-slate-500 hover:bg-slate-50"
                     }`}
                   >
-                    <div className={`p-3 rounded-full ${type === "add" ? "bg-emerald-100 dark:bg-emerald-900/40" : "bg-slate-100 dark:bg-slate-800"}`}>
+                    <div className={`p-3 rounded-full ${type === "add" ? "bg-emerald-100" : "bg-slate-100"}`}>
                       <PackagePlus className="w-6 h-6" />
                     </div>
                     <span className="font-bold text-sm">Add Stock</span>
@@ -81,11 +81,11 @@ export default function StockModal({ isOpen, onClose, onSubmit }: any) {
                     onClick={() => setType("remove")}
                     className={`flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all duration-200 ${
                       type === "remove"
-                        ? "border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400"
-                        : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        ? "border-red-500 bg-red-50 text-red-700"
+                        : "border-slate-200 hover:border-slate-300 text-slate-500 hover:bg-slate-50"
                     }`}
                   >
-                    <div className={`p-3 rounded-full ${type === "remove" ? "bg-red-100 dark:bg-red-900/40" : "bg-slate-100 dark:bg-slate-800"}`}>
+                    <div className={`p-3 rounded-full ${type === "remove" ? "bg-red-100" : "bg-slate-100"}`}>
                       <PackageMinus className="w-6 h-6" />
                     </div>
                     <span className="font-bold text-sm">Remove Stock</span>
@@ -101,7 +101,7 @@ export default function StockModal({ isOpen, onClose, onSubmit }: any) {
                   <div className="flex items-center gap-6">
                     <button
                       onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-                      className="w-12 h-12 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:scale-110 transition-all active:scale-95 shadow-sm"
+                      className="w-12 h-12 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 hover:scale-110 transition-all active:scale-95 shadow-sm"
                     >
                       <Minus className="w-5 h-5" />
                     </button>
@@ -112,13 +112,13 @@ export default function StockModal({ isOpen, onClose, onSubmit }: any) {
                         min="1"
                         value={qty}
                         onChange={(e) => setQty(Math.max(1, parseInt(e.target.value) || 0))}
-                        className="w-full text-center text-4xl font-bold text-slate-800 dark:text-white bg-transparent focus:outline-none"
+                        className="w-full text-center text-4xl font-bold text-slate-800 bg-transparent focus:outline-none"
                       />
                     </div>
 
                     <button
                       onClick={() => setQty((prev) => prev + 1)}
-                      className="w-12 h-12 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center hover:scale-110 transition-all active:scale-95 shadow-lg shadow-slate-200 dark:shadow-none"
+                      className="w-12 h-12 rounded-full bg-slate-900 text-white flex items-center justify-center hover:scale-110 transition-all active:scale-95 shadow-lg shadow-slate-200"
                     >
                       <Plus className="w-5 h-5" />
                     </button>
@@ -128,10 +128,10 @@ export default function StockModal({ isOpen, onClose, onSubmit }: any) {
               </div>
 
               {/* FOOTER */}
-              <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md flex justify-end gap-3">
+              <div className="p-6 border-t border-slate-100 bg-white/50 backdrop-blur-md flex justify-end gap-3">
                 <button
                   onClick={onClose}
-                  className="px-6 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                  className="px-6 py-2.5 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 transition-colors"
                 >
                   Cancel
                 </button>
@@ -140,8 +140,8 @@ export default function StockModal({ isOpen, onClose, onSubmit }: any) {
                   onClick={handleSubmit}
                   className={`px-8 py-2.5 rounded-xl font-medium text-white transition-all shadow-lg flex items-center gap-2 ${
                     type === "add"
-                      ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200 dark:shadow-emerald-900/30 hover:shadow-emerald-300"
-                      : "bg-red-600 hover:bg-red-700 shadow-red-200 dark:shadow-red-900/30 hover:shadow-red-300"
+                      ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200 hover:shadow-emerald-300"
+                      : "bg-red-600 hover:bg-red-700 shadow-red-200 hover:shadow-red-300"
                   }`}
                 >
                   <Save className="w-4 h-4" />

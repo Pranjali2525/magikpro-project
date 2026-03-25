@@ -38,3 +38,42 @@ html, body {
     display: unset;
   }
 }
+
+@keyframes promo-marquee-slide {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.promo-marquee {
+  overflow: hidden;
+}
+
+.promo-marquee-track {
+  cursor: pointer;
+  display: flex;
+  min-width: max-content;
+  white-space: nowrap;
+  animation: promo-marquee-slide 5s linear infinite;
+  will-change: transform;
+}
+
+@media (min-width: 768px) {
+  .promo-marquee-track {
+    animation-duration: 40s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-marquee-track {
+    animation: none;
+  }
+}
+
+.promo-marquee:hover .promo-marquee-track {
+  animation-play-state: paused;
+  cursor: pointer;
+}

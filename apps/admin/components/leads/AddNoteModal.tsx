@@ -44,7 +44,7 @@ export default function AddNoteModal({ isOpen, onClose, leadId, leadName, onAddN
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
+          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
         >
           {/* Header */}
           <div className="relative bg-linear-to-r from-blue-600 to-indigo-600 p-6 shrink-0">
@@ -69,18 +69,18 @@ export default function AddNoteModal({ isOpen, onClose, leadId, leadName, onAddN
           {/* Form */}
           <div className="p-6 sm:p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800/50">
-                <div className="p-2 bg-blue-100 dark:bg-blue-800 rounded-lg shrink-0">
-                    <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-xl border border-blue-100">
+                <div className="p-2 bg-blue-100 rounded-lg shrink-0">
+                    <User className="w-4 h-4 text-blue-600" />
                 </div>
                 <div className="flex flex-col min-w-0">
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">Adding note for</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-white truncate">{leadName}</span>
+                    <span className="text-xs text-slate-500 font-medium uppercase tracking-wider">Adding note for</span>
+                    <span className="text-sm font-bold text-slate-800 truncate">{leadName}</span>
                 </div>
               </div>
               
               <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
                   Note Details
                 </label>
                 <textarea
@@ -88,7 +88,7 @@ export default function AddNoteModal({ isOpen, onClose, leadId, leadName, onAddN
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Enter detailed note here..."
                   rows={5}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none"
                   autoFocus
                   required
                 />
@@ -98,14 +98,14 @@ export default function AddNoteModal({ isOpen, onClose, leadId, leadName, onAddN
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                  className="px-5 py-2.5 border border-slate-200 rounded-xl text-slate-600 font-medium hover:bg-slate-50 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!note.trim() || adding}
-                  className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 disabled:opacity-70 transition-all shadow-lg shadow-blue-200 dark:shadow-blue-900/30 hover:shadow-blue-300 flex items-center gap-2"
+                  className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 disabled:opacity-70 transition-all shadow-lg shadow-blue-200 hover:shadow-blue-300 flex items-center gap-2"
                 >
                   {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   {adding ? "Adding..." : "Add Note"}

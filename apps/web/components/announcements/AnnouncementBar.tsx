@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { Announcement } from '../../types/announcement';
 import { useAnnouncements } from '../../lib/hooks/useAnnouncements';
+import { useActivePromos } from '../../lib/hooks/useActivePromos';
+import { buildPromoMarqueeText } from '../../lib/utils/promoMarquee';
 import Link from 'next/link';
 
 interface AnnouncementBarProps {
@@ -13,22 +15,57 @@ interface AnnouncementBarProps {
 
 export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
   const { announcements, loading, error } = useAnnouncements(brand);
+  const { activePromos } = useActivePromos(brand);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (!announcements.length || announcements[currentIndex]?.isMarquee) return;
+    if (!announcements.length) return;
+
+    const currentAnnouncement = announcements[currentIndex];
+    const duration = currentAnnouncement?.isMarquee ? 15000 : 5000;
 
     const timer = setInterval(() => {
       if (!isPaused) {
         setCurrentIndex((prev) => (prev + 1) % announcements.length);
       }
-    }, 5000);
+    }, duration);
 
     return () => clearInterval(timer);
   }, [announcements, currentIndex, isPaused]);
 
-  if (loading || error || !announcements.length) return null;
+  const promoMarqueeText = buildPromoMarqueeText(activePromos);
+
+  if (activePromos.length > 0) {
+    return (
+      <div
+        className="relative overflow-hidden border-b border-blue-300/40 py-2 shadow-sm"
+        style={{
+          background: 'linear-gradient(90deg, #dbeafe 0%, #bfdbfe 50%, #dbeafe 100%)',
+          color: '#1e3a8a',
+        }}
+      >
+        <div className="promo-marquee" aria-live="polite">
+          <div className="promo-marquee-track">
+            {[...Array(10)].map((_, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-2 px-4 text-xs font-semibold tracking-wide sm:text-sm"
+                aria-hidden={i > 0}
+              >
+                <Sparkles size={14} className="text-blue-600" />
+                <span>{promoMarqueeText}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) return null;
+
+  if (error || !announcements.length) return null;
 
   const currentAnnouncement = announcements[currentIndex];
   if (!currentAnnouncement) return null;
@@ -121,7 +158,7 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
         onMouseLeave={() => setIsPaused(false)}
         role="alert"
     >
-      <div className="max-w-7xl mx-auto relative min-h-[44px] flex items-center justify-center">
+      <div className="max-w-7xl mx-auto relative min-h-11 flex items-center justify-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentIndex}

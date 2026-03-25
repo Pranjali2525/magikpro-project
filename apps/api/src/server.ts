@@ -22,6 +22,7 @@ import adminPromoRoutes from "./routes/adminPromo.routes";
 import adminAnnouncementRoutes from "./routes/adminAnnouncement.routes";
 import adminSettingsRoutes from "./routes/adminSettings.routes";
 import adminReportRoutes from "./routes/adminReport.routes";
+import adminTrustedStoryRoutes from "./routes/adminTrustedStory.routes";
 
 import userMyOrderRoutes from './routes/userMyOrder.routes';
 import userBlogRoutes from "./routes/userBlog.routes";
@@ -41,12 +42,9 @@ import userPromoRoutes from "./routes/userPromo.routes";
 import userAnnouncementRoutes from './routes/userAnnouncement.routes';
 import userSettingsRoutes from './routes/userSiteSettings.routes';
 import userReviewRoutes from './routes/userReview.routes';
+import userTrustedStoryRoutes from './routes/userTrustedStory.routes';
 import invoiceRoutes from "./routes/invoice.routes";
 import path from "path";
-import dns from "dns";
-
-
-dns.setServers(["8.8.8.8", "0.0.0.0"]);
 
 dotenv.config();
 
@@ -101,6 +99,7 @@ app.use("/api/admin/promos", adminPromoRoutes);
 app.use("/api/admin/announcements", adminAnnouncementRoutes);
 app.use("/api/admin/settings", adminSettingsRoutes);
 app.use("/api/admin/reports", adminReportRoutes);
+app.use("/api/admin/trusted-stories", adminTrustedStoryRoutes);
 
 app.use('/api/orders', userMyOrderRoutes);
 app.use("/api/blogs", userBlogRoutes)
@@ -121,6 +120,7 @@ app.use('/api/public/announcements', userAnnouncementRoutes);
 app.use('/api/public/promos', userPromoRoutes);
 app.use('/api/public/settings', userSettingsRoutes);
 app.use('/api/reviews', userReviewRoutes);
+app.use('/api/public/trusted-stories', userTrustedStoryRoutes);
 
 
 const PORT = process.env.PORT || 5000;

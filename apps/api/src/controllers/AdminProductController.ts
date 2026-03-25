@@ -4,6 +4,48 @@ import Brand from "../models/BrandModel";
 import Category from "../models/CategoryModel";
 import mongoose from "mongoose";
 
+const parseJsonIfString = <T>(value: unknown, fallback: T): T => {
+  if (typeof value !== "string") {
+    return (value as T) ?? fallback;
+  }
+
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return fallback;
+  }
+};
+
+const normalizeStringArray = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+
+  if (typeof value === "string") {
+    const parsed = parseJsonIfString<unknown>(value, value);
+
+    if (Array.isArray(parsed)) {
+      return parsed.map((item) => String(item).trim()).filter(Boolean);
+    }
+
+    return value
+      .split("\n")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
+const getUploadedImageUrls = (req: Request): string[] => {
+  if (!req.files || !Array.isArray(req.files)) {
+    return [];
+  }
+
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  return req.files.map((file: any) => `${baseUrl}/uploads/${file.filename}`);
+};
+
 
 export const createProduct = async (req: Request, res: Response) => {
   try {
@@ -23,6 +65,15 @@ export const createProduct = async (req: Request, res: Response) => {
       nutrition,
       seo
     } = req.body;
+
+    const normalizedIngredients = normalizeStringArray(ingredients);
+    const normalizedBenefits = normalizeStringArray(benefits);
+    const normalizedNutrition = parseJsonIfString<Record<string, string>>(nutrition, nutrition || {});
+    const normalizedSeo = parseJsonIfString<Record<string, unknown>>(seo, seo || {});
+
+    if (normalizedSeo && Object.prototype.hasOwnProperty.call(normalizedSeo, "keywords")) {
+      normalizedSeo.keywords = normalizeStringArray((normalizedSeo as any).keywords);
+    }
 
     const parsedHoverImageIndex = Number(hoverImageIndex);
     const normalizedHoverImageIndex =
@@ -77,16 +128,7 @@ export const createProduct = async (req: Request, res: Response) => {
 
     let imageUrls: string[] = [];
 
-   
-    if (req.files && Array.isArray(req.files)) {
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
-
-      const uploadedImages = req.files.map((file: any) => {
-        return `${baseUrl}/uploads/${file.filename}`;
-      });
-
-      imageUrls = [...imageUrls, ...uploadedImages];
-    }
+    imageUrls = [...imageUrls, ...getUploadedImageUrls(req)];
 
    
    if (req.body.images) {
@@ -112,11 +154,11 @@ export const createProduct = async (req: Request, res: Response) => {
       stock: stock || 0,
       hoverImageIndex: normalizedHoverImageIndex,
       images: imageUrls,
-      ingredients: ingredients || [],
-      benefits: benefits || [],
+      ingredients: normalizedIngredients,
+      benefits: normalizedBenefits,
       usageInstructions: usageInstructions || "",
-      nutrition: nutrition || {},
-      seo: seo || {}
+      nutrition: normalizedNutrition,
+      seo: normalizedSeo
     });
 
    
@@ -290,6 +332,33 @@ export const updateProduct = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updates = req.body;
+
+    if (Object.prototype.hasOwnProperty.call(updates, "ingredients")) {
+      updates.ingredients = normalizeStringArray(updates.ingredients);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, "benefits")) {
+      updates.benefits = normalizeStringArray(updates.benefits);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, "nutrition") && typeof updates.nutrition === "string") {
+      updates.nutrition = parseJsonIfString<Record<string, string>>(updates.nutrition, {});
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, "seo") && typeof updates.seo === "string") {
+      updates.seo = parseJsonIfString<Record<string, unknown>>(updates.seo, {});
+      if (updates.seo && Object.prototype.hasOwnProperty.call(updates.seo, "keywords")) {
+        (updates.seo as any).keywords = normalizeStringArray((updates.seo as any).keywords);
+      }
+    }
+
+    const uploadedImageUrls = getUploadedImageUrls(req);
+    if (uploadedImageUrls.length > 0 || Object.prototype.hasOwnProperty.call(updates, "images")) {
+      updates.images = [
+        ...normalizeStringArray(updates.images),
+        ...uploadedImageUrls,
+      ];
+    }
 
     if (Object.prototype.hasOwnProperty.call(updates, "hoverImageIndex")) {
       const parsedHoverImageIndex = Number(updates.hoverImageIndex);

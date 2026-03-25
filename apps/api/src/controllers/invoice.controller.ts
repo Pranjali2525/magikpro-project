@@ -173,13 +173,13 @@ export const generateInvoiceFromOrder = async (req: any, res: any) => {
   try {
     const { orderId } = req.params;
 
-    const order = await Order.findById(orderId); 
+    const order = await Order.findById(orderId);
 
     if (!order) {
       return res.status(404).json({ message: "Order not found" });
     }
 
-    // Already exists
+    // Check if invoice already exists
     const existing = await Invoice.findOne({ orderId });
     if (existing) {
       return res.json({ success: true, data: existing });
@@ -193,7 +193,7 @@ export const generateInvoiceFromOrder = async (req: any, res: any) => {
 
       return {
         productId: item.productId,
-        name: item.name, 
+        name: item.name,
         quantity: item.quantity,
         price: item.price,
         discount: 0,
@@ -215,27 +215,61 @@ export const generateInvoiceFromOrder = async (req: any, res: any) => {
       0
     );
 
-    const invoice = await Invoice.create({
-      type: "ORDER",
-      orderId: order._id,
+    const grandTotal = subtotal + taxTotal;
 
-      customer: {
-        name: order.customer.name,
-        phone: order.customer.phone,
-        address: order.customer.address
-      },
+    const generateInvoiceNumber = async () => {
+      const last = await Invoice.findOne().sort({ createdAt: -1 });
+      const year = new Date().getFullYear();
 
-      items,
-      subtotal,
-      taxTotal,
-      discountTotal: 0,
-      grandTotal: subtotal + taxTotal,
+      if (!last) return `INV-${year}-001`;
 
-      paymentMode: "CASH",
-      paymentStatus: "UNPAID",
-      paidAmount: 0,
-      dueAmount: subtotal + taxTotal
-    });
+      const lastNum = parseInt(last.invoiceNumber.split("-").pop() || "0");
+      const next = String(lastNum + 1).padStart(3, "0");
+
+      return `INV-${year}-${next}`;
+    };
+
+    let invoice;
+    let attempts = 0;
+
+    while (attempts < 5) {
+      try {
+        const invoiceNumber = await generateInvoiceNumber();
+
+        invoice = await Invoice.create({
+          type: "ORDER",
+          orderId: order._id,
+          invoiceNumber, 
+          customer: {
+            name: order.customer.name,
+            phone: order.customer.phone,
+            email: order.customer.email, 
+            address: order.customer.address
+          },
+          items,
+          subtotal,
+          taxTotal,
+          discountTotal: 0,
+          grandTotal,
+          paymentMode: "CASH",
+          paymentStatus: "UNPAID",
+          paidAmount: 0,
+          dueAmount: grandTotal
+        });
+
+        break;
+      } catch (err: any) {
+        if (err.code === 11000) attempts++;
+        else throw err;
+      }
+    }
+
+    if (!invoice) {
+      return res.status(500).json({
+        success: false,
+        message: "Invoice number generation failed"
+      });
+    }
 
     res.json({ success: true, data: invoice });
 

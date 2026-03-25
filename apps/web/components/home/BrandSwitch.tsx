@@ -5,13 +5,11 @@ import Link from 'next/link';
 import { ArrowRight, Zap, Leaf } from 'lucide-react';
 
 interface BrandSwitchProps {
-  theme: any;
   brand: string;
 }
 
-export default function BrandSwitch({ theme, brand }: BrandSwitchProps) {
+export default function BrandSwitch({ brand }: BrandSwitchProps) {
   const isMagikPro = brand === 'magikpro';
-  const otherBrand = isMagikPro ? 'nutrinative' : 'magikpro';
   const otherBrandName = isMagikPro ? 'NutriNative' : 'MagikPro';
   const otherBrandDomain = isMagikPro ? 'nutrinative.localhost:3000' : 'magikpro.localhost:3000';
   
@@ -21,7 +19,7 @@ export default function BrandSwitch({ theme, brand }: BrandSwitchProps) {
     : 'from-blue-600 to-indigo-700';
 
   return (
-    <section className="py-24 bg-linear-to-b from-gray-50 to-white">
+    <section className="py-16 md:py-20 bg-linear-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -48,13 +46,11 @@ export default function BrandSwitch({ theme, brand }: BrandSwitchProps) {
             </motion.div>
 
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              {isMagikPro ? 'Looking for Natural Wellness?' : 'Need Tech Solutions?'}
+              Explore Both Our Websites
             </h2>
             
             <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-              {isMagikPro 
-                ? 'Visit our sister brand NutriNative for premium organic nutrition products' 
-                : 'Check out MagikPro for innovative tech solutions and digital products'}
+              Discover healthy, natural nutrition products from MagikPro and NutriNative, all within one trusted brand family.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
