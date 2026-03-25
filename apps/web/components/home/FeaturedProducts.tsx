@@ -43,7 +43,7 @@ export default function FeaturedProducts({
   }));
 
   return (
-    <section className="py-16 md:py-20 bg-linear-to-b from-gray-50 to-white">
+    <section className="pt-16 md:pt-20 pb-8 md:pb-10 bg-linear-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -78,7 +78,7 @@ export default function FeaturedProducts({
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-center mt-16"
+          className="text-center mt-4 md:mt-6"
         >
           <Link
             href="/products"

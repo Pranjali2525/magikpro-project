@@ -64,7 +64,7 @@ export default function ShopByConcernSection({ theme }: ShopByConcernSectionProp
   const title = theme.name === 'magikpro' ? 'Why Choose MagikPro?' : 'Why Choose Nutri Native?';
 
   return (
-    <section className="bg-white py-16 md:py-20">
+    <section className="bg-white pt-8 md:pt-10 pb-16 md:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border-gray-200 bg-linear-to-br from-white via-gray-50 to-white py-6 sm:py-8">
           <div className="mb-8 text-center">

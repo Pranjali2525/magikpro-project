@@ -177,7 +177,7 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
   };
 
   return (
-    <section className="py-16 md:py-20 bg-white">
+    <section className="pt-0 pb-4 md:pb-6 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
