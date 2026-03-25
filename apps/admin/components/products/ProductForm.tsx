@@ -205,9 +205,6 @@ export default function ProductForm({
         >
           <ArrowLeft size={24} /> 
         </button>
-        <h1 className="text-xl font-bold text-slate-800">
-          {isEdit ? "Edit Product" : "Create Product"}
-        </h1>
 
       {/* Section 1: Basic Information */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">

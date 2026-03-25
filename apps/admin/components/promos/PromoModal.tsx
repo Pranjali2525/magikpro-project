@@ -160,40 +160,40 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
             initial={{ scale: 0.95, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+            className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md sticky top-0 z-10">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white/50 backdrop-blur-md sticky top-0 z-10">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl">
+                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
                   <Ticket className="w-5 h-5" />
                 </div>
-                <h2 className="text-xl font-bold text-slate-800 dark:text-white">
+                <h2 className="text-xl font-bold text-slate-800">
                   {mode === "create" ? "Create Promo Code" : "Edit Promo Code"}
                 </h2>
               </div>
               <button 
                 onClick={onClose} 
-                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700">
+            <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-slate-200">
               <form id="promo-form" onSubmit={handleSubmit} className="space-y-8">
                 
                 {/* General Info */}
                 <div className="space-y-5">
                 {mode === "create" && (
                   <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Brand <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-semibold text-slate-700">Brand <span className="text-red-500">*</span></label>
                     <select
                       name="brandId"
                       value={formData.brandId}
                       onChange={(e) => setFormData({ ...formData, brandId: e.target.value })}
-                      className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 ${errors.brandId ? 'border-red-500' : 'border-slate-200 dark:border-slate-700'}`}
+                      className={`w-full px-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 ${errors.brandId ? 'border-red-500' : 'border-slate-200'}`}
                     >
                       <option value="">Select Brand</option>
                       {brands.map((brand) => <option key={brand._id} value={brand._id}>{brand.name}</option>)}
@@ -204,7 +204,7 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Promo Code <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-semibold text-slate-700">Promo Code <span className="text-red-500">*</span></label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <Tag className="w-4 h-4" />
@@ -214,20 +214,20 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                         name="code"
                         value={formData.code}
                         onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                        className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 uppercase transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 placeholder-slate-400 font-mono font-medium ${errors.code ? "border-red-500" : "border-slate-200 dark:border-slate-700"}`}
+                        className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 uppercase transition-all bg-slate-50/50 placeholder-slate-400 font-mono font-medium ${errors.code ? "border-red-500" : "border-slate-200"}`}
                         placeholder="SAVE20"
                       />
                     </div>
                     {errors.code && <p className="text-red-500 text-xs mt-1">{errors.code}</p>}
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Description</label>
+                    <label className="text-sm font-semibold text-slate-700">Description</label>
                     <input
                       type="text"
                       name="description"
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 placeholder-slate-400"
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 placeholder-slate-400"
                       placeholder="e.g., 20% off on all products"
                     />
                   </div>
@@ -235,27 +235,27 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                 </div>
 
                 {/* Discount Config */}
-                <div className="p-5 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-700/50 space-y-5">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-5">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
                     <Percent className="w-4 h-4 text-emerald-500" />
                     Discount Configuration
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Type</label>
+                    <label className="text-xs font-medium text-slate-500">Type</label>
                     <select
                       name="discountType"
                       value={formData.discountType}
                       onChange={(e) => setFormData({ ...formData, discountType: e.target.value as "percentage" | "fixed" })}
-                      className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white dark:bg-slate-800 dark:text-slate-100"
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white"
                     >
                       <option value="percentage">Percentage (%)</option>
                       <option value="fixed">Fixed Amount (₹)</option>
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Value <span className="text-red-500">*</span></label>
+                    <label className="text-xs font-medium text-slate-500">Value <span className="text-red-500">*</span></label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         {formData.discountType === 'percentage' ? <Percent className="w-4 h-4" /> : <IndianRupee className="w-4 h-4" />}
@@ -266,7 +266,7 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                         min="0"
                         value={formData.discountValue}
                         onChange={(e) => setFormData({ ...formData, discountValue: parseFloat(e.target.value) || 0 })}
-                        className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white dark:bg-slate-800 dark:text-slate-100 font-medium ${errors.discountValue ? "border-red-500" : "border-slate-200 dark:border-slate-700"}`}
+                        className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white font-medium ${errors.discountValue ? "border-red-500" : "border-slate-200"}`}
                         placeholder={formData.discountType === "percentage" ? "20" : "100"}
                       />
                     </div>
@@ -274,27 +274,27 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Min Order Value (₹)</label>
+                    <label className="text-xs font-medium text-slate-500">Min Order Value (₹)</label>
                     <input
                       type="number"
                       name="minOrderValue"
                       min="0"
                       value={formData.minOrderValue}
                       onChange={(e) => setFormData({ ...formData, minOrderValue: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white dark:bg-slate-800 dark:text-slate-100"
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white"
                       placeholder="0 for no minimum"
                     />
                   </div>
                   {formData.discountType === "percentage" && (
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Max Discount (₹)</label>
+                      <label className="text-xs font-medium text-slate-500">Max Discount (₹)</label>
                       <input
                         type="number"
                         name="maxDiscountAmount"
                         min="0"
                         value={formData.maxDiscountAmount}
                         onChange={(e) => setFormData({ ...formData, maxDiscountAmount: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white dark:bg-slate-800 dark:text-slate-100"
+                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white"
                         placeholder="Optional"
                       />
                     </div>
@@ -306,7 +306,7 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                 <div className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Start Date</label>
+                    <label className="text-sm font-semibold text-slate-700">Start Date</label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <Calendar className="w-4 h-4" />
@@ -316,13 +316,13 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                       name="startDate"
                       value={formData.startDate}
                       onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                        className={`w-full pl-9 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 ${errors.startDate ? "border-red-500" : "border-slate-200 dark:border-slate-700"}`}
+                        className={`w-full pl-9 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 ${errors.startDate ? "border-red-500" : "border-slate-200"}`}
                     />
                     </div>
                     {errors.startDate && <p className="text-red-500 text-xs mt-1">{errors.startDate}</p>}
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">End Date</label>
+                    <label className="text-sm font-semibold text-slate-700">End Date</label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <Calendar className="w-4 h-4" />
@@ -333,7 +333,7 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                       value={formData.endDate}
                       min={formData.startDate}
                       onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                        className={`w-full pl-9 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100 ${errors.endDate ? "border-red-500" : "border-slate-200 dark:border-slate-700"}`}
+                        className={`w-full pl-9 pr-4 py-2.5 border rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 ${errors.endDate ? "border-red-500" : "border-slate-200"}`}
                     />
                     </div>
                      {errors.endDate && <p className="text-red-500 text-xs mt-1">{errors.endDate}</p>}
@@ -342,7 +342,7 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                       <Hash className="w-4 h-4 text-slate-400" />
                       Total Limit
                     </label>
@@ -352,12 +352,12 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                       min="1"
                       value={formData.usageLimit}
                       onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value })}
-                      className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50"
                       placeholder="Unlimited"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                       <Users className="w-4 h-4 text-slate-400" />
                       Limit Per User
                     </label>
@@ -367,16 +367,16 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                       min="1"
                       value={formData.perUserLimit}
                       onChange={(e) => setFormData({ ...formData, perUserLimit: parseInt(e.target.value) || 1 })}
-                      className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50 dark:bg-slate-800 dark:text-slate-100"
+                      className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-slate-50/50"
                     />
                   </div>
                 </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                   <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Active Status</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">Enable or disable this promo code</span>
+                    <span className="text-sm font-semibold text-slate-700">Active Status</span>
+                    <span className="text-xs text-slate-500">Enable or disable this promo code</span>
                   </div>
                   <button
                     type="button"
@@ -384,7 +384,7 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                     aria-checked={formData.status === 'active'}
                     onClick={() => setFormData(prev => ({...prev, status: prev.status === 'active' ? 'inactive' : 'active'}))}
                     className={`${
-                      formData.status === 'active' ? 'bg-green-500' : 'bg-slate-200 dark:bg-slate-700'
+                      formData.status === 'active' ? 'bg-green-500' : 'bg-slate-200'
                     } relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2`}
                   >
                     <span
@@ -401,14 +401,14 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex justify-between gap-3 rounded-b-2xl">
+            <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between gap-3 rounded-b-2xl">
                 <div>
                   {mode === 'edit' && onDelete && (
                     <button 
                       type="button" 
                       onClick={handleDelete} 
                       disabled={loading}
-                    className="px-4 py-2.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-700 rounded-xl text-sm font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
+                    className="px-4 py-2.5 text-red-600 hover:bg-red-50 hover:text-red-700 rounded-xl text-sm font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
                     >
                       <Trash2 className="w-4 h-4" />
                       Delete
@@ -419,7 +419,7 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                 <button 
                   type="button" 
                   onClick={onClose} 
-                  className="px-5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white transition-all"
+                  className="px-5 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-white hover:text-slate-800 transition-all"
                 >
                     Cancel
                   </button>

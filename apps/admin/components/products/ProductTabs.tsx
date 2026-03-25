@@ -17,7 +17,7 @@ export default function ProductTabs({ brands, selectedBrand, onSelectBrand, load
     return (
       <div className="flex gap-3 overflow-hidden pb-2">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-10 w-32 bg-slate-100 dark:bg-slate-800 rounded-xl animate-pulse shrink-0" />
+          <div key={i} className="h-10 w-32 bg-slate-100 rounded-xl animate-pulse shrink-0" />
         ))}
       </div>
     );
@@ -25,7 +25,7 @@ export default function ProductTabs({ brands, selectedBrand, onSelectBrand, load
 
   if (!loading && brands.length === 0) {
     return (
-      <div className="p-4 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-xl border border-amber-200 dark:border-amber-800 text-sm font-medium flex items-center gap-2">
+      <div className="p-4 bg-amber-50 text-amber-700 rounded-xl border border-amber-200 text-sm font-medium flex items-center gap-2">
         <Store className="w-4 h-4" />
         No brands found. Please create a brand to get started.
       </div>
@@ -46,7 +46,7 @@ export default function ProductTabs({ brands, selectedBrand, onSelectBrand, load
                 relative px-4 py-2.5 rounded-xl font-medium text-sm transition-all outline-none focus-visible:ring-2 focus-visible:ring-blue-500 whitespace-nowrap flex items-center gap-2.5
                 ${isSelected 
                   ? "text-white shadow-md shadow-blue-500/25" 
-                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 bg-white border border-slate-200"
                 }
               `}
             >

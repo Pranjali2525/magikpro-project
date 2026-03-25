@@ -79,8 +79,8 @@ function OrdersContent() {
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-white">Orders</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <h1 className="text-2xl font-bold text-slate-800">Orders</h1>
+            <p className="text-sm text-slate-500 mt-1">
               Manage orders from MagikPro and Nutrinative
             </p>
           </div>
@@ -88,31 +88,31 @@ function OrdersContent() {
           {/* Stats Summary */}
           {stats && (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-xl">
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
                   <Wallet className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Revenue</p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-white">₹{stats.overview.totalRevenue.toLocaleString()}</p>
+                  <p className="text-xs font-medium text-slate-500">Total Revenue</p>
+                  <p className="text-lg font-bold text-slate-800">₹{stats.overview.totalRevenue.toLocaleString()}</p>
                 </div>
               </div>
-              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
-                <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-xl">
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Orders</p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-white">{stats.overview.totalOrders}</p>
+                  <p className="text-xs font-medium text-slate-500">Total Orders</p>
+                  <p className="text-lg font-bold text-slate-800">{stats.overview.totalOrders}</p>
                 </div>
               </div>
-              <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4 col-span-2 md:col-span-1">
-                <div className="p-2.5 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 rounded-xl">
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 col-span-2 md:col-span-1">
+                <div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
                   <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Avg. Order Value</p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-white">₹{stats.overview.averageOrderValue.toLocaleString()}</p>
+                  <p className="text-xs font-medium text-slate-500">Avg. Order Value</p>
+                  <p className="text-lg font-bold text-slate-800">₹{stats.overview.averageOrderValue.toLocaleString()}</p>
                 </div>
               </div>
             </div>
@@ -124,7 +124,7 @@ function OrdersContent() {
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl flex items-center gap-3 text-red-600 dark:text-red-400"
+            className="p-4 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3 text-red-600"
           >
             <AlertCircle className="w-5 h-5" />
             <p className="text-sm font-medium">{error}</p>

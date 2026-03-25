@@ -67,8 +67,8 @@ const handleImport = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Leads Management</h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-2 text-lg">
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Leads Management</h1>
+            <p className="text-slate-500 mt-2 text-lg">
               Track and manage enquiries from both websites
             </p>
           </div>
@@ -106,7 +106,7 @@ const handleImport = () => {
 
         {/* Error Message */}
         {error && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-xl text-red-600 dark:text-red-400 text-sm font-medium flex items-center gap-2">
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm font-medium flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-red-500" />
             {error}
           </motion.div>
@@ -166,10 +166,10 @@ const handleImport = () => {
 
 function StatCard({ label, value, icon: Icon, color }: { label: string, value: number, icon: any, color: "blue" | "amber" | "emerald" | "slate" }) {
   const styles = {
-    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
-    amber: "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400",
-    emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400",
-    slate: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+    blue: "bg-blue-50 text-blue-600",
+    amber: "bg-amber-50 text-amber-600",
+    emerald: "bg-emerald-50 text-emerald-600",
+    slate: "bg-slate-100 text-slate-600",
   };
 
   return (
@@ -177,12 +177,12 @@ function StatCard({ label, value, icon: Icon, color }: { label: string, value: n
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 group"
+      className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 group"
     >
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">{label}</p>
-          <h3 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">{value}</h3>
+          <p className="text-sm font-medium text-slate-500 mb-1">{label}</p>
+          <h3 className="text-3xl font-bold text-slate-900 tracking-tight">{value}</h3>
         </div>
         <div className={`p-3.5 rounded-xl ${styles[color]} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
           <Icon className="w-6 h-6" />

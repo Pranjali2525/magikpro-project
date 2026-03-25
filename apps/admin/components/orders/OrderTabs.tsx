@@ -68,7 +68,7 @@ export default function OrderTabs({
     return (
       <div className="flex gap-3 overflow-hidden pb-2">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-10 w-32 bg-slate-100 dark:bg-slate-800 rounded-xl animate-pulse shrink-0" />
+          <div key={i} className="h-10 w-32 bg-slate-100 rounded-xl animate-pulse shrink-0" />
         ))}
       </div>
     );
@@ -88,20 +88,20 @@ export default function OrderTabs({
                 relative px-5 py-3 rounded-2xl font-medium text-sm transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 whitespace-nowrap flex items-center gap-3 group
                 ${isSelected 
                   ? "text-white shadow-xl shadow-indigo-500/25 scale-[1.02]" 
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-200 dark:hover:border-indigo-800"
+                  : "text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-indigo-200"
                 }
               `}
             >
               {isSelected && (
                 <motion.div
                   layoutId="activeOrderTab"
-                  className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-2xl"
+                  className="absolute inset-0 bg-linear-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-2xl"
                   transition={{ type: "spring", stiffness: 300, damping: 30 }}
                 />
               )}
 
               {!isSelected && (
-                 <div className="absolute inset-0 rounded-2xl bg-slate-50 dark:bg-slate-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                 <div className="absolute inset-0 rounded-2xl bg-slate-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               )}
               
               <div className="relative z-10 flex items-center gap-2.5">
@@ -127,7 +127,7 @@ export default function OrderTabs({
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ml-1 tabular-nums transition-colors duration-300 ${
                     isSelected 
                       ? "bg-white/20 text-white backdrop-blur-md shadow-inner shadow-black/10" 
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:bg-white group-hover:shadow-sm"
+                      : "bg-slate-100 text-slate-500 group-hover:bg-white group-hover:shadow-sm"
                   }`}>
                     {tab.count}
                   </span>

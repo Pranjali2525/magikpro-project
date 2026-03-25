@@ -82,7 +82,7 @@ export default function CategoryColumn({
           
           <button 
             onClick={() => onAdd(brand._id)}
-            className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 dark:hover:text-blue-400 rounded-lg transition-colors"
+            className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
             title="Add Category"
           >
             <Plus className="w-5 h-5" />
