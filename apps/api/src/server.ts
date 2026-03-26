@@ -23,6 +23,7 @@ import adminAnnouncementRoutes from "./routes/adminAnnouncement.routes";
 import adminSettingsRoutes from "./routes/adminSettings.routes";
 import adminReportRoutes from "./routes/adminReport.routes";
 import adminTrustedStoryRoutes from "./routes/adminTrustedStory.routes";
+import adminReviewRoutes from "./routes/adminReview.routes";
 
 import userMyOrderRoutes from './routes/userMyOrder.routes';
 import userBlogRoutes from "./routes/userBlog.routes";
@@ -100,6 +101,7 @@ app.use("/api/admin/announcements", adminAnnouncementRoutes);
 app.use("/api/admin/settings", adminSettingsRoutes);
 app.use("/api/admin/reports", adminReportRoutes);
 app.use("/api/admin/trusted-stories", adminTrustedStoryRoutes);
+app.use("/api/admin/reviews", adminReviewRoutes);
 
 app.use('/api/orders', userMyOrderRoutes);
 app.use("/api/blogs", userBlogRoutes)

@@ -8,6 +8,7 @@ export interface IReview extends Document {
   rating: number;
   title?: string;
   comment: string;
+  topReviewOrder?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -54,6 +55,12 @@ const ReviewSchema = new Schema<IReview>(
       trim: true,
       minlength: 5,
       maxlength: 1000,
+    },
+    topReviewOrder: {
+      type: Number,
+      default: null, // null means it's not a top review. 1-10 represents its order.
+      min: 1,
+      max: 10,
     },
   },
   {

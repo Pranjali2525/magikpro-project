@@ -4,6 +4,7 @@ import Banner from '../models/BannerModel';
 import Product from '../models/ProductModel';
 import Category from '../models/CategoryModel';
 import Brand from '../models/BrandModel';
+import Review from '../models/ReviewModel';
 
 // ==================== GET HOME PAGE DATA ====================
 export const getHomeData = async (req: Request, res: Response) => {
@@ -68,9 +69,11 @@ export const getHomeData = async (req: Request, res: Response) => {
         { $limit: 6 }
       ]),
 
-      // 4. Get testimonials (you can create a Testimonial model later)
-      // For now, return empty array
-      Promise.resolve([])
+      // 4. Get top 10 testimonials
+      Review.find({ brandId: brand._id, topReviewOrder: { $ne: null } })
+        .sort({ topReviewOrder: 1 })
+        .limit(10)
+        .lean()
     ]);
 
     // Format featured products
@@ -112,6 +115,15 @@ export const getHomeData = async (req: Request, res: Response) => {
       buttonColor: banner.buttonColor || brand.primaryColor
     }));
 
+    // Format Testimonials
+    const formattedTestimonials = testimonials.map(review => ({
+      id: review._id.toString(),
+      name: review.userName,
+      content: review.comment,
+      rating: review.rating,
+      role: 'Verified Customer',
+    }));
+
     // Brand introduction text (customize per brand)
     const brandIntro = {
       title: `Welcome to ${brand.name}`,
@@ -139,7 +151,7 @@ export const getHomeData = async (req: Request, res: Response) => {
         brandIntro,
         featuredProducts: formattedProducts,
         categories: formattedCategories,
-        testimonials, // Will be implemented later
+        testimonials: formattedTestimonials,
         stats: {
           products: await Product.countDocuments({ brandId: brand._id }),
           categories: formattedCategories.length,
