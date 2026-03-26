@@ -25,6 +25,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Hide inner scrollbars only; keep browser page scrollbar visible. */
+:where(*):not(html):not(body) {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+:where(*):not(html):not(body)::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 /* Keep interactive UI affordances consistent across admin pages. */
 a[href],
 button,

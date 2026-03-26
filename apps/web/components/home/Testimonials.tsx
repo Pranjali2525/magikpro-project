@@ -41,7 +41,7 @@ export default function Testimonials({ testimonials, theme }: TestimonialsProps)
   ];
 
   return (
-    <section className="py-16 md:py-20 bg-gray-50">
+    <section className="pt-10 md:pt-12 pb-16 md:pb-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div

@@ -388,6 +388,27 @@ export default function ProductForm({
           placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
         />
 
+          <div className="mt-4">
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Hover Image Index
+            </label>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={formData.hoverImageIndex}
+              onChange={(e) =>
+                setFormData({ ...formData, hoverImageIndex: e.target.value })
+              }
+              className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+              placeholder="2"
+            />
+            <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-1">
+              <Info size={12} />
+              1-based index: 1 means first image, 2 means second image on hover.
+            </p>
+          </div>
+
         {/* Upload Box */}
         <div
             className={`mt-6 border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-200 ${
