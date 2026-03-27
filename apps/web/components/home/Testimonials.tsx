@@ -120,7 +120,7 @@ export default function Testimonials({ testimonials, theme }: TestimonialsProps)
                   return (
                     <article
                       key={`${testimonial.id}-${idx}`}
-                      className="relative rounded-3xl border border-stone-200 bg-white p-7 md:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.06)] min-h-[290px] md:min-h-[300px] flex flex-col"
+                      className="relative rounded-2xl border border-stone-200 bg-white p-7 md:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.06)] min-h-[290px] md:min-h-[300px] flex flex-col"
                     >
                       <div className="flex items-center gap-3 mb-5">
                         {testimonial.avatar ? (
