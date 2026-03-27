@@ -53,7 +53,7 @@ export default function HeroSlider({ banners, theme, autoPlayInterval = 5000 }: 
   const banner = banners[currentIndex];
 
   return (
-    <div className="relative h-125 md:h-150 lg:h-175 overflow-hidden">
+    <div className="relative h-125 md:h-150 lg:h-105 overflow-hidden m-10 rounded-2xl">
       {/* Background Image with Overlay */}
       <AnimatePresence mode="wait">
         <motion.div

@@ -62,7 +62,7 @@ export default function FeaturedProducts({
         </motion.div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {productPreviews.map((product, index) => (
             <ProductCard 
               key={product.id} 
@@ -78,7 +78,7 @@ export default function FeaturedProducts({
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-center mt-4 md:mt-6"
+          className="text-center mt-12"
         >
           <Link
             href="/products"
