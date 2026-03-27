@@ -103,6 +103,9 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
   const [stories, setStories] = useState<VideoItem[]>([]);
   const [startIndex, setStartIndex] = useState(0);
   const [driveFallbackByStory, setDriveFallbackByStory] = useState<Record<string, boolean>>({});
+  const [mutedByStory, setMutedByStory] = useState<Record<string, boolean>>({});
+  const [hoveredStoryId, setHoveredStoryId] = useState<string | null>(null);
+  const [slideDirection, setSlideDirection] = useState<'left' | 'right' | null>(null);
   const visibleCount = 5;
 
   useEffect(() => {
@@ -138,6 +141,8 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
           });
           setStories(normalizedStories.filter((item) => Boolean(item.mediaUrl)));
           setDriveFallbackByStory({});
+          setMutedByStory({});
+          setHoveredStoryId(null);
         }
       } catch {
         setStories([]);
@@ -169,6 +174,9 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
       return;
     }
 
+    setSlideDirection(direction);
+    setTimeout(() => setSlideDirection(null), 500);
+
     if (direction === 'left') {
       setStartIndex((prev) => (prev - 1 + total) % total);
       return;
@@ -178,28 +186,28 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
 
   return (
     <section className="pt-0 pb-4 md:pb-6 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-7 flex items-end justify-between gap-4">
+      <div className="w-full px-6 sm:px-12 lg:px-16">
+        <div className="mb-7 flex items-end justify-between gap-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">Trusted Customer Reviews</p>
             <h2 className="mt-2 text-2xl md:text-3xl font-bold text-gray-900">
-              See Our Trusted  Customers Reviews
+           
             </h2>
             <p className="mt-2 text-sm text-gray-600">
-              Watch short real-life experiences shared by verified {brandTitle} customers.
+              Watch short Videos about Products and  real-life experiences shared by verified {brandTitle} customers.
             </p>
           </div>
 
         </div>
 
-        <div className="relative rounded-3xl border-y border-gray-200 bg-gray-50 p-3 sm:p-4">
+        <div className="relative rounded-3xl p-3 sm:p-4">
           {stories.length > 0 ? (
             <>
               <button
                 type="button"
                 aria-label="Scroll videos left"
                 onClick={() => scrollVideos('left')}
-                className="absolute left-1 top-1/2 z-20 h-10 w-10 -translate-y-1/2 rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm hover:bg-white"
+                className="absolute left-1 top-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 -translate-y-1/2 rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm hover:bg-white transition-all cursor-pointer"
               >
                 {'<'}
               </button>
@@ -208,22 +216,42 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                 type="button"
                 aria-label="Scroll videos right"
                 onClick={() => scrollVideos('right')}
-                className="absolute right-1 top-1/2 z-20 h-10 w-10 -translate-y-1/2 rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm hover:bg-white"
+                className="absolute right-1 top-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 -translate-y-1/2 rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm hover:bg-white transition-all cursor-pointer"
               >
                 {'>'}
               </button>
 
-              <div className="grid grid-cols-1 gap-3 px-9 sm:grid-cols-2 lg:grid-cols-5">
-                {visibleVideos.map((item) => {
+              <div className={`grid grid-cols-1 gap-2 px-7 sm:gap-3 sm:px-9 sm:grid-cols-2 lg:grid-cols-5 transition-all duration-500 ${
+                slideDirection === 'left' ? 'slide-left' : slideDirection === 'right' ? 'slide-right' : ''
+              }`}>
+                {visibleVideos.map((item, index) => {
                   const resolvedMediaType: 'video' | 'image' = isImageUrl(item.mediaUrl) ? 'image' : item.mediaType;
                   const isDriveVideo =
                     resolvedMediaType === 'video' && Boolean(extractGoogleDriveFileId(item.mediaUrl));
                   const useDriveFallback = isDriveVideo && driveFallbackByStory[item.id];
+                  const isMuted = mutedByStory[item.id] ?? true;
+                  const isDimmed = Boolean(hoveredStoryId && hoveredStoryId !== item.id);
+                  const isHovered = hoveredStoryId === item.id;
 
                   return (
                   <article
-                    key={`${item.id}-${startIndex}`}
-                    className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-950 shadow-sm"
+                    key={item.id}
+                    onMouseEnter={() => {
+                      setHoveredStoryId(item.id);
+                      if (resolvedMediaType === 'video' && !useDriveFallback) {
+                        setMutedByStory((prev) => ({ ...prev, [item.id]: false }));
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      setHoveredStoryId(null);
+                      if (resolvedMediaType === 'video' && !useDriveFallback) {
+                        setMutedByStory((prev) => ({ ...prev, [item.id]: true }));
+                      }
+                    }}
+                    style={{ animationDelay: `${index * 50}ms` }}
+                    className={`group relative overflow-hidden rounded-2xl shadow-sm transition-all duration-500 story-card cursor-pointer ${
+                      isDimmed ? 'opacity-60 scale-95' : 'opacity-100'
+                    } ${isHovered ? 'z-30 scale-110 sm:scale-115 shadow-lg' : ''}`}
                   >
                     <div className="relative aspect-9/16 w-full overflow-hidden">
                       {resolvedMediaType === 'video' ? (
@@ -240,9 +268,21 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                           <video
                             className="block h-full w-full object-cover object-center"
                             src={getDriveStreamUrl(item.mediaUrl)}
-                            controls
+                            controls={isHovered}
                             preload="none"
+                            autoPlay
+                            loop
+                            muted={isMuted}
                             playsInline
+                            onPause={(event) => {
+                              if (!event.currentTarget.ended) {
+                                event.currentTarget.play().catch(() => undefined);
+                              }
+                            }}
+                            onVolumeChange={(event) => {
+                              const video = event.currentTarget;
+                              setMutedByStory((prev) => ({ ...prev, [item.id]: video.muted }));
+                            }}
                             onError={() => {
                               if (isDriveVideo) {
                                 setDriveFallbackByStory((prev) => ({ ...prev, [item.id]: true }));
@@ -261,17 +301,30 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                         />
                       )}
                       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-2">
-                        <span
+                        {/* <span
                           className="rounded-full px-2 py-1 text-[10px] font-semibold text-white"
                           style={{ backgroundColor: theme.primary }}
                         >
-                          Trusted
-                        </span>
+                          Trust
+                        </span> */}
                         <span className="inline-flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 text-[10px] font-semibold text-white">
                           <Play size={10} />
                           {resolvedMediaType === 'video' ? 'Video' : 'Image'}
                         </span>
                       </div>
+                      {resolvedMediaType === 'video' && !useDriveFallback ? (
+                        <button
+                          type="button"
+                          aria-pressed={!isMuted}
+                          aria-label={isMuted ? 'Unmute story video' : 'Mute story video'}
+                          className="absolute right-2 top-2 z-10 rounded-full bg-black/60 px-2 py-1 text-[10px] font-semibold text-white hover:bg-black/80"
+                          onClick={() => {
+                            setMutedByStory((prev) => ({ ...prev, [item.id]: !isMuted }));
+                          }}
+                        >
+                          {isMuted ? 'Unmute' : 'Mute'}
+                        </button>
+                      ) : null}
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/35 to-transparent p-3 text-white">
                         <p className="text-sm font-semibold">{item.customerName}</p>
                         <p className="text-[11px] text-white/80">{item.location}</p>

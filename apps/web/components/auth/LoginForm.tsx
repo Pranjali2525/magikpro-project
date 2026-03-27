@@ -117,7 +117,7 @@ export default function LoginForm({
       setLoading(false);
       setIsSuccess(true);
       setTimeout(() => {
-        router.push('/dashboard');
+        router.push('/');
       }, 1500);
     } catch (err:any) {
       alert(err?.message || 'Login failed');
@@ -191,7 +191,7 @@ export default function LoginForm({
               Login Successful!
             </h2>
             <p className="text-gray-600">
-              Redirecting you to the dashboard...
+              Redirecting you to the Home...
             </p>
           </motion.div>
         ) : (
@@ -201,7 +201,7 @@ export default function LoginForm({
             initial={{ scale: 0 }} animate={{ scale: 1 }} 
             className="flex justify-center mb-8"
           >
-            <div className={`w-60 h-16 rounded-2xl flex items-center justify-center text-white text-3xl font-bold shadow-xl bg-gradient-to-tr ${isMagikPro ? 'from-blue-500 to-indigo-600' : 'from-emerald-400 to-teal-600'}`}>
+            <div className={`w-60 h-16 rounded-2xl flex items-center justify-center text-white text-3xl font-bold shadow-xl bg-linear-to-tr ${isMagikPro ? 'from-blue-500 to-indigo-600' : 'from-emerald-400 to-teal-600'}`}>
               {isMagikPro ? 'MAGIKPRO' : 'NUTRINATIVE'}
             </div>
           </motion.div>
