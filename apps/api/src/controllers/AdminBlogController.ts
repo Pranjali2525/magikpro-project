@@ -9,6 +9,13 @@ const getStringParam = (param: string | string[] | undefined): string => {
   return Array.isArray(param) ? param[0] : param;
 };
 
+const getUploadedFileUrl = (req: Request): string | null => {
+  const file = (req as Request & { file?: Express.Multer.File }).file;
+  if (!file) return null;
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  return `${baseUrl}/uploads/${file.filename}`;
+};
+
 export const createBlog = async (req: Request, res: Response) => {
   try {
     const { brandId, title, content, featuredImage, seo } = req.body;
@@ -53,14 +60,36 @@ export const createBlog = async (req: Request, res: Response) => {
       });
     }
 
+    // Handle uploaded image
+    const uploadedImageUrl = getUploadedFileUrl(req);
+    const finalFeaturedImage = uploadedImageUrl || featuredImage || "";
+
+    // Parse featuredImages if it's a JSON string (from FormData)
+    let parsedFeaturedImages: string[] = [];
+    if (uploadedImageUrl) {
+      parsedFeaturedImages = [uploadedImageUrl];
+    } else if (req.body.featuredImages) {
+      try {
+        parsedFeaturedImages = JSON.parse(req.body.featuredImages);
+      } catch {
+        parsedFeaturedImages = featuredImage ? [featuredImage] : [];
+      }
+    }
+
+    // Parse SEO from FormData bracket-notation fields
+    const finalSeo = (req.body['seo[title]'] !== undefined)
+      ? { title: req.body['seo[title]'] || "", description: req.body['seo[description]'] || "" }
+      : (seo || { title: "", description: "" });
+
     // Create blog
     const blog = await Blog.create({
       brandId,
       title,
       slug,
       content,
-      featuredImage: featuredImage || "",
-      seo: seo || { title: "", description: "" }
+      featuredImage: finalFeaturedImage,
+      featuredImages: parsedFeaturedImages,
+      seo: finalSeo
     });
 
     // Populate brand info
@@ -253,7 +282,14 @@ export const getBlogBySlug = async (req: Request, res: Response) => {
 export const updateBlog = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const updates = { ...req.body };
+
+    // Handle uploaded image
+    const uploadedImageUrl = getUploadedFileUrl(req);
+    if (uploadedImageUrl) {
+      updates.featuredImage = uploadedImageUrl;
+      updates.featuredImages = [uploadedImageUrl];
+    }
 
     if (!mongoose.Types.ObjectId.isValid(id as any)) {
       return res.status(400).json({

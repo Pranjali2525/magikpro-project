@@ -25,6 +25,7 @@ export interface BlogFormData {
   content: string;
   featuredImage: string;
   featuredImages: string[];
+  featuredImageFile?: File | null;
   seo: {
     title: string;
     description: string;

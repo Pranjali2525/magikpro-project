@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Blog } from "@/types/blog.types";
 import { Brand } from "@/types/brand.types";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   X, Layout, Type, Image as ImageIcon, FileText, 
-  Globe, Save, Loader2, ChevronLeft, ChevronRight, Building2 
+  Globe, Save, Loader2, ChevronLeft, ChevronRight, Building2, Upload
 } from "lucide-react";
 
 interface BlogModalProps {
@@ -43,6 +43,19 @@ export default function BlogModal({
   const [previewIndex, setPreviewIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [featuredImageFile, setFeaturedImageFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const uploadedImagePreview = useMemo(() => {
+    if (featuredImageFile) return URL.createObjectURL(featuredImageFile);
+    return null;
+  }, [featuredImageFile]);
+
+  useEffect(() => {
+    return () => {
+      if (featuredImageFile && uploadedImagePreview) URL.revokeObjectURL(uploadedImagePreview);
+    };
+  }, [featuredImageFile, uploadedImagePreview]);
 
   const normalizeImages = (imageUrls: string[]): string[] =>
     Array.from(new Set(imageUrls.map((img) => img.trim()).filter(Boolean)));
@@ -80,6 +93,7 @@ export default function BlogModal({
         }
       });
       setImagesText("");
+      setFeaturedImageFile(null);
     }
     setPreviewIndex(0);
     setErrors({});
@@ -120,7 +134,7 @@ export default function BlogModal({
       featuredImage: normalizedImages[0] || ""
     };
 
-    const success = await onSubmit(payload);
+    const success = await onSubmit({ ...payload, featuredImageFile });
     setLoading(false);
     
     if (success) {
@@ -231,18 +245,59 @@ export default function BlogModal({
                 <ImageIcon className="w-4 h-4 text-blue-500" />
                 Media
               </h3>
-              
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">
-                Blog Image URLs
-              </label>
-              <textarea
-                rows={3}
-                value={imagesText}
-                onChange={(e) => handleImagesTextChange(e.target.value)}
-                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 text-sm font-mono"
-                placeholder={`https://example.com/image-1.jpg\nhttps://example.com/image-2.jpg\nhttps://example.com/image-3.jpg`}
-              />
-              <p className="text-xs text-slate-400 mt-1.5">Enter one URL per line. The first image will be the main featured image.</p>
+
+              {/* File Upload */}
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-white p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 cursor-pointer mb-4"
+              >
+                <div className="rounded-full bg-slate-100 p-3 text-slate-500">
+                  <Upload className="h-6 w-6" />
+                </div>
+                <div className="text-xs">
+                  <span className="font-semibold text-blue-600">Click to upload</span> or drag and drop
+                </div>
+                <p className="text-[10px] text-slate-400">JPG, PNG, WebP (Max 5MB) — sets the primary blog image</p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  onChange={(e) => setFeaturedImageFile(e.target.files?.[0] || null)}
+                  className="hidden"
+                />
+              </div>
+
+              {featuredImageFile && (
+                <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-sm text-blue-700">
+                  <span className="truncate flex-1 font-medium">{featuredImageFile.name}</span>
+                  <button type="button" onClick={(e) => { e.stopPropagation(); setFeaturedImageFile(null); }} className="text-blue-400 hover:text-blue-700">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {uploadedImagePreview && (
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-black mb-4">
+                  <div className="relative aspect-video w-full bg-slate-100 flex justify-center items-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={uploadedImagePreview} alt="Uploaded Preview" className="h-full max-w-full object-contain" />
+                  </div>
+                </div>
+              )}
+
+              <div className="border-t border-slate-200 pt-4">
+                <label className="block text-xs font-medium text-slate-500 mb-1.5">
+                  Or paste image URLs (one per line)
+                </label>
+                <textarea
+                  rows={3}
+                  value={imagesText}
+                  onChange={(e) => handleImagesTextChange(e.target.value)}
+                  className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 text-sm font-mono"
+                  placeholder={`https://example.com/image-1.jpg\nhttps://example.com/image-2.jpg`}
+                />
+                <p className="text-xs text-slate-400 mt-1.5">The first URL will be the main featured image (if no file uploaded).</p>
+              </div>
 
               {formData.featuredImages.length > 0 && (
                 <div className="mt-4">
