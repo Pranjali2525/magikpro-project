@@ -86,7 +86,8 @@ export function BlogProvider({ children }: { children: React.ReactNode }) {
   const createBlog = async (blogData: any): Promise<boolean> => {
     setLoading(true);
     try {
-      const response = await blogService.createBlog(blogData);
+      const payload = blogService.buildPayload(blogData);
+      const response = await blogService.createBlog(payload);
       if (response.success) {
         if (selectedBrand) {
           await fetchBlogs(selectedBrand._id);
@@ -108,7 +109,8 @@ export function BlogProvider({ children }: { children: React.ReactNode }) {
   const updateBlog = async (id: string, blogData: any): Promise<boolean> => {
     setLoading(true);
     try {
-      const response = await blogService.updateBlog(id, blogData);
+      const payload = blogService.buildPayload(blogData);
+      const response = await blogService.updateBlog(id, payload);
       if (response.success) {
         if (selectedBrand) {
           await fetchBlogs(selectedBrand._id);

@@ -43,27 +43,25 @@ export const blogService = {
   },
 
   // Create blog
-  createBlog: async (blogData: BlogFormData) => {
+  createBlog: async (blogData: FormData) => {
     const response = await fetch(`${API_URL}/blogs`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${getToken()}`
       },
-      body: JSON.stringify(blogData)
+      body: blogData
     });
     return response.json();
   },
 
   // Update blog
-  updateBlog: async (id: string, blogData: Partial<BlogFormData>) => {
+  updateBlog: async (id: string, blogData: FormData) => {
     const response = await fetch(`${API_URL}/blogs/${id}`, {
       method: "PUT",
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${getToken()}`
       },
-      body: JSON.stringify(blogData)
+      body: blogData
     });
     return response.json();
   },
@@ -77,5 +75,21 @@ export const blogService = {
       }
     });
     return response.json();
+  },
+
+  // Build payload as FormData
+  buildPayload: (data: Partial<BlogFormData>): FormData => {
+    const payload = new FormData();
+    if (data.brandId) payload.append("brandId", data.brandId);
+    if (data.title !== undefined) payload.append("title", data.title);
+    if (data.content !== undefined) payload.append("content", data.content);
+    if (data.featuredImage !== undefined) payload.append("featuredImage", data.featuredImage);
+    if (data.featuredImages !== undefined) payload.append("featuredImages", JSON.stringify(data.featuredImages));
+    if (data.seo?.title !== undefined) payload.append("seo[title]", data.seo.title);
+    if (data.seo?.description !== undefined) payload.append("seo[description]", data.seo.description);
+    if (data.featuredImageFile) {
+      payload.append("featuredImageFile", data.featuredImageFile);
+    }
+    return payload;
   }
 };
