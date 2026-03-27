@@ -4,6 +4,17 @@ import Banner from '../models/BannerModel';
 import Product from '../models/ProductModel';
 import Category from '../models/CategoryModel';
 import Brand from '../models/BrandModel';
+import Review from '../models/ReviewModel';
+
+const getUploadedFileUrl = (req: Request, fieldName: string): string | null => {
+  const files = (req as Request & { files?: { [fieldname: string]: Express.Multer.File[] } }).files;
+  if (files && files[fieldName] && files[fieldName].length > 0) {
+    const uploadedFile = files[fieldName][0];
+    const baseUrl = `${req.protocol}://${req.get("host")}`;
+    return `${baseUrl}/uploads/${uploadedFile.filename}`;
+  }
+  return null;
+};
 
 // ==================== GET HOME PAGE DATA ====================
 export const getHomeData = async (req: Request, res: Response) => {
@@ -68,9 +79,11 @@ export const getHomeData = async (req: Request, res: Response) => {
         { $limit: 6 }
       ]),
 
-      // 4. Get testimonials (you can create a Testimonial model later)
-      // For now, return empty array
-      Promise.resolve([])
+      // 4. Get top 10 testimonials
+      Review.find({ brandId: brand._id, topReviewOrder: { $ne: null } })
+        .sort({ topReviewOrder: 1 })
+        .limit(10)
+        .lean()
     ]);
 
     // Format featured products
@@ -112,6 +125,15 @@ export const getHomeData = async (req: Request, res: Response) => {
       buttonColor: banner.buttonColor || brand.primaryColor
     }));
 
+    // Format Testimonials
+    const formattedTestimonials = testimonials.map(review => ({
+      id: review._id.toString(),
+      name: review.userName,
+      content: review.comment,
+      rating: review.rating,
+      role: 'Verified Customer',
+    }));
+
     // Brand introduction text (customize per brand)
     const brandIntro = {
       title: `Welcome to ${brand.name}`,
@@ -139,7 +161,7 @@ export const getHomeData = async (req: Request, res: Response) => {
         brandIntro,
         featuredProducts: formattedProducts,
         categories: formattedCategories,
-        testimonials, // Will be implemented later
+        testimonials: formattedTestimonials,
         stats: {
           products: await Product.countDocuments({ brandId: brand._id }),
           categories: formattedCategories.length,
@@ -190,7 +212,18 @@ export const getBanners = async (req: Request, res: Response) => {
 // ==================== CREATE BANNER (admin) ====================
 export const createBanner = async (req: Request, res: Response) => {
   try {
-    const { brandId, title, subtitle, description, image, mobileImage, link, buttonText, buttonColor, order } = req.body;
+    const { brandId, title, subtitle, description, link, buttonText, buttonColor, order } = req.body;
+    let { image, mobileImage } = req.body;
+
+    const uploadedImage = getUploadedFileUrl(req, 'imageFile');
+    if (uploadedImage) {
+      image = uploadedImage;
+    }
+
+    const uploadedMobileImage = getUploadedFileUrl(req, 'mobileImageFile');
+    if (uploadedMobileImage) {
+      mobileImage = uploadedMobileImage;
+    }
 
     if (!brandId || !title || !image) {
       return res.status(400).json({
@@ -232,7 +265,17 @@ export const createBanner = async (req: Request, res: Response) => {
 export const updateBanner = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const updates = { ...req.body };
+
+    const uploadedImage = getUploadedFileUrl(req, 'imageFile');
+    if (uploadedImage) {
+      updates.image = uploadedImage;
+    }
+
+    const uploadedMobileImage = getUploadedFileUrl(req, 'mobileImageFile');
+    if (uploadedMobileImage) {
+      updates.mobileImage = uploadedMobileImage;
+    }
 
     if (!mongoose.Types.ObjectId.isValid(id as any)) {
       return res.status(400).json({

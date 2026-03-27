@@ -234,3 +234,43 @@ export const createOrUpdateProductReview = async (req: ReviewRequest, res: Respo
     });
   }
 };
+
+export const getTopReviews = async (req: ReviewRequest, res: Response): Promise<any> => {
+  try {
+    const brandId = req.brand?.id;
+
+    if (!brandId || !mongoose.Types.ObjectId.isValid(brandId)) {
+      return res.status(400).json(invalidBrandResponse);
+    }
+
+    const reviews = await Review.find({
+      brandId: toObjectId(brandId),
+      topReviewOrder: { $ne: null },
+    })
+      .sort({ topReviewOrder: 1 })
+      .select('userName rating title comment topReviewOrder createdAt')
+      .lean();
+
+    // Map manually or use mapReview if you want
+    const formattedReviews = reviews.map(r => ({
+      id: r._id,
+      name: r.userName,
+      rating: r.rating,
+      title: r.title,
+      content: r.comment,
+      order: r.topReviewOrder,
+      date: r.createdAt
+    }));
+
+    return res.status(200).json({
+      status: 'success',
+      data: formattedReviews
+    });
+  } catch (error) {
+    console.error('Get top reviews error:', error);
+    return res.status(500).json({
+      status: 'error',
+      message: 'Failed to fetch top reviews',
+    });
+  }
+};

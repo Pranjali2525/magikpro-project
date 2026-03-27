@@ -77,7 +77,8 @@ export function BannerProvider({ children }: { children: React.ReactNode }) {
   const createBanner = async (data: BannerFormData): Promise<boolean> => {
     setLoading(true);
     try {
-      const response = await bannerService.createBanner(data);
+      const payload = bannerService.buildPayload(data);
+      const response = await bannerService.createBanner(payload);
       if (response.status === 'success') {
         if (selectedBrand) {
           await fetchBanners(selectedBrand._id);
@@ -99,7 +100,8 @@ export function BannerProvider({ children }: { children: React.ReactNode }) {
   const updateBanner = async (id: string, data: Partial<BannerFormData>): Promise<boolean> => {
     setLoading(true);
     try {
-      const response = await bannerService.updateBanner(id, data);
+      const payload = bannerService.buildPayload(data);
+      const response = await bannerService.updateBanner(id, payload);
       if (response.status === 'success') {
         if (selectedBrand) {
           await fetchBanners(selectedBrand._id);

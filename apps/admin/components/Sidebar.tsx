@@ -19,6 +19,7 @@ import {
   Search,
   ChevronDown,
   BarChart3,
+  Star,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -66,6 +67,7 @@ const menu: SidebarMenuItem[] = [
       { name: "Promotions", href: "/promotions" },
       { name: "Blogs", href: "/blogs" },
       { name: "Stories", href: "/trusted-stories" },
+      { name: "Reviews", href: "/reviews", },
     ],
   },
   { name: "Users", href: "/users", icon: Users },
@@ -85,14 +87,14 @@ interface SidebarItemProps {
 function SidebarItem({ item, count, isCollapsed, isPermanentlyCollapsed, pathname, onClick, onToggleCollapse }: SidebarItemProps) {
   const Icon = item.icon;
   const [isExpanded, setIsExpanded] = useState(false);
-  
+
   const hasSubmenu = Boolean(item.items && item.items.length > 0);
-  
+
   // Check active state
-  const isChildActive = hasSubmenu 
+  const isChildActive = hasSubmenu
     ? item.items?.some(sub => pathname === sub.href)
     : false;
-  
+
   const isActive = item.href ? pathname === item.href : isChildActive;
 
   // Auto-expand if child is active
@@ -136,11 +138,10 @@ function SidebarItem({ item, count, isCollapsed, isPermanentlyCollapsed, pathnam
 
         <div className={`relative z-10 flex items-center gap-3.5 px-4 py-3 ${isCollapsed ? 'justify-center w-full px-0' : 'w-full'}`}>
           <Icon
-            className={`w-5 h-5 shrink-0 transition-all ${
-              isActive
-                ? "text-white"
-                : "text-slate-400 group-hover:text-violet-600"
-            }`}
+            className={`w-5 h-5 shrink-0 transition-all ${isActive
+              ? "text-white"
+              : "text-slate-400 group-hover:text-violet-600"
+              }`}
             strokeWidth={isActive ? 2.5 : 2}
           />
 
@@ -152,11 +153,10 @@ function SidebarItem({ item, count, isCollapsed, isPermanentlyCollapsed, pathnam
                 animate={{ opacity: 1, width: "auto" }}
                 exit={{ opacity: 0, width: 0 }}
                 transition={{ duration: 0.2 }}
-                className={`text-sm font-medium whitespace-nowrap overflow-hidden flex-1 ${
-                  isActive
-                    ? "text-white font-semibold"
-                    : "text-slate-600 group-hover:text-slate-900"
-                }`}
+                className={`text-sm font-medium whitespace-nowrap overflow-hidden flex-1 ${isActive
+                  ? "text-white font-semibold"
+                  : "text-slate-600 group-hover:text-slate-900"
+                  }`}
               >
                 {item.name}
               </motion.span>
@@ -164,10 +164,9 @@ function SidebarItem({ item, count, isCollapsed, isPermanentlyCollapsed, pathnam
           </AnimatePresence>
 
           {!isCollapsed && hasSubmenu && (
-            <ChevronDown 
-              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                isActive ? "text-white/80" : "text-slate-400"
-              } ${isExpanded ? 'rotate-180' : ''}`} 
+            <ChevronDown
+              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isActive ? "text-white/80" : "text-slate-400"
+                } ${isExpanded ? 'rotate-180' : ''}`}
             />
           )}
 
@@ -197,11 +196,10 @@ function SidebarItem({ item, count, isCollapsed, isPermanentlyCollapsed, pathnam
                     key={sub.href}
                     href={sub.href}
                     onClick={(e) => onClick(e, sub.href)}
-                    className={`flex items-center pl-4 pr-4 py-2.5 text-sm transition-colors rounded-xl mx-2 group/sub ${
-                      isSubActive
-                        ? "text-violet-600 font-medium bg-violet-50"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                    }`}
+                    className={`flex items-center pl-4 pr-4 py-2.5 text-sm transition-colors rounded-xl mx-2 group/sub ${isSubActive
+                      ? "text-violet-600 font-medium bg-violet-50"
+                      : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                      }`}
                   >
                     <div className="w-5 h-5 mr-3.5 flex items-center justify-center">
                       {SubIcon ? (
@@ -257,7 +255,7 @@ export default function Sidebar({
       let key: string | undefined;
       if (notification.type === 'order') key = 'orders';
       if (notification.type === 'lead') key = 'leads';
-      
+
       if (key) {
         acc[key] = (acc[key] || 0) + 1;
       }
@@ -268,19 +266,19 @@ export default function Sidebar({
   // Flatten menu for search, preserve hierarchy otherwise
   const displayMenu = searchQuery
     ? menu.reduce((acc: SidebarMenuItem[], item) => {
-        // Parent match
-        if (item.name.toLowerCase().includes(searchQuery.toLowerCase())) {
-          acc.push(item);
-        }
-        // Children match
-        else if (item.items) {
-          const matchingChildren = item.items.filter((sub) =>
-            sub.name.toLowerCase().includes(searchQuery.toLowerCase())
-          );
-          matchingChildren.forEach((sub) => acc.push({ ...sub, icon: item.icon }));
-        }
-        return acc;
-      }, [])
+      // Parent match
+      if (item.name.toLowerCase().includes(searchQuery.toLowerCase())) {
+        acc.push(item);
+      }
+      // Children match
+      else if (item.items) {
+        const matchingChildren = item.items.filter((sub) =>
+          sub.name.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+        matchingChildren.forEach((sub) => acc.push({ ...sub, icon: item.icon }));
+      }
+      return acc;
+    }, [])
     : menu;
 
   const isEffectivelyCollapsed = isCollapsed && !isHovered;
@@ -306,7 +304,7 @@ export default function Sidebar({
     >
       {/* ================= HEADER ================= */}
       <div className={`flex items-center h-20 shrink-0 transition-all duration-300 ${isEffectivelyCollapsed ? 'justify-center px-0' : 'justify-between px-6'}`}>
-        <div 
+        <div
           className={`flex items-center gap-3 overflow-hidden cursor-pointer ${isEffectivelyCollapsed ? 'w-full h-full justify-center group' : ''}`}
           onClick={isCollapsed ? onToggleCollapse : undefined}
           title={isCollapsed ? "Expand Sidebar" : undefined}
@@ -323,7 +321,7 @@ export default function Sidebar({
                 className="flex flex-col overflow-hidden"
               >
                 <span className="text-xl font-bold text-slate-900 leading-none whitespace-nowrap tracking-tight">Admin<span className="text-violet-600">Panel</span></span>
-                
+
               </motion.div>
             )}
           </AnimatePresence>

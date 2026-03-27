@@ -29,6 +29,8 @@ export interface BannerFormData {
   description: string;
   image: string;
   mobileImage: string;
+  imageFile?: File | null;
+  mobileImageFile?: File | null;
   link: string;
   buttonText: string;
   buttonColor: string;
