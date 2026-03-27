@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { Coffee, Nut, Grape, Wheat, Sparkles, Droplets, Flame, Utensils, Leaf } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -8,22 +9,21 @@ import type { LucideIcon } from 'lucide-react';
 interface Ingredient {
   name: string;
   icon: LucideIcon;
+  suggestion?: string;
 }
 
 const magikproItems: Ingredient[] = [
-  { name: 'Chocolate', icon: Droplets },
-  { name: 'Coffee', icon: Coffee },
-  { name: 'Cho-Coffee', icon: Sparkles },
-  { name: 'Almonds', icon: Nut },
-  { name: 'Vanilla', icon: Wheat },
+  { name: 'Chocolate', icon: Droplets, suggestion: 'Kids Favourites' },
+  { name: 'Coffee', icon: Coffee, suggestion: 'Great for mornings' },
+  { name: 'Cho-Coffee', icon: Sparkles, suggestion: 'Best of both worlds' },
 ];
 
 const nutrinativeItems: Ingredient[] = [
-  { name: 'Dips', icon: Utensils },
-  { name: 'Chutneys', icon: Leaf },
-  { name: 'Spices', icon: Flame },
-  { name: 'Nuts', icon: Nut },
-  { name: 'Seeds', icon: Grape },
+  { name: 'Dips', icon: Utensils, suggestion: 'Perfect for parties' },
+  { name: 'Chutneys', icon: Leaf, suggestion: 'Adds a zesty kick' },
+  { name: 'Spices', icon: Flame, suggestion: 'Elevate your dishes' },
+  { name: 'Nuts', icon: Nut, suggestion: 'Healthy & crunchy' },
+  { name: 'Seeds', icon: Grape, suggestion: 'Packed with nutrients' },
 ];
 
 interface ProductMarqueeProps {
@@ -36,15 +36,18 @@ interface ProductMarqueeProps {
 const IngredientMarqueeItem = ({ item, theme }: { item: Ingredient, theme: { primary: string } }) => {
   const Icon = item.icon;
   return (
-    <div className="shrink-0 flex flex-col items-center text-center w-40 mx-4">
-      <div 
-        className="w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-lg hover:scale-105 border border-gray-200"
+    <Link href="/products" className="shrink-0 flex flex-col items-center text-center w-28 mx-2 cursor-pointer group">
+      <div
+        className="w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:-translate-y-1 border border-gray-200 ring-1 ring-offset-2 ring-gray-200"
         style={{ backgroundColor: `${theme.primary}15` }} // Using theme color with opacity
       >
-        <Icon className="w-12 h-12" style={{ color: theme.primary }} />
+        <Icon className="w-6 h-6" style={{ color: theme.primary }} />
       </div>
-      <p className="mt-4 text-base font-semibold text-gray-800 transition-colors w-full px-1">{item.name}</p>
-    </div>
+      <p className="mt-2 text-xs font-semibold text-gray-800 transition-colors w-full px-1 group-hover:text-gray-900">{item.name}</p>
+      {item.suggestion && (
+        <p className="mt-1 text-[10px] text-gray-500 h-6 group-hover:text-gray-600">{item.suggestion}</p>
+      )}
+    </Link>
   );
 };
 
@@ -54,17 +57,8 @@ export default function ProductMarquee({ theme, brand }: ProductMarqueeProps) {
   const marqueeItems = [...activeItems, ...activeItems, ...activeItems, ...activeItems];
 
   return (
-    <section className="py-16 md:py-20 bg-white overflow-hidden border-y border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center"
-        >
-          
-        </motion.div>
-      </div>
+    <section className="py-16 md:py-8 bg-white overflow-hidden border-y border-gray-100">
+      
 
       <div className="flex">
         <motion.div
@@ -73,7 +67,7 @@ export default function ProductMarquee({ theme, brand }: ProductMarqueeProps) {
             x: ['0%', '-50%'],
             transition: {
               ease: 'linear',
-              duration: activeItems.length * 5, // Adjust duration for speed
+              duration: activeItems.length * 8, // Adjust duration for speed
               repeat: Infinity,
             },
           }}

@@ -82,6 +82,14 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
 
   // If it's a marquee (sliding) announcement
   if (currentAnnouncement?.isMarquee) {
+    // Calculate a dynamic duration based on message length to maintain a consistent speed.
+    // A lower 'charsPerSecond' value results in a slower animation (e.g., 10 chars/sec).
+    const charsPerSecond = 3;
+    const calculatedDuration = currentAnnouncement.message.length / charsPerSecond;
+    
+    // Clamp the duration between a min and max value for better user experience.
+    const marqueeDuration = Math.max(15, Math.min(60, calculatedDuration));
+
     return (
       <div 
         className="relative overflow-hidden border-b border-white/10 shadow-lg marquee-wrapper group"
@@ -99,14 +107,24 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
           .animate-marquee {
             display: flex;
             width: max-content;
-            animation: marquee 40s linear infinite;
+            animation-name: marquee;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
           }
           .marquee-wrapper:hover .animate-marquee {
             animation-play-state: paused;
           }
+          @media (max-width: 768px) {
+            .animate-marquee {
+              animation-duration: ${marqueeDuration * 1.8}s !important;
+            }
+          }
         `}} />
         
-        <div className="flex animate-marquee py-1">
+        <div
+          className="flex animate-marquee py-1"
+          style={{ animationDuration: `${marqueeDuration}s` }}
+        >
           {/* First set of items */}
           <div className="flex items-center shrink-0">
             {[...Array(10)].map((_, i) => (
