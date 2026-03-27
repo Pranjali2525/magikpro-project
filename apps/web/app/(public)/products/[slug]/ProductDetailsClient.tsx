@@ -287,7 +287,7 @@ export default function ProductDetailsClient({
         {/* Back Button */}
         <Link
           href="/products"
-          className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors mb-6 group"
+          className="inline-flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors mb-6 group cursor-pointer"
         >
           <ArrowLeft
             size={18}
@@ -297,7 +297,7 @@ export default function ProductDetailsClient({
         </Link>
 
         {/* Product Details */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 lg:gap-12">
           {/* Left - Images */}
           <div className="space-y-4">
             <div className="relative">
@@ -347,7 +347,7 @@ export default function ProductDetailsClient({
                     onClick={() => setSelectedImage(idx)}
                     onMouseEnter={() => setSelectedImage(idx)}
                     onFocus={() => setSelectedImage(idx)}
-                    className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${
+                    className={`aspect-square rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
                       selectedImage === idx
                         ? `border-${isMagikPro ? "blue" : "emerald"}-500`
                         : "border-transparent hover:border-gray-300"
@@ -370,7 +370,7 @@ export default function ProductDetailsClient({
             {product.category && (
               <Link
                 href={`/products/category/${product.category.slug}`}
-                className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold uppercase tracking-wide text-emerald-700"
+                className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold uppercase tracking-wide text-emerald-700 cursor-pointer hover:bg-emerald-100 transition-colors"
               >
                 {product.category.name}
               </Link>
@@ -389,7 +389,7 @@ export default function ProductDetailsClient({
               <button
                 type="button"
                 onClick={scrollToReviews}
-                className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 cursor-pointer"
               >
                 ★ {ratingValue}
                 <span className="text-[10px] font-medium text-amber-700">Rating</span>
@@ -455,14 +455,14 @@ export default function ProductDetailsClient({
               <div className="flex items-center border border-emerald-200/70 rounded-lg bg-white">
                 <button
                   onClick={decreaseQuantity}
-                  className="p-2 hover:bg-emerald-50 transition-colors"
+                  className="p-2 hover:bg-emerald-50 transition-colors cursor-pointer"
                 >
                   <Minus size={18} />
                 </button>
                 <span className="w-12 text-center font-medium">{quantity}</span>
                 <button
                   onClick={increaseQuantity}
-                  className="p-2 hover:bg-emerald-50 transition-colors"
+                  className="p-2 hover:bg-emerald-50 transition-colors cursor-pointer"
                 >
                   <Plus size={18} />
                 </button>
@@ -470,11 +470,11 @@ export default function ProductDetailsClient({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center space-x-4 pt-4">
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:space-x-4 pt-4">
               <button
                 onClick={handleAddToCart}
                 disabled={isAdding || availableStock === 0}
-                className={`flex-1 rounded-xl py-3 px-6 text-white font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2 ${
+                className={`flex-1 w-full rounded-xl py-3 px-6 text-white font-semibold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2 cursor-pointer ${
                   availableStock === 0
                     ? "bg-gray-400 cursor-not-allowed"
                     : isMagikPro
@@ -496,7 +496,7 @@ export default function ProductDetailsClient({
               <button
                 onClick={handleBuyNow}
                 disabled={isBuyingNow || availableStock === 0}
-                className={`flex-1 rounded-xl py-3 px-6 border font-semibold transition-all transform hover:scale-105 shadow-lg ${
+                className={`flex-1 rounded-xl py-3 px-6 border font-semibold transition-all transform hover:scale-105 shadow-lg cursor-pointer ${
                   availableStock === 0
                     ? "border-gray-300 text-gray-400 cursor-not-allowed"
                     : isMagikPro
@@ -509,7 +509,7 @@ export default function ProductDetailsClient({
               <button
                 onClick={handleWishlistClick}
                 disabled={isWishlistLoading}
-                className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 <Heart
                   size={20}
@@ -520,7 +520,7 @@ export default function ProductDetailsClient({
               </button>
               <button
                 onClick={handleShare}
-                className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <Share2 size={20} className="text-gray-600" />
               </button>
@@ -544,7 +544,7 @@ export default function ProductDetailsClient({
                       {/* WhatsApp */}
                       <button
                         onClick={() => shareVia("whatsapp")}
-                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg"
+                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
                       >
                         <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white text-xl mb-1">
                           📱
@@ -555,7 +555,7 @@ export default function ProductDetailsClient({
                       {/* Facebook */}
                       <button
                         onClick={() => shareVia("facebook")}
-                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg"
+                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
                       >
                         <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white text-xl mb-1">
                           f
@@ -566,7 +566,7 @@ export default function ProductDetailsClient({
                       {/* Twitter */}
                       <button
                         onClick={() => shareVia("twitter")}
-                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg"
+                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
                       >
                         <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center text-white text-xl mb-1">
                           𝕏
@@ -577,7 +577,7 @@ export default function ProductDetailsClient({
                       {/* Email */}
                       <button
                         onClick={() => shareVia("email")}
-                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg"
+                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
                       >
                         <div className="w-10 h-10 bg-gray-600 rounded-full flex items-center justify-center text-white text-xl mb-1">
                           ✉️
@@ -588,7 +588,7 @@ export default function ProductDetailsClient({
                       {/* Copy Link */}
                       <button
                         onClick={() => shareVia("copy")}
-                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg col-start-2"
+                        className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg col-start-2 cursor-pointer transition-colors"
                       >
                         <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white text-xl mb-1">
                           🔗
@@ -659,7 +659,7 @@ export default function ProductDetailsClient({
             <button
               onClick={() => setActiveTab("description")}
               onMouseEnter={() => setActiveTab("description")}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                 activeTab === "description"
                   ? `bg-${isMagikPro ? "blue" : "emerald"}-600 text-white`
                   : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -671,7 +671,7 @@ export default function ProductDetailsClient({
               <button
                 onClick={() => setActiveTab("benefits")}
                 onMouseEnter={() => setActiveTab("benefits")}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                   activeTab === "benefits"
                     ? `bg-${isMagikPro ? "blue" : "emerald"}-600 text-white`
                     : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -684,7 +684,7 @@ export default function ProductDetailsClient({
               <button
                 onClick={() => setActiveTab("ingredients")}
                 onMouseEnter={() => setActiveTab("ingredients")}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                   activeTab === "ingredients"
                     ? `bg-${isMagikPro ? "blue" : "emerald"}-600 text-white`
                     : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -697,7 +697,7 @@ export default function ProductDetailsClient({
               <button
                 onClick={() => setActiveTab("nutrition")}
                 onMouseEnter={() => setActiveTab("nutrition")}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                   activeTab === "nutrition"
                     ? `bg-${isMagikPro ? "blue" : "emerald"}-600 text-white`
                     : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -922,7 +922,7 @@ export default function ProductDetailsClient({
                 <div key={item.q} className="rounded-xl border border-gray-200 bg-gray-50/60">
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer hover:bg-gray-100/60 transition-colors"
                   >
                     <span className="text-sm font-semibold text-gray-900">{item.q}</span>
                     {isOpen ? (

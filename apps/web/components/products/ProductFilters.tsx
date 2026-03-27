@@ -128,8 +128,8 @@ export default function ProductFilters({
   return (
     <div className="sticky z-30 mb-2" style={{ top: `${stickyTop}px` }} ref={wrapperRef} data-brand={brand}>
       <div className="bg-white py-2">
-        <div className="flex flex-col gap-1 pb-0 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3 overflow-x-auto sm:gap-4">
+        <div className="flex flex-col gap-2 pb-0 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 overflow-x-auto px-2 -mx-2 sm:gap-3 sm:overflow-visible sm:px-0 sm:mx-0">
             <DropdownPill
               menuKey="category"
               label="Category"
@@ -248,7 +248,7 @@ export default function ProductFilters({
         </div>
 
         {(activeFiltersCount > 0) && (
-          <div className="mt-3 rounded-xl bg-gray-50/70 p-2.5">
+          <div className="mt-3 mx-2 rounded-xl bg-gray-50/70 p-2.5 sm:mx-0">
             <div className="flex flex-wrap items-center gap-2">
             {selectedCategoryItems.map((item) => (
               <Tag key={item.value} label={`Category: ${item.label}`} onRemove={() => onCategoryToggle(item.value)} />
@@ -356,7 +356,7 @@ export default function ProductFilters({
               setOpenMenu(menuKey);
             }
           }}
-          className={`flex min-w-max items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+          className={`flex min-w-max items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors cursor-pointer ${
             isOpen || value
               ? 'border-gray-300 bg-gray-100 text-gray-800'
               : 'border-transparent bg-transparent text-gray-600 hover:border-gray-200 hover:bg-gray-50 hover:text-gray-800'
@@ -396,7 +396,7 @@ export default function ProductFilters({
     return (
       <button
         onClick={onClick}
-        className={`block w-full px-4 py-2 text-left text-sm transition-colors ${
+        className={`block w-full px-4 py-2 text-left text-sm transition-colors cursor-pointer ${
           active ? 'bg-blue-50 font-medium text-blue-600' : 'text-gray-700 hover:bg-gray-50'
         }`}
       >
@@ -412,7 +412,7 @@ export default function ProductFilters({
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700">
         {label}
-        <button onClick={onRemove} className="rounded-full p-0.5 hover:bg-gray-200" aria-label={`Remove ${label}`}>
+        <button onClick={onRemove} className="rounded-full p-0.5 hover:bg-gray-200 cursor-pointer transition-colors" aria-label={`Remove ${label}`}>
           <X size={13} />
         </button>
       </span>
