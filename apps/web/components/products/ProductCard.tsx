@@ -305,7 +305,7 @@ export default function ProductCard({
       </div>
 
       {/* Content */}
-      <div className="p-2.5 flex flex-col h-auto min-h-24">
+      <div className="p-3 flex flex-col h-auto min-h-24">
         {/* Category and Rating */}
         <div className="grid grid-cols-3 items-center gap-1.5 mb-1.5">
           {/* Left: Category OR Free Shipping */}
@@ -366,7 +366,7 @@ export default function ProductCard({
         </h3>
 
         {/* Price Section */}
-        <div className="flex items-end justify-between gap-1 mt-auto">
+        <div className="flex items-end justify-between gap-1 mt-5 mb-3">
           <div className="min-w-0">
             {originalPrice && originalPrice !== product.price && (
               <span className="mr-1 text-sm font-semibold text-gray-400 line-through">
