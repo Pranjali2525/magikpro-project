@@ -1,5 +1,5 @@
 'use client';
-import { Baby, Dumbbell, HandHeart, Stethoscope, Leaf, FlaskConicalOff, ShieldCheck, Sprout } from 'lucide-react';
+import { Baby, Dumbbell, HandHeart, Leaf, FlaskConicalOff, ShieldCheck, Sprout } from 'lucide-react';
 
 interface ShopByConcernSectionProps {
   theme: {
@@ -37,32 +37,34 @@ const trustPoints = [
   { title: 'Jain Friendly & Travel Friendly', description: 'Easy to carry and suitable for practical daily lifestyle needs.', icon: null, isJain: true },
 ];
 
-function SectionLabel({ text }: { text: string }) {
+function SectionLabel({ text, color }: { text: string; color: string }) {
   return (
     <div className="flex items-center justify-center gap-3 mb-4">
       <span className="h-px w-10 bg-gray-300" />
-      <span className="text-xs font-semibold uppercase tracking-widest text-gray-400">{text}</span>
+      <span className="text-xs font-semibold uppercase tracking-widest" style={{ color }}>{text}</span>
       <span className="h-px w-10 bg-gray-300" />
     </div>
   );
 }
 
 export default function ShopByConcernSection({ theme }: ShopByConcernSectionProps) {
-  const whyTitle = theme.name === 'magikpro' ? 'Why Choose MagikPro?' : 'Why Choose Nutri Native?';
-
   return (
     <section className="bg-white pt-10 pb-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ── Shop by Health Goal ── */}
         <div className="mb-20">
-          <SectionLabel text="For every need" />
+          <SectionLabel text="For every need" color={theme.primary} />
+
           <h2 className="text-center text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900 mb-3">
             Shop by Your{' '}
             <span style={{ color: theme.primary }}>Health Goal</span>
           </h2>
+
           <p className="text-center text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
-            Trusted, everyday products picked for real wellness needs — choose with confidence.
+            Trusted, everyday products picked for{' '}
+            <span style={{ color: theme.primary }} className="font-semibold">real wellness needs</span>
+            {' '}— choose with confidence.
           </p>
 
           {/* Centered icon grid */}
@@ -76,20 +78,20 @@ export default function ShopByConcernSection({ theme }: ShopByConcernSectionProp
                   <item.icon size={32} strokeWidth={1.7} />
                 </div>
                 <span className="inline-block h-1.5 w-1.5 rounded-full mb-3" style={{ backgroundColor: item.accent }} />
-                <p className="text-sm font-bold text-gray-800 leading-snug">{item.title}</p>
+                {/* Each card title uses its own accent color */}
+                <p className="text-sm font-bold leading-snug" style={{ color: item.accent }}>{item.title}</p>
                 <p className="mt-1.5 text-xs text-gray-400 leading-relaxed max-w-[130px]">{item.subtitle}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* ── Why Choose Us — different visual language ── */}
-        {/* Full-bleed tinted band */}
+        {/* ── Why Choose Us ── */}
         <div
-          className="rounded-3xl px-6 sm:px-10 py-12"
+          className="rounded-2xl px-6 sm:px-10 py-12"
           style={{ backgroundColor: `${theme.primary}0d` }}
         >
-          {/* Header — left-aligned to signal a new pattern */}
+          {/* Header */}
           <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
               <span
@@ -99,24 +101,30 @@ export default function ShopByConcernSection({ theme }: ShopByConcernSectionProp
                 Our promise
               </span>
               <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900">
-                {whyTitle}
+                {theme.name === 'magikpro' ? (
+                  <>Why Choose <span style={{ color: theme.primary }}>MagikPro</span>?</>
+                ) : (
+                  <>Why Choose <span style={{ color: theme.primary }}>Nutri Native</span>?</>
+                )}
               </h2>
             </div>
             <p className="text-sm text-gray-500 max-w-xs leading-relaxed sm:text-right">
-              Every product is crafted around values you can trust, every single day.
+              Every product is crafted around{' '}
+              <span style={{ color: theme.primary }} className="font-semibold">values you can trust</span>
+              , every single day.
             </p>
           </div>
 
-          {/* Trust rows — horizontal layout, numbered */}
+          {/* Trust cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {trustPoints.map((item, index) => (
               <div
                 key={item.title}
-                className="flex items-start gap-5 bg-white rounded-2xl px-6 py-5"
+                className="flex items-start gap-5 bg-white rounded-xl px-6 py-5"
               >
                 {/* Icon container */}
                 <div
-                  className="shrink-0 h-12 w-12 rounded-xl flex items-center justify-center"
+                  className="shrink-0 h-12 w-12 rounded-lg flex items-center justify-center"
                   style={{ backgroundColor: `${theme.primary}15`, color: theme.primary }}
                 >
                   {item.isJain
@@ -127,14 +135,16 @@ export default function ShopByConcernSection({ theme }: ShopByConcernSectionProp
 
                 {/* Text */}
                 <div className="flex-1 min-w-0">
-                  {/* Number tag */}
                   <span
                     className="text-[10px] font-bold uppercase tracking-widest mb-1 inline-block"
                     style={{ color: theme.primary, opacity: 0.6 }}
                   >
                     0{index + 1}
                   </span>
-                  <h4 className="text-sm font-bold text-gray-900 leading-snug">{item.title}</h4>
+                  {/* Trust point titles use theme color */}
+                  <h4 className="text-sm font-bold leading-snug" style={{ color: theme.primary }}>
+                    {item.title}
+                  </h4>
                   <p className="mt-1 text-xs text-gray-500 leading-relaxed">{item.description}</p>
                 </div>
               </div>
