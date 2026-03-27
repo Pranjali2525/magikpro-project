@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCartContext } from "../../lib/context/CartContext";
 import { useWishlistContext } from "../../lib/context/WishlistContext";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 import {
   ShoppingCart,
   User,
@@ -65,7 +66,7 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
     const updateHeaderHeight = () => {
       document.documentElement.style.setProperty(
         "--global-header-height",
-        `${header.offsetHeight}px`
+        `${header.offsetHeight}px`,
       );
     };
 
@@ -151,31 +152,27 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
               className="flex items-center space-x-2 shrink-0 cursor-pointer px-1 py-1"
             >
               {isMagikPro ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://nutrinativefoods.com/cdn/shop/collections/1.png?v=1745782262"
-                    className="h-10 rounded-3xl"
+                <div className="relative w-auto h-10 flex items-center">
+                  <Image
+                    src="/magikPro.png"
+                    width={130}
+                    height={130}
+                    className="object-contain"
                     alt="MagikPro Logo"
+                    style={{ objectFit: "contain" }}
                   />
-
-                  <span className="text-xl font-bold text-gray-900">
-                    MagikPro
-                  </span>
-                </>
+                </div>
               ) : (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://nutrinativefoods.com/cdn/shop/files/PNG_-_White.png?v=1745487087&width=600"
-                    className="h-10"
-                    alt="NutriNative Logo"
+                <div className="relative w-auto h-10 flex items-center">
+                  <Image
+                    src="/nutrinative.png"
+                    width={50}
+                    height={50}
+                    className="object-contain"
+                    alt="MagikPro Logo"
+                    style={{ objectFit: "contain" }}
                   />
-
-                  <span className="text-xl font-bold text-gray-900">
-                    NutriNative
-                  </span>
-                </>
+                </div>
               )}
             </Link>
 
@@ -420,12 +417,12 @@ export default function Navbar({ brand, theme, displayName }: NavbarProps) {
 
               {/* Slide-in Menu */}
               <motion.div
-  initial={{ x: "100%" }}
-  animate={{ x: 0 }}
-  exit={{ x: "100%" }}
-  transition={{ type: "tween", duration: 0.3 }}
-  className="fixed right-0 top-0 h-screen w-[85%] max-w-sm bg-white z-50 md:hidden shadow-xl overflow-hidden"
->
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ type: "tween", duration: 0.3 }}
+                className="fixed right-0 top-0 h-screen w-[85%] max-w-sm bg-white z-50 md:hidden shadow-xl overflow-hidden"
+              >
                 <div className="flex flex-col h-full">
                   {/* Mobile Menu Header */}
                   <div className="p-5 border-b border-gray-200">
