@@ -6,6 +6,16 @@ import Category from '../models/CategoryModel';
 import Brand from '../models/BrandModel';
 import Review from '../models/ReviewModel';
 
+const getUploadedFileUrl = (req: Request, fieldName: string): string | null => {
+  const files = (req as Request & { files?: { [fieldname: string]: Express.Multer.File[] } }).files;
+  if (files && files[fieldName] && files[fieldName].length > 0) {
+    const uploadedFile = files[fieldName][0];
+    const baseUrl = `${req.protocol}://${req.get("host")}`;
+    return `${baseUrl}/uploads/${uploadedFile.filename}`;
+  }
+  return null;
+};
+
 // ==================== GET HOME PAGE DATA ====================
 export const getHomeData = async (req: Request, res: Response) => {
   try {
@@ -202,7 +212,18 @@ export const getBanners = async (req: Request, res: Response) => {
 // ==================== CREATE BANNER (admin) ====================
 export const createBanner = async (req: Request, res: Response) => {
   try {
-    const { brandId, title, subtitle, description, image, mobileImage, link, buttonText, buttonColor, order } = req.body;
+    const { brandId, title, subtitle, description, link, buttonText, buttonColor, order } = req.body;
+    let { image, mobileImage } = req.body;
+
+    const uploadedImage = getUploadedFileUrl(req, 'imageFile');
+    if (uploadedImage) {
+      image = uploadedImage;
+    }
+
+    const uploadedMobileImage = getUploadedFileUrl(req, 'mobileImageFile');
+    if (uploadedMobileImage) {
+      mobileImage = uploadedMobileImage;
+    }
 
     if (!brandId || !title || !image) {
       return res.status(400).json({
@@ -244,7 +265,17 @@ export const createBanner = async (req: Request, res: Response) => {
 export const updateBanner = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const updates = { ...req.body };
+
+    const uploadedImage = getUploadedFileUrl(req, 'imageFile');
+    if (uploadedImage) {
+      updates.image = uploadedImage;
+    }
+
+    const uploadedMobileImage = getUploadedFileUrl(req, 'mobileImageFile');
+    if (uploadedMobileImage) {
+      updates.mobileImage = uploadedMobileImage;
+    }
 
     if (!mongoose.Types.ObjectId.isValid(id as any)) {
       return res.status(400).json({
