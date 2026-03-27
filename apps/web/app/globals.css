@@ -89,3 +89,44 @@ html, body {
   animation-play-state: paused;
   cursor: pointer;
 }
+
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.story-card {
+  animation: slideInFromRight 0.5s ease-out forwards;
+}
+
+@keyframes slideLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-30px);
+  }
+}
+
+@keyframes slideRight {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(30px);
+  }
+}
+
+.slide-left {
+  animation: slideLeft 0.5s ease-out forwards;
+}
+
+.slide-right {
+  animation: slideRight 0.5s ease-out forwards;
+}
