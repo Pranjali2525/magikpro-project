@@ -10,6 +10,7 @@ import NewsletterSection from '../../components/home/NewsletterSection';
 import BrandSwitch from '../../components/home/BrandSwitch';
 import SectionReveal from '../../components/common/SectionReveal';
 import ProductMarquee from '../../components/home/ProductMarquee';
+import HeroContent from '../../components/home/HeroContent';
 
 export default async function HomePage() {
   const headerList = await headers();
@@ -33,14 +34,17 @@ export default async function HomePage() {
         <SectionReveal delay={0.02}>
           <ProductMarquee theme={theme} brand={brand} />
         </SectionReveal>
+        <SectionReveal delay={0.02}>
+          <HeroContent theme={theme} brand={brand} />
+        </SectionReveal>
         <SectionReveal delay={0.04}>
           <ShopByConcernSection theme={theme} />
         </SectionReveal>
         <SectionReveal delay={0.08}>
-          <TrustedCustomerVideos theme={theme} brand={brand} />
+          <FeaturedProducts products={featuredProducts} theme={theme} />
         </SectionReveal>
         <SectionReveal delay={0.12}>
-          <FeaturedProducts products={featuredProducts} theme={theme} />
+          <TrustedCustomerVideos theme={theme} brand={brand} />
         </SectionReveal>
         <SectionReveal delay={0.16}>
           <Testimonials testimonials={testimonials} theme={theme} />
@@ -66,6 +70,9 @@ export default async function HomePage() {
         </SectionReveal>
         <SectionReveal delay={0.02}>
           <ProductMarquee theme={theme} brand={brand} />
+        </SectionReveal>
+        <SectionReveal delay={0.02}>
+          <HeroContent theme={theme} brand={brand} /> 
         </SectionReveal>
         <SectionReveal delay={0.04}>
           <FeaturedProducts products={[]} theme={theme} />
