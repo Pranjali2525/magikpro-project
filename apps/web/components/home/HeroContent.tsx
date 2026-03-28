@@ -13,66 +13,77 @@ interface HeroContentProps {
 // Brand-specific content
 const getContent = (brand: string, theme: any) => {
   const isMagikPro = brand === 'magikpro';
-  
+
   return {
-    badge: isMagikPro 
-      ? { text: "⚡ Tech Innovation", color: theme.primary }
-      : { text: "🌿 Natural Wellness", color: theme.primary },
+    badge: isMagikPro
+      ? { text: "⚡ Daily Nutrition Boost", color: theme.primary }
+      : { text: "🌿 Authentic Indian Taste", color: theme.primary },
+
     heading: isMagikPro ? (
       <>
-        <span className="text-gray-900">Transform Your </span>
-        <span style={{ color: theme.primary }}>Digital World</span>
-        <span className="text-gray-900"> with</span>
+        <span className="text-gray-900">Fuel Your Day with </span>
+        <span style={{ color: theme.primary }}>Healthy Drinks</span>
         <br />
-        <span className="text-gray-900">Innovative Solutions</span>
+        <span className="text-gray-900">for Energy & Wellness</span>
       </>
     ) : (
       <>
-        <span className="text-gray-900">Embrace </span>
-        <span style={{ color: theme.primary }}>Natural Wellness</span>
-        <span className="text-gray-900"> for a</span>
+        <span className="text-gray-900">Add Flavor with </span>
+        <span style={{ color: theme.primary }}>Homemade Chutneys</span>
         <br />
-        <span className="text-gray-900">Healthier Tomorrow</span>
+        <span className="text-gray-900">Made from Natural Ingredients</span>
       </>
     ),
-    description: isMagikPro 
-      ? "Discover cutting-edge technology products designed to elevate your digital experience. From powerful devices to smart solutions, we bring innovation to your doorstep."
-      : "Experience the power of nature with our premium organic products. Carefully sourced and crafted to bring you the best in health and wellness.",
-    benefits: isMagikPro 
-      ? ["100% Authentic Products", "Free Shipping on ₹500+", "Easy Returns", "24/7 Tech Support"]
-      : ["100% Organic Certified", "Free Shipping on ₹500+", "Easy Returns", "24/7 Wellness Support"],
+
+    description: isMagikPro
+      ? "Boost your daily nutrition with our range of healthy drinks. Packed with essential nutrients, designed for energy, fitness, and overall wellness."
+      : "Enjoy the authentic taste of traditional chutneys made from fresh, natural ingredients. Perfect to enhance every meal with rich flavors.",
+
+    benefits: isMagikPro
+      ? [
+        "Rich in Protein & Nutrients",
+        "Supports Energy & Fitness",
+        "No Artificial Additives",
+        "Daily Health Support"
+      ]
+      : [
+        "Made with Natural Ingredients",
+        "Authentic Homemade Taste",
+        "No Preservatives",
+        "Perfect with Every Meal"
+      ],
+
     ctaPrimary: "Shop Now",
-    ctaSecondary: "Learn More",
-    ratingText: "4.8/5 from 10k+ reviews",
+    ctaSecondary: isMagikPro ? "Explore Drinks" : "Explore Chutneys",
+
+    ratingText: isMagikPro
+      ? "4.8/5 from 5k+ fitness users"
+      : "4.7/5 from 3k+ happy customers",
+
     trustBadges: [
-      { icon: isMagikPro ? Zap : Leaf, label: isMagikPro ? "Tech Innovation" : "Organic Certified" },
+      { icon: isMagikPro ? Zap : Leaf, label: isMagikPro ? "Nutrient Rich" : "Natural Ingredients" },
       { icon: Truck, label: "Free Shipping" },
-      { icon: Shield, label: "100% Secure" }
+      { icon: Shield, label: "Safe & Trusted" }
     ]
   };
 };
 
 const images = [
   {
-    url: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Premium Products",
+    url: "/miniBanner/wholesome1.png",
+    alt: "High Nutrition",
     badge: "Best Seller"
   },
   {
-    url: "https://images.unsplash.com/photo-1571781926291-c4771fd6cedd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Happy Customer",
+    url: "/miniBanner/wholesome2.png",
+    alt: "Kids Wellness",
     badge: "Trusted by 10k+"
   },
   {
-    url: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Quality Products",
+    url: "/miniBanner/wholesome3.png",
+    alt: "High Protein Essentials",
     badge: "Premium Quality"
   },
-  {
-    url: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Fast Delivery",
-    badge: "Express Delivery"
-  }
 ];
 
 export default function HeroContent({ theme, brand }: HeroContentProps) {
@@ -84,11 +95,11 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
   // Auto slide
   useEffect(() => {
     if (isHovered) return;
-    
+
     const interval = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % images.length);
     }, 5000);
-    
+
     return () => clearInterval(interval);
   }, [isHovered]);
 
@@ -96,7 +107,7 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
     <section className="py-20 bg-linear-to-b from-white to-gray-50/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
+
           {/* Left Column - Content (60% width) - lg:col-span-7 (58.33%) */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
@@ -119,7 +130,7 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
             </motion.div>
 
             {/* Main Heading */}
-            <motion.h1 
+            <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
@@ -129,7 +140,7 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
             </motion.h1>
 
             {/* Description */}
-            <motion.p 
+            <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
@@ -139,7 +150,7 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
             </motion.p>
 
             {/* Benefits Grid - 2x2 Layout */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
@@ -156,7 +167,7 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
             </motion.div>
 
             {/* CTA Buttons */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
@@ -180,7 +191,7 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
             </motion.div>
 
             {/* Trust Indicators */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
@@ -227,11 +238,10 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
                 {images.map((img, idx) => (
                   <div
                     key={idx}
-                    className={`absolute inset-0 transition-all duration-700 ease-out ${
-                      idx === currentImage 
-                        ? 'opacity-100 scale-100' 
-                        : 'opacity-0 scale-110'
-                    }`}
+                    className={`absolute inset-0 transition-all duration-700 ease-out ${idx === currentImage
+                      ? 'opacity-100 scale-110'
+                      : 'opacity-0 scale-110'
+                      }`}
                   >
                     <img
                       src={img.url}
@@ -257,11 +267,10 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
                   <button
                     key={idx}
                     onClick={() => setCurrentImage(idx)}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      idx === currentImage 
-                        ? 'w-6 bg-white' 
-                        : 'w-1.5 bg-white/60 hover:bg-white/80'
-                    }`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${idx === currentImage
+                      ? 'w-6 bg-white'
+                      : 'w-1.5 bg-white/60 hover:bg-white/80'
+                      }`}
                   />
                 ))}
               </div>
@@ -275,7 +284,7 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
               className="absolute -bottom-5 -left-5 bg-white rounded-xl shadow-xl p-3 min-w-35 border border-gray-100"
             >
               <div className="flex items-center space-x-3">
-                <div 
+                <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center"
                   style={{ backgroundColor: `${theme.primary}15` }}
                 >
@@ -306,11 +315,11 @@ export default function HeroContent({ theme, brand }: HeroContentProps) {
             </motion.div>
 
             {/* Decorative Elements */}
-            <div 
+            <div
               className="absolute -z-10 -top-8 -right-8 w-32 h-32 rounded-full blur-2xl opacity-20"
               style={{ backgroundColor: theme.primary }}
             />
-            <div 
+            <div
               className="absolute -z-10 -bottom-8 -left-8 w-32 h-32 rounded-full blur-2xl opacity-20"
               style={{ backgroundColor: theme.secondary }}
             />
