@@ -18,7 +18,7 @@ export function useSiteSettings(brand: string) {
       setLoading(true);
       setError(null);
       const response = await settingsApi.getSettings(brand);
-      
+
       if (response.success) {
         setSettings(response.settings);
       } else {
@@ -42,7 +42,8 @@ export function useSiteSettings(brand: string) {
 
   const calculateTax = (subtotal: number): number => {
     if (!settings || !settings.taxEnabled) return 0;
-    return Math.round(subtotal * settings.taxRate / 100);
+    const tax = subtotal * settings.taxRate / 100;
+    return Math.round(tax * 100) / 100;
   };
 
   const formatCurrency = (amount: number): string => {

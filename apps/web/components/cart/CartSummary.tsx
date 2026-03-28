@@ -22,14 +22,14 @@ interface CartSummaryProps {
   onRemovePromo?: () => void;
 }
 
-export default function CartSummary({ 
-  cart, 
-  theme, 
+export default function CartSummary({
+  cart,
+  theme,
   onCheckout,
   brand,
   appliedPromo,
   onApplyPromo,
-  onRemovePromo  
+  onRemovePromo
 }: CartSummaryProps) {
 
   // Handle client-side only rendering for dates to prevent hydration mismatch
@@ -41,10 +41,10 @@ export default function CartSummary({
   const { settings, calculateShipping, calculateTax, formatCurrency } = useSiteSettings(brand);
 
   const subtotal = cart.subtotal;
-  const shipping =  settings ? calculateShipping(subtotal) : (subtotal > 500 ? 0 : 40);
+  const shipping = settings ? calculateShipping(subtotal) : (subtotal > 500 ? 0 : 40);
   const tax = settings ? calculateTax(subtotal) : Math.round(subtotal * 0.18);
   const discount = appliedPromo?.discountAmount || 0;
-  const total = subtotal + shipping + tax - discount;
+  const total = Math.round(subtotal + shipping + tax - discount);
 
   const handleApplyPromo = (discountAmount: number, finalTotal: number, promoData: any) => {
     if (onApplyPromo) {
@@ -53,14 +53,14 @@ export default function CartSummary({
   };
 
   const handleProceedToCheckout = () => {
-  // Save promo data to sessionStorage before navigating
-  if (appliedPromo) {
-    sessionStorage.setItem('checkoutPromo', JSON.stringify(appliedPromo));
-  }
-  if (onCheckout) {
-    onCheckout();
-  }
-};
+    // Save promo data to sessionStorage before navigating
+    if (appliedPromo) {
+      sessionStorage.setItem('checkoutPromo', JSON.stringify(appliedPromo));
+    }
+    if (onCheckout) {
+      onCheckout();
+    }
+  };
 
   const freeShippingMin = settings?.freeShippingMinAmount || 500;
   const toFreeShipping = Math.max(0, freeShippingMin - subtotal);
@@ -128,20 +128,20 @@ export default function CartSummary({
               <span>Add <strong className="text-slate-900">{formatCurrency(toFreeShipping)}</strong> for free shipping</span>
             </div>
             <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
-              <div 
+              <div
                 className="h-full rounded-full transition-all duration-500"
-                style={{ 
+                style={{
                   width: `${Math.min(100, (subtotal / freeShippingMin) * 100)}%`,
-                  backgroundColor: primaryColor 
+                  backgroundColor: primaryColor
                 }}
               />
             </div>
           </div>
         ) : settings?.freeShippingEnabled && (
-            <div className="bg-emerald-50 rounded-xl p-3 border border-emerald-100 flex items-center justify-center gap-2 text-xs text-emerald-700 font-medium shadow-sm">
-              <CheckCircle size={14} />
-              <span className="font-semibold">You've unlocked FREE shipping!</span>
-            </div>
+          <div className="bg-emerald-50 rounded-xl p-3 border border-emerald-100 flex items-center justify-center gap-2 text-xs text-emerald-700 font-medium shadow-sm">
+            <CheckCircle size={14} />
+            <span className="font-semibold">You've unlocked FREE shipping!</span>
+          </div>
         )}
       </div>
 
@@ -150,16 +150,16 @@ export default function CartSummary({
           <div className="bg-emerald-50/40 rounded-xl p-3 border-2 border-dashed border-emerald-200 text-sm relative group transition-colors hover:bg-emerald-50/60">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-3">
-                 <div className="bg-emerald-100 text-emerald-600 p-1.5 rounded-md">
-                    <Tag size={16} />
-                 </div>
-                 <div>
-                    <p className="text-[10px] uppercase tracking-wider font-semibold text-emerald-800">Coupon Applied</p>
-                    <p className="font-mono font-bold text-emerald-700 text-base leading-none mt-0.5">{appliedPromo.code}</p>
-                 </div>
+                <div className="bg-emerald-100 text-emerald-600 p-1.5 rounded-md">
+                  <Tag size={16} />
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-semibold text-emerald-800">Coupon Applied</p>
+                  <p className="font-mono font-bold text-emerald-700 text-base leading-none mt-0.5">{appliedPromo.code}</p>
+                </div>
               </div>
-              <button 
-                onClick={onRemovePromo} 
+              <button
+                onClick={onRemovePromo}
                 className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all"
                 title="Remove coupon"
               >
@@ -181,8 +181,8 @@ export default function CartSummary({
       </button>
 
       <div className="text-center mt-4">
-        <Link 
-          href="/products" 
+        <Link
+          href="/products"
           className="text-sm font-medium text-slate-500 hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 group/link"
         >
           <ArrowLeft size={14} className="transition-transform group-hover/link:-translate-x-1" />
@@ -192,12 +192,12 @@ export default function CartSummary({
 
       <div className="mt-6 space-y-3 pt-6 border-t border-slate-100">
         <div className="flex items-start gap-3 text-xs text-slate-500">
-            <ShieldCheck size={16} className="shrink-0 text-emerald-500" />
-            <span className="leading-relaxed">Guaranteed safe & secure checkout.</span>
+          <ShieldCheck size={16} className="shrink-0 text-emerald-500" />
+          <span className="leading-relaxed">Guaranteed safe & secure checkout.</span>
         </div>
         <div className="flex items-start gap-3 text-xs text-slate-500">
-            <Truck size={16} className="shrink-0 text-slate-400" />
-            <span className="leading-relaxed">Estimated delivery: <span className="font-semibold text-slate-700">{deliveryDateRange}</span></span>
+          <Truck size={16} className="shrink-0 text-slate-400" />
+          <span className="leading-relaxed">Estimated delivery: <span className="font-semibold text-slate-700">{deliveryDateRange}</span></span>
         </div>
       </div>
     </div>
