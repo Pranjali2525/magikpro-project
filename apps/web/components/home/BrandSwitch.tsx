@@ -1,8 +1,7 @@
 'use client';
-
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowRight, Zap, Leaf } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface BrandSwitchProps {
   brand: string;
@@ -10,78 +9,104 @@ interface BrandSwitchProps {
 
 export default function BrandSwitch({ brand }: BrandSwitchProps) {
   const isMagikPro = brand === 'magikpro';
-  const otherBrandName = isMagikPro ? 'NutriNative' : 'MagikPro';
-  const otherBrandDomain = isMagikPro ? 'nutrinative.localhost:3000' : 'magikpro.localhost:3000';
-  
-  const Icon = isMagikPro ? Leaf : Zap;
-  const bgGradient = isMagikPro 
-    ? 'from-emerald-500 to-teal-600' 
-    : 'from-blue-600 to-indigo-700';
+
+  const other = isMagikPro
+    ? {
+        name: 'NutriNative',
+        domain: 'nutrinative.localhost:3000',
+        label: 'Indian Traditional Chutneys',
+        desc: 'Handcrafted chutneys rooted in authentic Indian home recipes',
+        cta: 'Shop Chutneys',
+        emoji: '🌿',
+        gradient: 'linear-gradient(135deg, #14532d 0%, #166534 50%, #15803d 100%)',
+        pill: '#bbf7d0',
+        pillText: '#14532d',
+        ctaBg: '#ffffff',
+        ctaText: '#14532d',
+        ctaHover: '#f0fdf4',
+      }
+    : {
+        name: 'MagikPro',
+        domain: 'magikpro.localhost:3000',
+        label: 'Healthy Drinks',
+        desc: 'Power-packed nutritious drinks for your active lifestyle',
+        cta: 'Shop Drinks',
+        emoji: '⚡',
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #2563eb 100%)',
+        pill: '#bfdbfe',
+        pillText: '#1e3a8a',
+        ctaBg: '#ffffff',
+        ctaText: '#1e3a8a',
+        ctaHover: '#eff6ff',
+      };
 
   return (
-    <section className="py-16 md:py-20 bg-linear-to-b from-gray-50 to-white">
+    <section className="py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="relative rounded-3xl overflow-hidden"
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          style={{ background: other.gradient }}
+          className="relative rounded-2xl overflow-hidden px-6 py-7 sm:px-10 sm:py-8"
         >
-          {/* Background Pattern */}
-          <div className={`absolute inset-0 bg-linear-to-r ${bgGradient} opacity-95`} />
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1557683316-973673baf926?ixlib=rb-4.0.3&auto=format&fit=crop&w=2020&q=80')] bg-cover bg-center opacity-10" />
-          
-          {/* Content */}
-          <div className="relative py-16 px-8 md:px-16 text-center text-white">
-            <motion.div
-              initial={{ scale: 0 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ type: 'spring', stiffness: 200 }}
-              className="flex justify-center mb-8"
+          {/* Decorative blob */}
+          <div
+            className="absolute right-0 top-0 w-64 h-64 rounded-full opacity-10 -translate-y-1/3 translate-x-1/4"
+            style={{ background: '#ffffff' }}
+          />
+          <div
+            className="absolute right-16 bottom-0 w-32 h-32 rounded-full opacity-10 translate-y-1/3"
+            style={{ background: '#ffffff' }}
+          />
+
+          <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+            {/* Left content */}
+            <div className="flex items-start sm:items-center gap-4">
+              {/* Icon circle */}
+              <div className="w-14 h-14 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                {other.emoji}
+              </div>
+
+              <div>
+                {/* Eyebrow */}
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-white/70 text-xs font-medium uppercase tracking-widest">
+                    Also from our family
+                  </span>
+                </div>
+
+                {/* Brand name + tag */}
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="text-white text-xl font-bold leading-tight">
+                    {other.name}
+                  </span>
+                  <span
+                    style={{ background: other.pill, color: other.pillText }}
+                    className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                  >
+                    {other.label}
+                  </span>
+                </div>
+
+                <p className="text-white/80 text-sm max-w-sm leading-relaxed">
+                  {other.desc}
+                </p>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <Link
+              href={`http://${other.domain}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ background: other.ctaBg, color: other.ctaText }}
+              className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm shadow-sm hover:shadow-md transition-all shrink-0 self-start sm:self-auto"
             >
-              <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
-                <Icon size={40} className="text-white" />
-              </div>
-            </motion.div>
-
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              Explore Both Our Websites
-            </h2>
-            
-            <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-              Discover healthy, natural nutrition products from MagikPro and NutriNative, all within one trusted brand family.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link
-                href={`http://${otherBrandDomain}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center space-x-3 px-8 py-4 bg-white text-gray-900 rounded-full font-semibold hover:shadow-2xl transition-all transform hover:scale-105"
-              >
-                <span>Visit {otherBrandName}</span>
-                <ArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />
-              </Link>
-              
-              <div className="flex items-center space-x-2 text-white/80">
-                <span className="w-2 h-2 bg-white/60 rounded-full" />
-                <span className="text-sm">Both brands under one family</span>
-                <span className="w-2 h-2 bg-white/60 rounded-full" />
-              </div>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 gap-8 max-w-lg mx-auto mt-12 pt-8 border-t border-white/20">
-              <div>
-                <div className="text-2xl font-bold">10,000+</div>
-                <div className="text-sm opacity-80">Happy Customers</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold">500+</div>
-                <div className="text-sm opacity-80">Products</div>
-              </div>
-            </div>
+              {other.cta}
+              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+            </Link>
           </div>
         </motion.div>
       </div>
