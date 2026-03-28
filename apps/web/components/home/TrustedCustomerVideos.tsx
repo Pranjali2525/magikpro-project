@@ -98,7 +98,7 @@ const isImageUrl = (url: string): boolean => {
   }
 };
 
-export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerVideosProps) {
+export default function TrustedCustomerVideos({ brand }: TrustedCustomerVideosProps) {
   const brandTitle = brand === 'magikpro' ? 'MagikPro' : 'Nutri Native';
   const [stories, setStories] = useState<VideoItem[]>([]);
   const [startIndex, setStartIndex] = useState(0);
@@ -106,7 +106,24 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
   const [mutedByStory, setMutedByStory] = useState<Record<string, boolean>>({});
   const [hoveredStoryId, setHoveredStoryId] = useState<string | null>(null);
   const [slideDirection, setSlideDirection] = useState<'left' | 'right' | null>(null);
-  const visibleCount = 5;
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 639px)');
+
+    const updateViewport = () => {
+      setIsMobileViewport(mediaQuery.matches);
+    };
+
+    updateViewport();
+    mediaQuery.addEventListener('change', updateViewport);
+
+    return () => {
+      mediaQuery.removeEventListener('change', updateViewport);
+    };
+  }, []);
+
+  const visibleCount = isMobileViewport ? 1 : 5;
 
   useEffect(() => {
     let isMounted = true;
@@ -166,7 +183,7 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
       const loopedIndex = (startIndex + index) % total;
       return stories[loopedIndex];
     }).filter((item): item is VideoItem => Boolean(item));
-  }, [stories, startIndex]);
+  }, [stories, startIndex, visibleCount]);
 
   const scrollVideos = (direction: 'left' | 'right') => {
     const total = stories.length;
@@ -186,8 +203,8 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
 
   return (
     <section className="pt-0 pb-4 md:pb-6 bg-white">
-      <div className="w-full px-6 sm:px-12 lg:px-16">
-        <div className="mb-7 flex items-end justify-between gap-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-7 flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">Trusted Customer Reviews</p>
             <h2 className="mt-2 text-2xl md:text-3xl font-bold text-gray-900">
@@ -200,7 +217,7 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
 
         </div>
 
-        <div className="relative rounded-3xl p-3 sm:p-4">
+        <div className="relative rounded-3xl border-y border-gray-200 bg-gray-50 p-3 sm:p-4">
           {stories.length > 0 ? (
             <>
               <button
@@ -249,11 +266,11 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                       }
                     }}
                     style={{ animationDelay: `${index * 50}ms` }}
-                    className={`group relative overflow-hidden rounded-2xl shadow-sm transition-all duration-500 story-card cursor-pointer ${
+                    className={`group relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-950 shadow-sm transition-all duration-500 story-card cursor-pointer ${
                       isDimmed ? 'opacity-60 scale-95' : 'opacity-100'
                     } ${isHovered ? 'z-30 scale-110 sm:scale-115 shadow-lg' : ''}`}
                   >
-                    <div className="relative aspect-9/16 w-full overflow-hidden">
+                    <div className="relative aspect-9/16 w-full overflow-hidden bg-black">
                       {resolvedMediaType === 'video' ? (
                         useDriveFallback ? (
                           <iframe
@@ -266,7 +283,7 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                           />
                         ) : (
                           <video
-                            className="block h-full w-full object-cover object-center"
+                            className="block h-full w-full object-contain object-center"
                             src={getDriveStreamUrl(item.mediaUrl)}
                             controls={isHovered}
                             preload="none"
@@ -274,6 +291,10 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                             loop
                             muted={isMuted}
                             playsInline
+                            onDoubleClick={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                            }}
                             onPause={(event) => {
                               if (!event.currentTarget.ended) {
                                 event.currentTarget.play().catch(() => undefined);
@@ -293,7 +314,7 @@ export default function TrustedCustomerVideos({ theme, brand }: TrustedCustomerV
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          className="block h-full w-full object-cover object-center"
+                          className="block h-full w-full object-contain object-center"
                           src={item.mediaUrl}
                           alt={item.customerName}
                           loading="lazy"
