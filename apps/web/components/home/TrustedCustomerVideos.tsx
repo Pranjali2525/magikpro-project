@@ -204,17 +204,16 @@ export default function TrustedCustomerVideos({ brand }: TrustedCustomerVideosPr
   return (
     <section className="pt-0 pb-4 md:pb-6 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-7 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">Trusted Customer Reviews</p>
-            <h2 className="mt-2 text-2xl md:text-3xl font-bold text-gray-900">
-           
+        <div className="mb-7 text-center">
+          <div className="mx-auto max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">Product Videos & Feedback</p>
+            <h2 className="mt-2 text-2xl font-bold text-gray-900 md:text-3xl">
+              Product Videos and Real Customer Feedback
             </h2>
             <p className="mt-2 text-sm text-gray-600">
-              Watch short Videos about Products and  real-life experiences shared by verified {brandTitle} customers.
+              Watch product-related videos and honest feedback shared by verified {brandTitle} customers.
             </p>
           </div>
-
         </div>
 
         <div className="relative rounded-3xl border-y border-gray-200 bg-gray-50 p-3 sm:p-4">
@@ -224,7 +223,7 @@ export default function TrustedCustomerVideos({ brand }: TrustedCustomerVideosPr
                 type="button"
                 aria-label="Scroll videos left"
                 onClick={() => scrollVideos('left')}
-                className="absolute left-1 top-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 -translate-y-1/2 rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm hover:bg-white transition-all cursor-pointer"
+                className="absolute left-0 sm:-left-3 top-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 -translate-y-1/2 rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm hover:bg-white transition-all cursor-pointer"
               >
                 {'<'}
               </button>
@@ -233,7 +232,7 @@ export default function TrustedCustomerVideos({ brand }: TrustedCustomerVideosPr
                 type="button"
                 aria-label="Scroll videos right"
                 onClick={() => scrollVideos('right')}
-                className="absolute right-1 top-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 -translate-y-1/2 rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm hover:bg-white transition-all cursor-pointer"
+                className="absolute right-0 sm:-right-3 top-1/2 z-20 h-8 w-8 sm:h-10 sm:w-10 -translate-y-1/2 rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm hover:bg-white transition-all cursor-pointer"
               >
                 {'>'}
               </button>
