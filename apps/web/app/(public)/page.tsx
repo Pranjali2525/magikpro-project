@@ -18,7 +18,7 @@ export default async function HomePage() {
 
   try {
     const response = await homeApi.getHomeData(brand);
-    
+
     if (response.status !== 'success' || !response.data) {
       throw new Error('Failed to load home data');
     }
@@ -34,13 +34,13 @@ export default async function HomePage() {
           <ProductMarquee theme={theme} brand={brand} />
         </SectionReveal>
         <SectionReveal delay={0.04}>
-          <FeaturedProducts products={featuredProducts} theme={theme} />
-        </SectionReveal>
-        <SectionReveal delay={0.08}>
           <ShopByConcernSection theme={theme} />
         </SectionReveal>
-        <SectionReveal delay={0.12}>
+        <SectionReveal delay={0.08}>
           <TrustedCustomerVideos theme={theme} brand={brand} />
+        </SectionReveal>
+        <SectionReveal delay={0.12}>
+          <FeaturedProducts products={featuredProducts} theme={theme} />
         </SectionReveal>
         <SectionReveal delay={0.16}>
           <Testimonials testimonials={testimonials} theme={theme} />
@@ -57,7 +57,7 @@ export default async function HomePage() {
 
   } catch (error) {
     console.error('Error loading home page:', error);
-    
+
     // Fallback with default content
     return (
       <main className="min-h-screen overflow-x-hidden bg-white">

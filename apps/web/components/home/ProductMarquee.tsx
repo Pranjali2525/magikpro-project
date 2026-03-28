@@ -2,50 +2,65 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Coffee, Nut, Grape, Wheat, Sparkles, Droplets, Flame, Utensils, Leaf, Ban } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 
 // New data structure
 interface Ingredient {
   name: string;
-  icon: LucideIcon;
   suggestion?: string;
 }
 
+type Brand = 'magikpro' | 'nutrinative';
+
 const magikproItems: Ingredient[] = [
-  { name: 'Chocolate', icon: Droplets, suggestion: 'Kids Favourites' },
-  { name: 'Coffee', icon: Coffee, suggestion: 'Great for mornings' },
-  { name: 'Cho-Coffee', icon: Sparkles, suggestion: 'Best of both worlds' },
-  { name: 'Jaggery', icon: Leaf, suggestion: 'Natural Sweetness' },
-  { name: 'No Sugar', icon: Ban, suggestion: 'Zero added sugar' },
+  { name: 'Chocolate', suggestion: 'Kids Favourites' },
+  { name: 'Coffee', suggestion: 'Great for mornings' },
+  { name: 'Cho-Coffee', suggestion: 'Best of both worlds' },
+  { name: 'Jaggery', suggestion: 'Natural Sweetness' },
+  { name: 'Organic', suggestion: 'Pure and Natural' },
 ];
 
 const nutrinativeItems: Ingredient[] = [
-  { name: 'Dips', icon: Utensils, suggestion: 'Perfect for parties' },
-  { name: 'Chutneys', icon: Leaf, suggestion: 'Adds a zesty kick' },
-  { name: 'Spices', icon: Flame, suggestion: 'Elevate your dishes' },
-  { name: 'Nuts', icon: Nut, suggestion: 'Healthy & crunchy' },
-  { name: 'Seeds', icon: Grape, suggestion: 'Packed with nutrients' },
+  { name: 'Dips', suggestion: 'Perfect for parties' },
+  { name: 'Organic', suggestion: 'Pure and Natural' },
+  { name: 'Spices', suggestion: 'Elevate your dishes' },
+  { name: 'Nuts', suggestion: 'Healthy & crunchy' },
+  { name: 'Seeds', suggestion: 'Packed with nutrients' },
 ];
+
+const logoMap: Record<Brand, Record<string, string>> = {
+  magikpro: {
+    'Chocolate': 'Chocolate.png',
+    'Coffee': 'coffee.png',
+    'Cho-Coffee': 'drink.png',
+    'Jaggery': 'Jaggery.png',
+    'Organic': 'organic.png',
+  },
+  nutrinative: {
+    'Dips': 'dips.png',
+    'Organic': 'organic.png',
+    'Spices': 'Spices.png',
+    'Nuts': 'nuts.png',
+    'Seeds': 'Seeds.png',
+  },
+};
 
 interface ProductMarqueeProps {
   theme: {
     primary: string;
   };
-  brand: string;
+  brand: Brand;
 }
 
-const IngredientMarqueeItem = ({ item, theme }: { item: Ingredient, theme: { primary: string } }) => {
-  const Icon = item.icon;
+const IngredientMarqueeItem = ({ item, theme, brand }: { item: Ingredient, theme: { primary: string }, brand: Brand }) => {
+  const logoFile = logoMap[brand][item.name];
   return (
     <Link href="/products" className="shrink-0 flex flex-col items-center text-center w-28 mx-2 cursor-pointer group">
       <div
-        className="w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 shadow-sm group-hover:shadow-lg group-hover:-translate-y-1 border border-gray-200 ring-1 ring-offset-2 ring-gray-200"
-        style={{ backgroundColor: `${theme.primary}15` }} // Using theme color with opacity
+        className="w-25 h-25 flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1"
       >
-        <Icon className="w-6 h-6" style={{ color: theme.primary }} />
+        <img src={`/logos/${brand}/${logoFile}`} alt={item.name} className="w-20 h-20 object-contain" />
       </div>
-      <p className="mt-2 text-xs font-semibold text-gray-800 transition-colors w-full px-1 group-hover:text-gray-900">{item.name}</p>
+      <p className="mt-2 text-xs font-semibold text-gray-800 transition-colors w-full px-4 group-hover:text-gray-900">{item.name}</p>
       {item.suggestion && (
         <p className="mt-1 text-[10px] text-gray-500 h-6 group-hover:text-gray-600">{item.suggestion}</p>
       )}
@@ -60,7 +75,7 @@ export default function ProductMarquee({ theme, brand }: ProductMarqueeProps) {
 
   return (
     <section className="py-16 md:py-8 bg-white overflow-hidden border-y border-gray-100">
-      
+
 
       <div className="flex">
         <motion.div
@@ -75,7 +90,7 @@ export default function ProductMarquee({ theme, brand }: ProductMarqueeProps) {
           }}
         >
           {marqueeItems.map((item, index) => (
-            <IngredientMarqueeItem key={`${brand}-${item.name}-${index}`} item={item} theme={theme} />
+            <IngredientMarqueeItem key={`${brand}-${item.name}-${index}`} item={item} theme={theme} brand={brand} />
           ))}
         </motion.div>
       </div>
