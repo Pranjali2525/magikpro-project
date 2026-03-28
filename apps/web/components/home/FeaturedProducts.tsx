@@ -43,7 +43,7 @@ export default function FeaturedProducts({
   }));
 
   return (
-    <section className="pt-16 md:pt-20 pb-8 md:pb-10 bg-linear-to-b from-gray-50 to-white">
+    <section className="pt-14 md:pt-14 pb-14 md:pb-10 bg-linear-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div

@@ -21,6 +21,7 @@ interface FooterProps {
   brand: string;
   theme: {
     primary: string;
+    secondary?: string;
   };
   displayName: string;
 }
@@ -28,6 +29,7 @@ interface FooterProps {
 export default function Footer({ brand, theme, displayName }: FooterProps) {
   const isMagikPro = brand === "magikpro";
   const primaryColor = theme.primary;
+  const secondaryColor = theme.secondary || theme.primary;
   const currentYear = new Date().getFullYear();
 
   // Brand-specific contact info
@@ -49,7 +51,22 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
   };
 
   return (
-    <footer className="relative mt-auto overflow-hidden border-t border-gray-200 bg-white">
+    <footer className="relative mt-auto overflow-hidden">
+      {/* ✅ Gradient Background from Left to Right */}
+      <div 
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(90deg, 
+            ${primaryColor}08 0%, 
+            ${secondaryColor}08 25%,
+            ${primaryColor}05 50%,
+            ${secondaryColor}05 75%,
+            ${primaryColor}08 100%
+          )`,
+        }}
+      />
+      
+      {/* Decorative Blur Elements */}
       <div className="pointer-events-none absolute inset-0">
         <div
           className="absolute -left-20 top-0 h-56 w-56 rounded-full blur-3xl"
@@ -57,9 +74,10 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
         />
         <div
           className="absolute -right-24 bottom-0 h-64 w-64 rounded-full blur-3xl"
-          style={{ backgroundColor: `${primaryColor}14` }}
+          style={{ backgroundColor: `${secondaryColor}14` }}
         />
       </div>
+      
       {/* Main Footer */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-5">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -89,7 +107,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
                 href={socialLinks.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors group"
+                className="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors group border border-gray-100"
               >
                 <Facebook size={18} className="text-gray-600 group-hover:text-gray-900" />
               </a>
@@ -97,7 +115,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
                 href={socialLinks.twitter}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors group"
+                className="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors group border border-gray-100"
               >
                 <Twitter size={18} className="text-gray-600 group-hover:text-gray-900" />
               </a>
@@ -105,7 +123,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
                 href={socialLinks.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors group"
+                className="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors group border border-gray-100"
               >
                 <Instagram size={18} className="text-gray-600 group-hover:text-gray-900" />
               </a>
@@ -113,7 +131,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
                 href={socialLinks.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors group"
+                className="w-10 h-10 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors group border border-gray-100"
               >
                 <Youtube size={18} className="text-gray-600 group-hover:text-gray-900" />
               </a>
@@ -201,7 +219,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
         {/* Features Bar */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 pt-8 border-t border-gray-200">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gray-100 rounded-lg">
+            <div className="p-2 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm border border-gray-100">
               <Truck size={20} style={{ color: primaryColor }} />
             </div>
             <div>
@@ -210,7 +228,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
             </div>
           </div>
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gray-100 rounded-lg">
+            <div className="p-2 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm border border-gray-100">
               <Shield size={20} style={{ color: primaryColor }} />
             </div>
             <div>
@@ -219,7 +237,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
             </div>
           </div>
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gray-100 rounded-lg">
+            <div className="p-2 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm border border-gray-100">
               <RefreshCw size={20} style={{ color: primaryColor }} />
             </div>
             <div>
@@ -228,7 +246,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
             </div>
           </div>
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gray-100 rounded-lg">
+            <div className="p-2 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm border border-gray-100">
               <Heart size={20} style={{ color: primaryColor }} />
             </div>
             <div>
@@ -248,10 +266,18 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
             <CreditCard size={20} className="text-gray-400" />
             <span className="text-sm text-gray-500">We accept:</span>
             <div className="flex space-x-2">
-              <div className="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-gray-700">Visa</div>
-              <div className="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-gray-700">Mastercard</div>
-              <div className="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-gray-700">UPI</div>
-              <div className="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-gray-700">COD</div>
+              <div className="px-2 py-1 bg-white/80 backdrop-blur-sm rounded text-xs font-medium text-gray-700 border border-gray-100">
+                Visa
+              </div>
+              <div className="px-2 py-1 bg-white/80 backdrop-blur-sm rounded text-xs font-medium text-gray-700 border border-gray-100">
+                Mastercard
+              </div>
+              <div className="px-2 py-1 bg-white/80 backdrop-blur-sm rounded text-xs font-medium text-gray-700 border border-gray-100">
+                UPI
+              </div>
+              <div className="px-2 py-1 bg-white/80 backdrop-blur-sm rounded text-xs font-medium text-gray-700 border border-gray-100">
+                COD
+              </div>
             </div>
           </div>
         </div>
@@ -277,7 +303,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
       </div>
 
       {/* Copyright Bar */}
-      <div className="relative bg-gray-50/90 py-2.5">
+      <div className="relative bg-white/80 backdrop-blur-sm py-2.5 border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-xs text-gray-500">
             Designed with <Heart size={12} className="inline text-red-500 fill-red-500" /> by {displayName} Team
