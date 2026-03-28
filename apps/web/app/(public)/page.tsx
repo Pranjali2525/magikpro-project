@@ -9,6 +9,7 @@ import Testimonials from '../../components/home/Testimonials';
 import NewsletterSection from '../../components/home/NewsletterSection';
 import BrandSwitch from '../../components/home/BrandSwitch';
 import SectionReveal from '../../components/common/SectionReveal';
+import ProductMarquee from '../../components/home/ProductMarquee';
 
 export default async function HomePage() {
   const headerList = await headers();
@@ -28,6 +29,9 @@ export default async function HomePage() {
       <main className="min-h-screen overflow-x-hidden bg-white">
         <SectionReveal>
           <HeroSlider banners={banners} theme={theme} />
+        </SectionReveal>
+        <SectionReveal delay={0.02}>
+          <ProductMarquee theme={theme} brand={brand} />
         </SectionReveal>
         <SectionReveal delay={0.04}>
           <FeaturedProducts products={featuredProducts} theme={theme} />
@@ -59,6 +63,9 @@ export default async function HomePage() {
       <main className="min-h-screen overflow-x-hidden bg-white">
         <SectionReveal>
           <HeroSlider banners={[]} theme={theme} />
+        </SectionReveal>
+        <SectionReveal delay={0.02}>
+          <ProductMarquee theme={theme} brand={brand} />
         </SectionReveal>
         <SectionReveal delay={0.04}>
           <FeaturedProducts products={[]} theme={theme} />
