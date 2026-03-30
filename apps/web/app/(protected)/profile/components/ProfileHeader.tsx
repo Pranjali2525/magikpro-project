@@ -46,10 +46,6 @@ export default function ProfileHeader({ profile, theme }: ProfileHeaderProps) {
               </p>
             </div>
           </div>
-
-          <span className={`self-start inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-widest ${roleBg}`}>
-            {profile.role}
-          </span>
         </div>
       </div>
 
