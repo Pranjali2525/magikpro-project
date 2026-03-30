@@ -16,8 +16,6 @@ const concerns = [
   { title: 'High-Protein Essentials', subtitle: 'Fuel strength and satiety', image: 'HighProtein.png', accent: '#3b82f6' },
 ];
 
-
-
 function SectionLabel({ text, color }: { text: string; color: string }) {
   return (
     <div className="flex items-center justify-center gap-3 mb-4">
@@ -30,7 +28,7 @@ function SectionLabel({ text, color }: { text: string; color: string }) {
 
 export default function ShopByConcernSection({ theme }: ShopByConcernSectionProps) {
   return (
-    <section className="bg-white-100 pt-10 pb-15">
+    <section className="bg-white pt-10 pb-15">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ── Shop by Health Goal ── */}
@@ -48,18 +46,21 @@ export default function ShopByConcernSection({ theme }: ShopByConcernSectionProp
             {' '}— choose with confidence.
           </p>
 
-          {/* Centered icon grid */}
-          <div className="mt-14 grid grid-cols-2 gap-y-12 gap-x-6">
+          {/* ✅ Fixed: full-width responsive banners, no cutoff */}
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {concerns.map((item) => (
-              <div key={item.title} className="flex justify-center group">
-                <div className="relative h-50 w-130 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-105 overflow-hidden">
-                  <Image
-                    src={`/miniBanner/${item.image}`}
-                    alt={item.title}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
+              <div
+                key={item.title}
+                className="group relative w-full overflow-hidden rounded-xl"
+                style={{ aspectRatio: '3 / 1' }}   // wide banner ratio — adjust to match your actual images
+              >
+                <Image
+                  src={`/miniBanner/${item.image}`}
+                  alt={item.title}
+                  fill
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                />
               </div>
             ))}
           </div>
@@ -67,16 +68,13 @@ export default function ShopByConcernSection({ theme }: ShopByConcernSectionProp
 
         {/* Divider */}
         <div className="my-2 flex items-center">
-          <div className="flex-grow h-px bg-gray-200"></div>
-          <div
-            className="mx-4 h-1 w-10 rounded-full"
-            style={{ backgroundColor: theme.primary }}
-          ></div>
-          <div className="flex-grow h-px bg-gray-200"></div>
+          <div className="flex-grow h-px bg-gray-200" />
+          <div className="mx-4 h-1 w-10 rounded-full" style={{ backgroundColor: theme.primary }} />
+          <div className="flex-grow h-px bg-gray-200" />
         </div>
 
         {/* ── Why Choose Us ── */}
-        <div className="px-6 sm:px-10 py-12">
+        <div className="px-0 sm:px-6 py-12">
           <div className="mb-8 text-center">
             <span
               className="text-lg font-semibold uppercase tracking-widest mb-3 inline-block"
@@ -93,21 +91,17 @@ export default function ShopByConcernSection({ theme }: ShopByConcernSectionProp
             </h2>
           </div>
 
-          {/* Brand banner */}
-          <div className="flex justify-center">
-            <div
-              className={`w-full rounded-xl overflow-hidden shadow-md relative ${theme.name === 'magikpro'
-                  ? 'h-[320px] sm:h-[400px]'
-                  : 'h-[420px] sm:h-[550px]'
-                }`}
-            >
-              <Image
-                src={`/miniBanner/${theme.name === 'magikpro' ? 'MagikPro.png' : 'NutriNative.png'}`}
-                alt={theme.name === 'magikpro' ? 'MagikPro Banner' : 'NutriNative Banner'}
-                fill
-                className="object-cover"
-              />
-            </div>
+          {/* ✅ Fixed: full width, auto height, no cutoff */}
+          <div className="w-full rounded-xl overflow-hidden">
+            <Image
+              src={`/miniBanner/${theme.name === 'magikpro' ? 'MagikPro.png' : 'NutriNative.png'}`}
+              alt={theme.name === 'magikpro' ? 'MagikPro Banner' : 'NutriNative Banner'}
+              width={1200}
+              height={theme.name === 'magikpro' ? 500 : 650}
+              className="w-full h-auto object-contain"
+              sizes="100vw"
+              priority
+            />
           </div>
         </div>
 

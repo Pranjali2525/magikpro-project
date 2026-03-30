@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, ShoppingBag, ArrowRight, Sparkles, TrendingDown } from 'lucide-react';
+import { Heart, ShoppingBag, ArrowRight, Sparkles, CheckCircle, } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface EmptyWishlistProps {
@@ -34,23 +34,23 @@ export default function EmptyWishlist({ theme }: EmptyWishlistProps) {
     }
   };
 
-  const themeColors = isMagikPro 
+  const themeColors = isMagikPro
     ? {
-        text: 'text-blue-600',
-        border: 'border-blue-100',
-        button: 'bg-blue-600 hover:bg-blue-700',
-        iconBg: 'bg-blue-100',
-        gradientFrom: 'from-blue-50',
-        blob: 'bg-blue-500/10'
-      }
+      text: 'text-blue-600',
+      border: 'border-blue-100',
+      button: 'bg-blue-600 hover:bg-blue-700',
+      iconBg: 'bg-blue-100',
+      gradientFrom: 'from-blue-50',
+      blob: 'bg-blue-500/10'
+    }
     : {
-        text: 'text-emerald-600',
-        border: 'border-emerald-100',
-        button: 'bg-emerald-600 hover:bg-emerald-700',
-        iconBg: 'bg-emerald-100',
-        gradientFrom: 'from-emerald-50',
-        blob: 'bg-emerald-500/10'
-      };
+      text: 'text-emerald-600',
+      border: 'border-emerald-100',
+      button: 'bg-emerald-600 hover:bg-emerald-700',
+      iconBg: 'bg-emerald-100',
+      gradientFrom: 'from-emerald-50',
+      blob: 'bg-emerald-500/10'
+    };
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center w-full py-12 px-4">
@@ -64,7 +64,7 @@ export default function EmptyWishlist({ theme }: EmptyWishlistProps) {
         <motion.div variants={itemVariants} className="relative mb-10 inline-block">
           {/* Background Glow */}
           <div className={`absolute inset-0 ${themeColors.blob} blur-3xl rounded-full scale-150 animate-pulse`} />
-          
+
           <div className={`
             relative w-32 h-32 md:w-40 md:h-40 rounded-4xl 
             bg-linear-to-br ${themeColors.gradientFrom} to-white 
@@ -72,20 +72,20 @@ export default function EmptyWishlist({ theme }: EmptyWishlistProps) {
             flex items-center justify-center 
             rotate-3 transform transition-transform hover:rotate-6 duration-500 mx-auto
           `}>
-            <Heart 
-              size={64} 
-              className={themeColors.text} 
+            <Heart
+              size={64}
+              className={themeColors.text}
               strokeWidth={1.5}
             />
-             <motion.div 
-                className="absolute -top-4 -right-4"
-                animate={{ y: [0, -5, 0], rotate: [0, 5, 0] }}
-                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-             >
-               <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-100">
-                 <Sparkles size={24} className="text-yellow-400 fill-yellow-400" />
-               </div>
-             </motion.div>
+            <motion.div
+              className="absolute -top-4 -right-4"
+              animate={{ y: [0, -5, 0], rotate: [0, 5, 0] }}
+              transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+            >
+              <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-100">
+                <Sparkles size={24} className="text-yellow-400 fill-yellow-400" />
+              </div>
+            </motion.div>
           </div>
         </motion.div>
 
@@ -118,14 +118,14 @@ export default function EmptyWishlist({ theme }: EmptyWishlistProps) {
         </motion.div>
 
         {/* Feature Grid */}
-        <motion.div 
+        <motion.div
           variants={itemVariants}
           className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-gray-100"
         >
           {[
             { icon: Heart, title: 'Save Favorites', desc: 'Curate your own personal collection' },
             { icon: ShoppingBag, title: 'Quick Access', desc: 'Easily move items to your cart' },
-            { icon: TrendingDown, title: 'Price Drops', desc: 'Get notified when prices go down' }
+            { icon: CheckCircle, title: 'Ready for Checkout', desc: 'Quickly move items to your cart when you’re ready' },
           ].map((feature, idx) => (
             <div key={idx} className="group p-5 rounded-2xl hover:bg-gray-50 transition-colors duration-300 text-center md:text-left flex flex-col items-center md:items-start">
               <div className={`

@@ -1,9 +1,6 @@
 'use client';
-
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 
-// New data structure
 interface Ingredient {
   name: string;
   suggestion?: string;
@@ -45,54 +42,75 @@ const logoMap: Record<Brand, Record<string, string>> = {
 };
 
 interface ProductMarqueeProps {
-  theme: {
-    primary: string;
-  };
+  theme: { primary: string };
   brand: Brand;
 }
 
-const IngredientMarqueeItem = ({ item, theme, brand }: { item: Ingredient, theme: { primary: string }, brand: Brand }) => {
-  const logoFile = logoMap[brand][item.name];
-  return (
-    <Link href="/products" className="shrink-0 flex flex-col items-center text-center w-28 mx-2 cursor-pointer group">
-      <div
-        className="w-25 h-25 flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1"
-      >
-        <img src={`/logos/${brand}/${logoFile}`} alt={item.name} className="w-20 h-20 object-contain" />
-      </div>
-      <p className="mt-2 text-xs font-semibold text-gray-800 transition-colors w-full px-4 group-hover:text-gray-900">{item.name}</p>
-      {item.suggestion && (
-        <p className="mt-1 text-[10px] text-gray-500 h-6 group-hover:text-gray-600">{item.suggestion}</p>
-      )}
-    </Link>
-  );
-};
+const ITEM_WIDTH = 112; // px — w-28 = 7rem = 112px at 16px base
 
 export default function ProductMarquee({ theme, brand }: ProductMarqueeProps) {
   const activeItems = brand === 'magikpro' ? magikproItems : nutrinativeItems;
-  // Duplicate the items enough times to create a seamless infinite loop on wide screens
-  const marqueeItems = [...activeItems, ...activeItems, ...activeItems, ...activeItems];
+
+  // One set = N items * ITEM_WIDTH px. Animate exactly that many px then reset — seamless.
+  const singleSetWidth = activeItems.length * ITEM_WIDTH;
+  const duration = activeItems.length * 2.5; // seconds, tweak to taste
+
+  // Render 4 copies so wide screens never show empty space
+  const copies = [...activeItems, ...activeItems, ...activeItems, ...activeItems];
 
   return (
-    <section className="py-16 md:py-8 bg-white overflow-hidden border-y border-gray-100">
+    <section className="py-8 bg-white border-y border-gray-100 overflow-hidden">
+      {/* Inject keyframe once */}
+      <style>{`
+        @keyframes marquee-scroll {
+          0%   { transform: translateX(0px); }
+          100% { transform: translateX(-${singleSetWidth}px); }
+        }
+        .marquee-track {
+          display: flex;
+          width: max-content;
+          animation: marquee-scroll ${duration}s linear infinite;
+          will-change: transform;
+        }
+        .marquee-track:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
 
-
-      <div className="flex">
-        <motion.div
-          className="flex"
-          animate={{
-            x: ['0%', '-50%'],
-            transition: {
-              ease: 'linear',
-              duration: activeItems.length * 8, // Adjust duration for speed
-              repeat: Infinity,
-            },
-          }}
-        >
-          {marqueeItems.map((item, index) => (
-            <IngredientMarqueeItem key={`${brand}-${item.name}-${index}`} item={item} theme={theme} brand={brand} />
-          ))}
-        </motion.div>
+      <div className="overflow-hidden w-full">
+        <div className="marquee-track">
+          {copies.map((item, index) => {
+            const logoFile = logoMap[brand][item.name];
+            return (
+              <Link
+                key={`${item.name}-${index}`}
+                href="/products"
+                className="shrink-0 flex flex-col items-center text-center group"
+                style={{ width: ITEM_WIDTH }}
+              >
+                <div className="w-20 h-20 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1">
+                  <img
+                    src={`/logos/${brand}/${logoFile}`}
+                    alt={item.name}
+                    className="w-20 h-20 object-contain"
+                    draggable={false}
+                  />
+                </div>
+                <p className="mt-2 text-xs font-semibold text-gray-800 group-hover:text-gray-900 px-2 leading-tight">
+                  {item.name}
+                </p>
+                {item.suggestion && (
+                  <p
+                    className="mt-1 text-[10px] leading-tight px-2"
+                    style={{ color: theme.primary }}
+                  >
+                    {item.suggestion}
+                  </p>
+                )}
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
