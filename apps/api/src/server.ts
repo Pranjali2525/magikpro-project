@@ -46,6 +46,9 @@ import userReviewRoutes from './routes/userReview.routes';
 import userTrustedStoryRoutes from './routes/userTrustedStory.routes';
 import invoiceRoutes from "./routes/invoice.routes";
 import path from "path";
+import dns from "dns";
+
+dns.setServers(["0.0.0.0", "8.8.8.8"])
 
 dotenv.config();
 

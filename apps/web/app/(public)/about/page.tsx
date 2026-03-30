@@ -4,13 +4,13 @@ import { getTheme } from "../../../lib/getTheme";
 import { brandApi } from "../../../lib/api/brand";
 import HeroSection from "../../../components/about/HeroSection";
 import StorySection from "../../../components/about/StorySection";
-import MissionVision from "../../../components/about/MissionVision";
 import ValuesSection from "../../../components/about/ValuesSection";
 import StatsSection from "../../../components/about/StatsSection";
 import TeamSection from "../../../components/about/TeamSection";
 import ContactCTA from "../../../components/about/ContactCTA";
 import PhilosophySection from "../../../components/about/PhilosophySection";
 import HeritageSection from "../../../components/about/HeritageSection";
+import ProductSalesGraph from "../../../components/about/ProductSalesGraph"; // Add this import
 
 const safeString = (value: string | null | undefined): string | undefined => {
   if (value === null || value === undefined) return undefined;
@@ -28,15 +28,12 @@ export default async function AboutPage() {
     const brandData = await brandApi.getBrandAbout(brandSlug);
     
     // Convert null values to undefined for proper type safety
-    // Include all required fields for the Brand type
     const brand = {
-      // Required fields from Brand type
       id: brandData.id || brandData._id || '',
       name: brandData.name || (isMagikPro ? "MagikPro" : "NutriNative"),
       slug: brandData.slug || brandSlug,
       domain: brandData.domain || (isMagikPro ? "magikpro.com" : "nutrinative.com"),
       createdAt: brandData.createdAt || new Date().toISOString(),
-      // Optional fields
       phone: safeString(brandData.phone),
       email: safeString(brandData.email),
       address: safeString(brandData.address),
@@ -52,7 +49,10 @@ export default async function AboutPage() {
         <PhilosophySection brand={brand} theme={theme} isMagikPro={isMagikPro} />
         <HeritageSection brand={brand} theme={theme} isMagikPro={isMagikPro} />
         <StorySection brand={brand} theme={theme} isMagikPro={isMagikPro} />
-        <MissionVision brand={brand} theme={theme} isMagikPro={isMagikPro} />
+        
+        {/* Add Product Sales Graph after Story Section */}
+        <ProductSalesGraph brand={brand} theme={theme} isMagikPro={isMagikPro} />
+        
         <StatsSection brand={brand} theme={theme} isMagikPro={isMagikPro} />
         <ValuesSection brand={brand} theme={theme} isMagikPro={isMagikPro} />
         <TeamSection brand={brand} theme={theme} isMagikPro={isMagikPro} />
@@ -99,7 +99,6 @@ export default async function AboutPage() {
       }
     };
 
-    // Convert fallback values
     const safeFallbackBrand = {
       ...fallbackBrand,
       primaryColor: safeString(fallbackBrand.primaryColor),
@@ -113,7 +112,7 @@ export default async function AboutPage() {
         <PhilosophySection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
         <HeritageSection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
         <StorySection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
-        <MissionVision brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
+        <ProductSalesGraph brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
         <StatsSection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
         <ValuesSection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
         <TeamSection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
