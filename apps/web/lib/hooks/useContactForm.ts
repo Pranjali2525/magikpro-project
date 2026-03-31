@@ -6,9 +6,6 @@ import {
     contactSchema,
     distributorSchema,
     callbackSchema,
-    ContactFormValues,
-    DistributorFormValues,
-    CallbackFormValues
 } from "../validations/contactSchema";
 
 export function useContactForm(type: "contact" | "distributor" | "callback", brandId: string) {

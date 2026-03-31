@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Loader2 } from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface PaymentModalProps {
   isOpen: boolean;
@@ -9,7 +9,7 @@ interface PaymentModalProps {
   theme: any;
 }
 
-export default function PaymentModal({ isOpen, onClose, theme }: PaymentModalProps) {
+export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
   if (!isOpen) return null;
 
   return (

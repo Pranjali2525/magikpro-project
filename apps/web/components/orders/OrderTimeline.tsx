@@ -11,9 +11,7 @@ interface OrderTimelineProps {
 
 export default function OrderTimeline({ order, theme }: OrderTimelineProps) {
   const isMagikPro = theme.name === 'magikpro';
-  const accentColor = isMagikPro ? '#2563EB' : '#059669';
   const accentBg = isMagikPro ? 'bg-blue-600' : 'bg-emerald-600';
-  const accentRing = isMagikPro ? 'ring-blue-100' : 'ring-emerald-100';
 
   const isCancelled = order.orderStatus === 'cancelled';
 

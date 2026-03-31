@@ -9,7 +9,6 @@ interface CTASectionProps {
 }
 
 export default function CTASection({ theme }: CTASectionProps) {
-  const isMagikPro = theme.name === 'magikpro';
 
   return (
     <section className="py-20">

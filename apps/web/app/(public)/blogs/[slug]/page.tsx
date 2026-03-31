@@ -36,6 +36,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       </div>
     );
   } catch (error) {
+    console.log(error);
     notFound();
   }
 }

@@ -9,7 +9,7 @@ interface DistributorCallbackButtonsProps {
   isMagikPro: boolean;
 }
 
-export default function DistributorCallbackButtons({ theme, isMagikPro }: DistributorCallbackButtonsProps) {
+export default function DistributorCallbackButtons({ isMagikPro }: DistributorCallbackButtonsProps) {
   const brandColor = isMagikPro ? '#2563EB' : '#059669';
   const buttonBg = isMagikPro 
     ? 'bg-blue-50 hover:bg-blue-100 border-blue-200' 

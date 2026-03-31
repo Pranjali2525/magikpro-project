@@ -1,25 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { motion } from 'framer-motion';
 import { Send, Leaf, AlertCircle, Sparkles } from 'lucide-react';
 import { useContactForm } from '../../lib/hooks/useContactForm';
 import FormInput from '../forms/FormInput';
 import FormTextarea from '../forms/FormTextarea';
 import SuccessModal from './SuccessModal';
 
-const contactSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Please enter a valid email'),
-  phone: z.string().regex(/^[0-9]{10}$/, 'Please enter a valid 10-digit number'),
-  subject: z.string().min(5, 'Subject must be at least 5 characters'),
-  message: z.string().min(10, 'Message must be at least 10 characters'),
-});
-
-type ContactFormData = z.infer<typeof contactSchema>;
 
 interface ContactFormProps {
   brandId: string;
@@ -27,12 +13,10 @@ interface ContactFormProps {
   isMagikPro: boolean;
 }
 
-export default function ContactForm({ brandId, theme, isMagikPro }: ContactFormProps) {
-  const [charCount, setCharCount] = useState(0);
+export default function ContactForm({ brandId, theme }: ContactFormProps) {
   const { form, isLoading, success, error, onSubmit, reset } = useContactForm("contact", brandId);
   const { register, handleSubmit, watch, formState: { errors } } = form;
   const message = watch('message', '');
-  const brandColor = isMagikPro ? '#2563EB' : '#059669';
 
   const getErrorMessage = (error: any): string | undefined => {
     if (!error) return undefined;

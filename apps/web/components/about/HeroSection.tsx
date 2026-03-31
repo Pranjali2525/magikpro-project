@@ -10,7 +10,7 @@ interface HeroSectionProps {
   isMagikPro: boolean;
 }
 
-export default function HeroSection({ brand, theme, isMagikPro }: HeroSectionProps) {
+export default function HeroSection({ brand, isMagikPro }: HeroSectionProps) {
   const brandColor = isMagikPro ? '#2563EB' : '#059669';
   const brandName = brand?.name || (isMagikPro ? 'MagikPro' : 'NutriNative');
   const [bubbles, setBubbles] = useState<{ width: number; height: number; left: string; top: string }[]>([]);

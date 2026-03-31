@@ -2,7 +2,6 @@
 
 import { Cart } from '../../types/cart';
 import { ShoppingBag, Truck, Shield, Tag, Sparkles } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useSiteSettings } from '../../lib/hooks/useSiteSettings';
 
@@ -26,7 +25,6 @@ export default function OrderSummary({
   tax = 0,
   appliedPromo
 }: OrderSummaryProps) {
-  const isMagikPro = theme.name === 'magikpro';
 
   const { settings, calculateShipping, calculateTax, formatCurrency } = useSiteSettings(cart.brand);
 

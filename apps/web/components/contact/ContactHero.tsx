@@ -9,7 +9,7 @@ interface ContactHeroProps {
   isMagikPro: boolean;
 }
 
-export default function ContactHero({ theme, isMagikPro }: ContactHeroProps) {
+export default function ContactHero({ isMagikPro }: ContactHeroProps) {
   const brandColor = isMagikPro ? '#2563EB' : '#059669';
 
   return (

@@ -1,4 +1,3 @@
-import { Address } from './address';
 import { CartItem } from './cart';
 
 export interface OrderSummary {

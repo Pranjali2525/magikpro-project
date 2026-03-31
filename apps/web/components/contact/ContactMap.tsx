@@ -9,7 +9,7 @@ interface ContactMapProps {
   brand: string;
 }
 
-export default function ContactMap({ theme, isMagikPro, brand }: ContactMapProps) {
+export default function ContactMap({ isMagikPro, brand }: ContactMapProps) {
   const location = isMagikPro
     ? {
         name: 'MagikPro Nature HQ',

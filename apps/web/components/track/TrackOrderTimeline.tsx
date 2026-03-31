@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { CheckCircle, Circle, Clock, Package, Truck, Check, XCircle } from 'lucide-react';
+import { CheckCircle, Circle, Clock, Package, Truck, Check } from 'lucide-react';
 
 interface TrackOrderTimelineProps {
   statusHistory: Array<{
@@ -13,7 +13,7 @@ interface TrackOrderTimelineProps {
   theme: any;
 }
 
-export default function TrackOrderTimeline({ statusHistory, theme }: TrackOrderTimelineProps) {
+export default function TrackOrderTimeline({ statusHistory }: TrackOrderTimelineProps) {
   const getStatusIcon = (status: string, completed: boolean) => {
     if (!completed) return <Circle size={20} className="text-gray-300" />;
     

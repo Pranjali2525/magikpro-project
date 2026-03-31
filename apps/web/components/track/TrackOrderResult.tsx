@@ -6,7 +6,6 @@ import {
   Calendar, 
   Truck, 
   CheckCircle, 
-  MapPin,
   Clock,
   XCircle 
 } from 'lucide-react';

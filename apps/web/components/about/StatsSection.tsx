@@ -11,7 +11,7 @@ interface StatsSectionProps {
   isMagikPro: boolean;
 }
 
-export default function StatsSection({ brand, theme, isMagikPro }: StatsSectionProps) {
+export default function StatsSection({ brand, isMagikPro }: StatsSectionProps) {
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,

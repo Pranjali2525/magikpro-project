@@ -11,7 +11,7 @@ interface StorySectionProps {
   isMagikPro: boolean;
 }
 
-export default function StorySection({ brand, theme, isMagikPro }: StorySectionProps) {
+export default function StorySection({ brand, isMagikPro }: StorySectionProps) {
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,

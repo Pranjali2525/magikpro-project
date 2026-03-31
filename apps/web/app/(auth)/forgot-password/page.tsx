@@ -1,7 +1,6 @@
 import { headers } from 'next/headers';
 import { getTheme } from '../../../lib/getTheme';
 import ForgotPasswordForm from '../../../components/auth/ForgotPasswordForm';
-import Link from 'next/link';
 
 export default async function ForgotPasswordPage() {
   const headerList = await headers();

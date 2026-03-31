@@ -7,7 +7,6 @@ import ProfileForm from './components/ProfileForm';
 import ChangePasswordModal from './components/ChangePasswordModal';
 import ActivitySummary from './components/ActivitySummary';
 import Button from '../../../components/ui/Button';
-import Card, { CardBody } from '../../../components/ui/Card';
 import { Key, RefreshCw, AlertCircle, ChevronRight } from 'lucide-react';
 
 interface ProfileClientProps {
@@ -15,7 +14,7 @@ interface ProfileClientProps {
   brand: string;
 }
 
-export default function ProfileClient({ theme, brand }: ProfileClientProps) {
+export default function ProfileClient({ theme }: ProfileClientProps) {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const { profile, isLoading, error, refreshProfile } = useProfile();
   const isMagikPro = theme.name === 'magikpro';

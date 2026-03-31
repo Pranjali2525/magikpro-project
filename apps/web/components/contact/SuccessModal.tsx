@@ -12,7 +12,7 @@ interface SuccessModalProps {
   theme: any;
 }
 
-export default function SuccessModal({ isOpen, message, onClose, theme }: SuccessModalProps) {
+export default function SuccessModal({ isOpen, message, onClose }: SuccessModalProps) {
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {

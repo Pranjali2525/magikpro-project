@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { BlogResponse, SingleBlogResponse, BlogPreview, Blog } from '../../types/blog';
+import { BlogResponse, SingleBlogResponse } from '../../types/blog';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 

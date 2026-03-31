@@ -16,7 +16,7 @@ interface PromoCodeInputProps {
   theme?: any;
 }
 
-export default function PromoCodeInput({ brand, cartTotal, onApply, theme }: PromoCodeInputProps) {
+export default function PromoCodeInput({ brand, cartTotal, onApply }: PromoCodeInputProps) {
   const [code, setCode] = useState('');
   const [appliedCode, setAppliedCode] = useState('');
   const [loading, setLoading] = useState(false);

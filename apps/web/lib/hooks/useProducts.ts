@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { ProductPreview, Pagination, Category, ProductFilter } from '../../types/product';
 import { productApi } from '../../lib/api/product';
 

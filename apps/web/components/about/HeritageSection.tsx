@@ -11,7 +11,7 @@ interface HeritageSectionProps {
   isMagikPro: boolean;
 }
 
-export default function HeritageSection({ brand, theme, isMagikPro }: HeritageSectionProps) {
+export default function HeritageSection({isMagikPro }: HeritageSectionProps) {
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,

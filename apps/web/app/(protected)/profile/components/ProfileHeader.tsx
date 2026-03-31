@@ -17,7 +17,6 @@ export default function ProfileHeader({ profile, theme }: ProfileHeaderProps) {
   const badgeBg = isMagikPro
     ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-100'
     : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100';
-  const roleBg = isMagikPro ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white';
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">

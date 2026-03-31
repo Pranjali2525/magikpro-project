@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { Banner } from '../../types/home';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
 
 interface HeroSliderProps {
   banners: Banner[];
@@ -14,7 +13,7 @@ interface HeroSliderProps {
 
 export default function HeroSlider({ banners, theme, autoPlayInterval = 5000 }: HeroSliderProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [direction, setDirection] = useState(0);
+  const [, setDirection] = useState(0);
 
   useEffect(() => {
     if (banners.length <= 1) return;

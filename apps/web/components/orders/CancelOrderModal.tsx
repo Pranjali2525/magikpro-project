@@ -18,7 +18,6 @@ export default function CancelOrderModal({
   onClose,
   onConfirm,
   orderNumber,
-  theme,
 }: CancelOrderModalProps) {
   const [isCancelling, setIsCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);

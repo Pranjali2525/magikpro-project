@@ -17,12 +17,10 @@ export default function DeleteConfirmModal({
   isOpen, 
   onClose, 
   onConfirm, 
-  addressName,
-  theme 
+  addressName
 }: DeleteConfirmModalProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const isMagikPro = theme.name === 'magikpro';
 
   const handleDelete = async () => {
     try {
@@ -36,11 +34,6 @@ export default function DeleteConfirmModal({
       setIsDeleting(false);
     }
   };
-
-  // Theme-based styles
-  const brandColor = isMagikPro ? 'blue' : 'emerald';
-  const bg = isMagikPro ? 'bg-blue-50' : 'bg-emerald-50';
-  const text = isMagikPro ? 'text-blue-600' : 'text-emerald-600';
 
   if (!isOpen) {
     return null;

@@ -42,6 +42,7 @@ export function AuthProvider({ children, brand }: { children: ReactNode; brand: 
         localStorage.removeItem(storageKey);
       }
     } catch (error) {
+      console.error('Auth check error:', error);
       localStorage.removeItem(tokenKey);
       localStorage.removeItem(storageKey);
     } finally {

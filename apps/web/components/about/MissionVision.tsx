@@ -11,7 +11,7 @@ interface MissionVisionProps {
   isMagikPro: boolean;
 }
 
-export default function MissionVision({ brand, theme, isMagikPro }: MissionVisionProps) {
+export default function MissionVision({ isMagikPro }: MissionVisionProps) {
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,
