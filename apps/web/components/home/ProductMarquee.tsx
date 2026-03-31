@@ -9,35 +9,62 @@ interface Ingredient {
 type Brand = 'magikpro' | 'nutrinative';
 
 const magikproItems: Ingredient[] = [
-  { name: 'Chocolate', suggestion: 'Kids Favourites' },
+  { name: 'Chocolate', suggestion: 'Indulgent & rich' },
   { name: 'Coffee', suggestion: 'Great for mornings' },
-  { name: 'Cho-Coffee', suggestion: 'Best of both worlds' },
+  { name: 'Chocolate-Coffee', suggestion: 'Best of both worlds' },
   { name: 'Jaggery', suggestion: 'Natural Sweetness' },
-  { name: 'Organic', suggestion: 'Pure and Natural' },
+  { name: 'Pumpkin&Watermelon', suggestion: 'Nutrient-packed seeds' },
+  { name: 'Dates', suggestion: 'Energy Boost' },
+  { name: 'Walnuts&Almonds', suggestion: 'Healthy & crunchy' },
+  { name: 'Makhana', suggestion: 'Light & Nutritious' },
+  { name: 'Oats', suggestion: 'Nutrient-packed grains' },
+  { name: 'Shatavari', suggestion: 'Traditional Wellness' },
+  { name: 'Ashwagandha', suggestion: 'Stress Relief' },
+  
 ];
 
 const nutrinativeItems: Ingredient[] = [
-  { name: 'Dips', suggestion: 'Perfect for parties' },
-  { name: 'Organic', suggestion: 'Pure and Natural' },
   { name: 'Spices', suggestion: 'Elevate your dishes' },
   { name: 'Nuts', suggestion: 'Healthy & crunchy' },
-  { name: 'Seeds', suggestion: 'Packed with nutrients' },
+  { name: 'Pumpkin&Watermelon', suggestion: 'Nutrient-packed seeds' },
+  { name: 'SeasmeSeeds', suggestion: 'Packed with nutrients' },
+  { name: 'Walnuts&Almonds', suggestion: 'Healthy & crunchy' },
+  { name: 'ChanaDal', suggestion: 'Protein-rich pulses' },
+  { name: 'UdidDal', suggestion: 'Versatile & nutritious' },
+  { name: 'Coconut', suggestion: 'Tropical goodness' },
+  { name: 'Jaggery', suggestion: 'Natural Sweetness' },
+  { name: 'Imli', suggestion: 'Tangy & flavorful' },
+  { name: 'RockSalt', suggestion: 'Mineral-rich seasoning' },
+
+  
 ];
 
 const logoMap: Record<Brand, Record<string, string>> = {
   magikpro: {
-    'Chocolate': 'Chocolate.png',
+    'Chocolate': 'CocoaBeans.png',
     'Coffee': 'coffee.png',
-    'Cho-Coffee': 'drink.png',
-    'Jaggery': 'Jaggery.png',
-    'Organic': 'organic.png',
+    'Chocolate-Coffee': 'DrinkCoffee.png',
+    'Jaggery': 'Jaggery2.png',
+    'Dates': 'Dates.png',
+    'Walnuts&Almonds': 'Walnuts&Almonds.png',
+    'Pumpkin&Watermelon': 'Pumpkin&Watermelon Seed.png',
+    'Makhana': 'Makhana.png',
+    'Oats': 'Oats.png',
+    'Shatavari': 'Shatavari.png',
+    'Ashwagandha': 'Ashwagandha.png',
   },
   nutrinative: {
-    'Dips': 'dips.png',
-    'Organic': 'organic.png',
     'Spices': 'Spices.png',
     'Nuts': 'nuts.png',
-    'Seeds': 'Seeds.png',
+    'SeasmeSeeds': 'SeasmeSeeds.png',
+    'Walnuts&Almonds': 'Walnuts&Almonds.png',
+    'Pumpkin&Watermelon': 'Pumpkin&Watermelon Seed.png',
+    'ChanaDal': 'ChanaDal.png',
+    'UdidDal': 'UdidDal.png',
+    'Coconut': 'Coconut.png',
+    'Jaggery': 'Jaggery2.png',
+    'Imli': 'Imli.png',
+    'RockSalt': 'RockSalt.png',
   },
 };
 
