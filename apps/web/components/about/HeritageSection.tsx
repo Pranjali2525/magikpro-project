@@ -37,7 +37,7 @@ export default function HeritageSection({ brand, theme, isMagikPro }: HeritageSe
     : "Rooted in the timeless wisdom of our ancestors, we draw inspiration from India's rich agricultural heritage. Our products celebrate native grains, herbs, and fruits that have nourished generations, bringing their natural goodness to modern tables.";
 
   return (
-    <section className="py-20 bg-gradient-to-b from-white to-green-50/20">
+    <section className="py-20 bg-linear-to-b from-white to-green-50/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           ref={ref}
@@ -88,7 +88,7 @@ export default function HeritageSection({ brand, theme, isMagikPro }: HeritageSe
           transition={{ duration: 0.6, delay: 0.3 }}
           className="mt-12 text-center"
         >
-          <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-2xl p-6 max-w-2xl mx-auto border border-amber-100">
+          <div className="bg-linear-to-r from-amber-50 to-yellow-50 rounded-2xl p-6 max-w-2xl mx-auto border border-amber-100">
             <p className="text-sm text-amber-800 italic">
               {isMagikPro 
                 ? '"Innovation is not about creating something new, but about seeing what has always been there with fresh eyes."'

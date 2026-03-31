@@ -84,7 +84,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
         {/* Large faint circle top-right */}
         <div
-          className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full opacity-[0.07]"
+          className="absolute -top-40 -right-40 w-130 h-130 rounded-full opacity-[0.07]"
           style={{ backgroundColor: primaryColor }}
         />
         {/* Small circle bottom-left */}
@@ -107,7 +107,7 @@ export default function Footer({ brand, theme, displayName }: FooterProps) {
       <div className="relative border-b border-gray-200 bg-white/70 backdrop-blur-sm">
         {/* Brand colored top accent line */}
         <div
-          className="absolute top-0 left-0 right-0 h-[3px]"
+          className="absolute top-0 left-0 right-0 h-0.75"
           style={{ background: `linear-gradient(90deg, transparent 0%, ${primaryColor} 40%, ${primaryColor} 60%, transparent 100%)` }}
         />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">

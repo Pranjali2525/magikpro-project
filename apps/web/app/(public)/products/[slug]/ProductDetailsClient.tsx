@@ -329,7 +329,7 @@ export default function ProductDetailsClient({
 
               {isZoomed && (
                 <div
-                  className="pointer-events-none absolute left-full top-0 ml-6 hidden h-[70%] w-[26rem] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg lg:block"
+                  className="pointer-events-none absolute left-full top-0 ml-6 hidden h-[70%] w-104 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg lg:block"
                   style={{
                     backgroundImage: `url(${product.images?.[selectedImage] || "/placeholder.jpg"})`,
                     backgroundRepeat: "no-repeat",

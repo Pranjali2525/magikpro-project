@@ -80,9 +80,9 @@ export default function ProfileForm({ profile, theme, onUpdate }: ProfileFormPro
                 }`}
             >
               {message.type === 'success' ? (
-                <CheckCircle2 size={16} className="flex-shrink-0" />
+                <CheckCircle2 size={16} className="shrink-0" />
               ) : (
-                <XCircle size={16} className="flex-shrink-0" />
+                <XCircle size={16} className="shrink-0" />
               )}
               {message.text}
             </div>

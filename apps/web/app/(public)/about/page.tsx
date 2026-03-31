@@ -12,8 +12,8 @@ import PhilosophySection from "../../../components/about/PhilosophySection";
 import HeritageSection from "../../../components/about/HeritageSection";
 import ProductSalesGraph from "../../../components/about/ProductSalesGraph"; // Add this import
 
-const safeString = (value: string | null | undefined): string | undefined => {
-  if (value === null || value === undefined) return undefined;
+const safeString = (value: string | null | undefined): string | null => {
+  if (value === null || value === undefined) return null;
   return value;
 };
 
@@ -29,6 +29,7 @@ export default async function AboutPage() {
     
     // Convert null values to undefined for proper type safety
     const brand = {
+      _id: brandData._id || brandData.id || `fallback-${brandSlug}`,
       id: brandData.id || brandData._id || '',
       name: brandData.name || (isMagikPro ? "MagikPro" : "NutriNative"),
       slug: brandData.slug || brandSlug,
@@ -51,11 +52,11 @@ export default async function AboutPage() {
         <StorySection brand={brand} theme={theme} isMagikPro={isMagikPro} />
         
         {/* Add Product Sales Graph after Story Section */}
-        <ProductSalesGraph brand={brand} theme={theme} isMagikPro={isMagikPro} />
+        <ProductSalesGraph brand={brand} isMagikPro={isMagikPro} />
         
         <StatsSection brand={brand} theme={theme} isMagikPro={isMagikPro} />
         <ValuesSection brand={brand} theme={theme} isMagikPro={isMagikPro} />
-        <TeamSection brand={brand} theme={theme} isMagikPro={isMagikPro} />
+        <TeamSection brand={brand} />
         <ContactCTA brand={brand} theme={theme} isMagikPro={isMagikPro} />
       </div>
     );
@@ -64,6 +65,7 @@ export default async function AboutPage() {
 
     // Fallback with default data
     const fallbackBrand = {
+      _id: `fallback-${brandSlug}`,
       id: `fallback-${brandSlug}`,
       name: isMagikPro ? "MagikPro" : "NutriNative",
       slug: brandSlug,
@@ -112,10 +114,10 @@ export default async function AboutPage() {
         <PhilosophySection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
         <HeritageSection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
         <StorySection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
-        <ProductSalesGraph brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
+        <ProductSalesGraph brand={safeFallbackBrand} isMagikPro={isMagikPro} />
         <StatsSection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
         <ValuesSection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
-        <TeamSection brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
+        <TeamSection brand={safeFallbackBrand}/>
         <ContactCTA brand={safeFallbackBrand} theme={theme} isMagikPro={isMagikPro} />
       </div>
     );

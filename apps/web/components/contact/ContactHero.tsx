@@ -13,7 +13,7 @@ export default function ContactHero({ theme, isMagikPro }: ContactHeroProps) {
   const brandColor = isMagikPro ? '#2563EB' : '#059669';
 
   return (
-    <section className="relative pt-16 pb-20 overflow-hidden bg-gradient-to-b from-green-50/40 to-white">
+    <section className="relative pt-16 pb-20 overflow-hidden bg-linear-to-b from-green-50/40 to-white">
       {/* Natural Pattern Background */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute top-20 left-10">
@@ -64,7 +64,7 @@ export default function ContactHero({ theme, isMagikPro }: ContactHeroProps) {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full mb-6 shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-linear-to-r from-green-100 to-emerald-100 rounded-full mb-6 shadow-sm"
           >
             <Leaf size={16} className="text-green-600" />
             <span className="text-sm font-medium text-green-700">No Preservatives • Pure Native Ingredients</span>
@@ -75,7 +75,7 @@ export default function ContactHero({ theme, isMagikPro }: ContactHeroProps) {
             <span className="relative">
               <span className="relative z-10" style={{ color: brandColor }}>Naturally</span>
               <motion.div
-                className="absolute -bottom-2 left-0 right-0 h-2 bg-gradient-to-r from-green-300 to-emerald-300 rounded-full opacity-50"
+                className="absolute -bottom-2 left-0 right-0 h-2 bg-linear-to-r from-green-300 to-emerald-300 rounded-full opacity-50"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ delay: 0.5, duration: 0.8 }}

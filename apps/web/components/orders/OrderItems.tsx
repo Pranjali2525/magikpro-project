@@ -17,7 +17,7 @@ export default function OrderItems({ items }: OrderItemsProps) {
           className="flex items-center gap-4 py-4 first:pt-0 last:pb-0"
         >
           {/* Image */}
-          <Link href={`/products/${item.slug}`} className="flex-shrink-0">
+          <Link href={`/products/${item.slug}`} className="shrink-0">
             <div className="w-16 h-16 bg-gray-50 rounded-xl overflow-hidden border border-gray-100">
               {item.image ? (
                 <img
@@ -52,7 +52,7 @@ export default function OrderItems({ items }: OrderItemsProps) {
           </div>
 
           {/* Total */}
-          <div className="text-right flex-shrink-0">
+          <div className="text-right shrink-0">
             <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5">Total</p>
             <p className="text-sm font-bold text-gray-900">₹{item.total}</p>
           </div>

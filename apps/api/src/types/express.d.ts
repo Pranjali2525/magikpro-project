@@ -8,12 +8,7 @@ declare global {
         slug: string;
         name: string;
       };
-      user?: {
-        id: string;
-        role: string;
-        brand: string;
-        email: string;
-      };
+      
     }
   }
 }

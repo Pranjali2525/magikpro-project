@@ -136,7 +136,7 @@ export default function DistributorForm({
         />
 
         {/* Natural Promise Note */}
-        <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-100">
+        <div className="bg-linear-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-100">
           <div className="flex items-start gap-3">
             <Leaf size={18} className="text-green-600 shrink-0 mt-0.5" />
             <div>
@@ -161,8 +161,8 @@ export default function DistributorForm({
           disabled={isLoading}
           className={`w-full py-4 px-6 rounded-xl text-white font-semibold transition-all transform hover:scale-[1.02] shadow-lg flex items-center justify-center gap-2 ${
             isMagikPro
-              ? "bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600"
-              : "bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600"
+              ? "bg-linear-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600"
+              : "bg-linear-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600"
           } ${isLoading ? "opacity-50 cursor-not-allowed" : ""}`}
         >
           {isLoading ? (

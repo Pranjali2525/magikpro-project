@@ -63,7 +63,7 @@ const handleImport = () => {
 
   return (
     <Layout>
-      <div className="space-y-8 max-w-[1600px] mx-auto">
+      <div className="space-y-8 max-w-400 mx-auto">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -156,7 +156,6 @@ const handleImport = () => {
         pageSize={pagination.limit}
         onPageChange={goToPage}
         onPageSizeChange={setPageSize}
-        showPageSize={true}
       />
     )}
       </div>

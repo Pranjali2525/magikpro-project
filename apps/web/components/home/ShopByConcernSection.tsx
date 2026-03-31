@@ -68,9 +68,9 @@ export default function ShopByConcernSection({ theme }: ShopByConcernSectionProp
 
         {/* Divider */}
         <div className="my-2 flex items-center">
-          <div className="flex-grow h-px bg-gray-200" />
+          <div className="grow h-px bg-gray-200" />
           <div className="mx-4 h-1 w-10 rounded-full" style={{ backgroundColor: theme.primary }} />
-          <div className="flex-grow h-px bg-gray-200" />
+          <div className="grow h-px bg-gray-200" />
         </div>
 
         {/* ── Why Choose Us ── */}

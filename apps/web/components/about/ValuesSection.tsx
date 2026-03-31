@@ -64,7 +64,7 @@ export default function ValuesSection({ brand, theme, isMagikPro }: ValuesSectio
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
             Our <span style={{ color: brandColor }}>Values</span>
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full mx-auto" />
+          <div className="w-24 h-1 bg-linear-to-r from-green-400 to-green-600 rounded-full mx-auto" />
           <p className="text-gray-600 max-w-2xl mx-auto mt-4">
             The principles that guide everything we do
           </p>
@@ -123,7 +123,7 @@ export default function ValuesSection({ brand, theme, isMagikPro }: ValuesSectio
           transition={{ duration: 0.5, delay: 0.4 }}
           className="mt-16 text-center"
         >
-          <div className="inline-flex items-center gap-3 bg-gradient-to-r from-green-50 to-emerald-50 px-6 py-3 rounded-full shadow-sm border border-green-100">
+          <div className="inline-flex items-center gap-3 bg-linear-to-r from-green-50 to-emerald-50 px-6 py-3 rounded-full shadow-sm border border-green-100">
             <Heart size={18} className="text-green-600 fill-green-600" />
             <p className="text-sm text-gray-700 font-medium">
               {isMagikPro 

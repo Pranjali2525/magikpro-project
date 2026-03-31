@@ -85,7 +85,7 @@ export default function TrendsChart({ data }: TrendsChartProps) {
       </div>
       
       {hasData ? (
-        <div className="flex-1 w-full min-h-[300px]">
+        <div className="flex-1 w-full min-h-75">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
               <defs>
@@ -153,7 +153,7 @@ export default function TrendsChart({ data }: TrendsChartProps) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col items-center justify-center text-center text-gray-500 min-h-[300px]">
+        <div className="flex-1 flex flex-col items-center justify-center text-center text-gray-500 min-h-75">
           <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center text-gray-300 mb-4 border border-dashed">
             <BarChart3 size={28} />
           </div>

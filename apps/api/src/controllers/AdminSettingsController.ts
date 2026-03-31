@@ -29,7 +29,7 @@ export const getSiteSettings = async (req: Request, res: Response) => {
         taxRate: 5,
         currency: "INR",
         currencySymbol: "₹",
-        updatedBy: req.user?._id
+        updatedBy: (req as any).user?._id
       });
     }
 
@@ -62,7 +62,7 @@ export const updateSiteSettings = async (req: Request, res: Response) => {
       });
     }
 
-    updates.updatedBy = req.user?._id;
+    updates.updatedBy = (req as any).user?._id;
 
     const settings = await SiteSettings.findOneAndUpdate(
       { brandId },

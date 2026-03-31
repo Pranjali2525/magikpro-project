@@ -51,7 +51,7 @@ export default function StatsSection({ brand, theme, isMagikPro }: StatsSectionP
   ];
 
   return (
-    <section className="py-24 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden">
+    <section className="py-24 bg-linear-to-b from-gray-50 to-white relative overflow-hidden">
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 opacity-5 pointer-events-none">
         <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-green-400 blur-3xl" />
@@ -73,7 +73,7 @@ export default function StatsSection({ brand, theme, isMagikPro }: StatsSectionP
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
             By the <span style={{ color: brandColor }}>Numbers</span>
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full mx-auto" />
+          <div className="w-24 h-1 bg-linear-to-r from-green-400 to-green-600 rounded-full mx-auto" />
           <p className="text-gray-600 max-w-2xl mx-auto mt-4">
             The numbers that tell our story of natural excellence and customer satisfaction
           </p>

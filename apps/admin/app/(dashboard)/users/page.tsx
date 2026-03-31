@@ -146,7 +146,6 @@ function UsersContent() {
                 pageSize={pagination.limit}
                 onPageChange={goToPage}
                 onPageSizeChange={setPageSize}
-                showPageSize={true}
               />
               </div>
             )}

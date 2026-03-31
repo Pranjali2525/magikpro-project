@@ -172,7 +172,7 @@ export const createPromoCode = async (req: Request, res: Response) => {
       applicableCategories: applicableCategories || [],
       excludeProducts: excludeProducts || [],
       status: status || "active",
-      createdBy: req.user?._id
+      createdBy: (req as any).user?._id
     });
 
     res.status(201).json({

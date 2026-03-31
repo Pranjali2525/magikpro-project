@@ -72,7 +72,7 @@ export default function Testimonials({ testimonials, theme }: TestimonialsProps)
   };
 
   return (
-    <section className="py-15 overflow-hidden relative bg-gradient-to-b from-white via-white to-gray-50/30">
+    <section className="py-15 overflow-hidden relative bg-linear-to-b from-white via-white to-gray-50/30">
       {/* Decorative Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div 
@@ -210,7 +210,7 @@ export default function Testimonials({ testimonials, theme }: TestimonialsProps)
                       <div className="absolute -top-1 -left-2 text-4xl text-gray-100 font-serif opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                         "
                       </div>
-                      <p className="text-gray-600 text-sm leading-relaxed line-clamp-4 min-h-[88px] relative z-10">
+                      <p className="text-gray-600 text-sm leading-relaxed line-clamp-4 min-h-22 relative z-10">
                         {truncateText(testimonial.content, 140)}
                       </p>
                     </div>

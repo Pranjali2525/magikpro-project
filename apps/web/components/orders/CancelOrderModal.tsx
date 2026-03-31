@@ -91,7 +91,7 @@ export default function CancelOrderModal({
               {/* Error */}
               {error && (
                 <div className="mb-4 flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-100 rounded-xl text-sm text-red-600 text-left">
-                  <XCircle size={14} className="flex-shrink-0" />
+                  <XCircle size={14} className="shrink-0" />
                   {error}
                 </div>
               )}

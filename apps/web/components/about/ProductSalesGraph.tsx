@@ -59,7 +59,7 @@ export default function ProductSalesGraph({ brand, isMagikPro }: ProductSalesGra
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           setIsVisible(true);
           setAnimateBars(true);
           observer.disconnect();
@@ -88,7 +88,7 @@ export default function ProductSalesGraph({ brand, isMagikPro }: ProductSalesGra
 
   const renderBarChart = () => (
     <div className="w-full overflow-x-auto">
-      <div className="min-w-[520px]">
+      <div className="min-w-130">
         {/* Y-axis labels + bars */}
         <div className="flex gap-3">
           {/* Y-axis */}
@@ -174,9 +174,9 @@ export default function ProductSalesGraph({ brand, isMagikPro }: ProductSalesGra
 
     // Build fill area path
     const areaPath = [
-      `M ${points[0].x} 90`,
+      `M ${points[0]?.x} 90`,
       ...points.map((p) => `L ${p.x} ${p.y}`),
-      `L ${points[points.length - 1].x} 90`,
+      `L ${points[points.length - 1]?.x} 90`,
       'Z',
     ].join(' ');
 
@@ -439,7 +439,7 @@ export default function ProductSalesGraph({ brand, isMagikPro }: ProductSalesGra
         </div>
 
         {/* Chart container */}
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 min-h-[320px] flex items-center">
+        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 min-h-80 flex items-center">
           <div className="w-full">
             {chartType === 'bar' && renderBarChart()}
             {chartType === 'line' && renderLineChart()}
