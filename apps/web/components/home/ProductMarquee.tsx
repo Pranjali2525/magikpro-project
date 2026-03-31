@@ -80,7 +80,8 @@ export default function ProductMarquee({ theme, brand }: ProductMarqueeProps) {
 
   // One set = N items * ITEM_WIDTH px. Animate exactly that many px then reset — seamless.
   const singleSetWidth = activeItems.length * ITEM_WIDTH;
-  const duration = activeItems.length * 2.5; // seconds, tweak to taste
+  const durationDesktop = activeItems.length * 2.5; // seconds
+  const durationMobile = durationDesktop * 3;
 
   // Render 4 copies so wide screens never show empty space
   const copies = [...activeItems, ...activeItems, ...activeItems, ...activeItems];
@@ -96,8 +97,13 @@ export default function ProductMarquee({ theme, brand }: ProductMarqueeProps) {
         .marquee-track {
           display: flex;
           width: max-content;
-          animation: marquee-scroll ${duration}s linear infinite;
+          animation: marquee-scroll ${durationDesktop}s linear infinite;
           will-change: transform;
+        }
+        @media (max-width: 767.98px) {
+          .marquee-track {
+            animation-duration: ${durationMobile}s;
+          }
         }
         .marquee-track:hover {
           animation-play-state: paused;

@@ -50,29 +50,31 @@ export default function ProductHero({ theme, onSearch, onFilterToggle }: Product
           className="text-center max-w-3xl mx-auto"
         >
           {/* Search Bar */}
-          <form onSubmit={handleSearch} className="relative max-w-xl mx-auto">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products..."
-              className="w-full px-6 py-4 pl-14 pr-24 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 shadow-lg"
-            />
-            <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-            
-            <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center space-x-2">
+          <form onSubmit={handleSearch} className="max-w-xl mx-auto">
+            <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-white shadow-lg px-3 sm:px-4 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-200 focus-within:border-blue-500">
+              <Search className="text-gray-400 shrink-0" size={20} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products..."
+                className="min-w-0 flex-1 bg-transparent py-3 sm:py-3.5 focus:outline-none text-sm sm:text-base"
+              />
+
               {onFilterToggle && (
                 <button
                   type="button"
                   onClick={onFilterToggle}
-                  className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
+                  className="shrink-0 p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
+                  aria-label="Filter"
                 >
                   <SlidersHorizontal size={18} className="text-gray-600" />
                 </button>
               )}
+
               <button
                 type="submit"
-                className="px-6 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
+                className="shrink-0 px-4 sm:px-6 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors text-sm sm:text-base whitespace-nowrap"
               >
                 Search
               </button>

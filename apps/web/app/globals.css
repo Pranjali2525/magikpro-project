@@ -69,7 +69,7 @@ html, body {
   display: flex;
   min-width: max-content;
   white-space: nowrap;
-  animation: promo-marquee-slide 5s linear infinite;
+  animation: promo-marquee-slide 80s linear infinite;
   will-change: transform;
 }
 

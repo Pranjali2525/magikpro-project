@@ -101,6 +101,11 @@ export default function AnnouncementBar({ brand }: AnnouncementBarProps) {
             width: max-content;
             animation: marquee 40s linear infinite;
           }
+          @media (max-width: 767.98px) {
+            .animate-marquee {
+              animation-duration: 80s;
+            }
+          }
           .marquee-wrapper:hover .animate-marquee {
             animation-play-state: paused;
           }
