@@ -118,7 +118,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                 onClick={() => setFormData({ ...formData, freeShippingEnabled: !formData.freeShippingEnabled })}
                 className={`${
                   formData.freeShippingEnabled ? 'bg-blue-600' : 'bg-slate-200'
-                } relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2`}
+                } relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2`}
               >
                 <span
                   aria-hidden="true"
@@ -182,7 +182,7 @@ export default function SiteSettingsComponent({ settings, brandId, onUpdate }: S
                 onClick={() => setFormData({ ...formData, taxEnabled: !formData.taxEnabled })}
                 className={`${
                   formData.taxEnabled ? 'bg-purple-600' : 'bg-slate-200'
-                } relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2`}
+                } relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2`}
               >
                 <span
                   aria-hidden="true"

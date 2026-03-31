@@ -44,7 +44,7 @@ export default function ContactMap({ theme, isMagikPro, brand }: ContactMapProps
       </div>
 
       <div className="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-        <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-b border-green-100">
+        <div className="p-4 bg-linear-to-r from-green-50 to-emerald-50 border-b border-green-100">
           <div className="flex flex-wrap items-center gap-3">
             <div className="p-2 bg-white rounded-lg">
               <MapPin size={20} className="text-green-600" />
@@ -69,7 +69,7 @@ export default function ContactMap({ theme, isMagikPro, brand }: ContactMapProps
           </div>
         </div>
 
-        <div className="aspect-[21/9] w-full">
+        <div className="aspect-21/9 w-full">
           <iframe
             src={location.embedUrl}
             width="100%"

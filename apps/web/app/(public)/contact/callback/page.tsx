@@ -20,7 +20,7 @@ export default async function CallbackPage() {
   const brandColor = isMagikPro ? "#2563EB" : "#059669";
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50/30 to-white pt-10 pb-20">
+    <div className="min-h-screen bg-linear-to-b from-green-50/30 to-white pt-10 pb-20">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back Button */}
         <Link
@@ -72,7 +72,7 @@ export default async function CallbackPage() {
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
           <div className="p-6 md:p-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-gradient-to-r from-green-100 to-emerald-100 rounded-xl">
+              <div className="p-2 bg-linear-to-r from-green-100 to-emerald-100 rounded-xl">
                 <PhoneCall size={24} className="text-green-600" />
               </div>
               <div>

@@ -70,7 +70,7 @@ export default function SuccessModal({ isOpen, message, onClose, theme }: Succes
 
             <button
               onClick={onClose}
-              className="px-6 py-3 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-xl font-medium hover:from-green-700 hover:to-green-600 transition-all transform hover:scale-105"
+              className="px-6 py-3 bg-linear-to-r from-green-600 to-green-500 text-white rounded-xl font-medium hover:from-green-700 hover:to-green-600 transition-all transform hover:scale-105"
             >
               Close
             </button>

@@ -379,7 +379,7 @@ export default function BannerModal({
 
                 {computedMobileImagePreview && (
                   <div className="overflow-hidden rounded-xl border border-slate-200 bg-black mt-2">
-                    <div className="relative aspect-[9/16] w-full max-h-32 bg-slate-100 flex justify-center items-center">
+                    <div className="relative aspect-9/16 w-full max-h-32 bg-slate-100 flex justify-center items-center">
                       <img 
                         src={computedMobileImagePreview} 
                         alt="Mobile Preview" 

@@ -22,7 +22,7 @@ export default async function PrivacyPolicyPage() {
         <div className="max-w-4xl mx-auto px-6 py-10 md:py-14">
           <div className="flex items-center gap-3 mb-4">
             {/* Shield icon */}
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
               <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
@@ -82,7 +82,7 @@ export default async function PrivacyPolicyPage() {
                   href={`#section-${i + 1}`}
                   className="flex items-baseline gap-2 text-gray-600 hover:text-indigo-600 transition-colors group"
                 >
-                  <span className="text-gray-300 group-hover:text-indigo-300 font-mono text-xs w-5 flex-shrink-0">
+                  <span className="text-gray-300 group-hover:text-indigo-300 font-mono text-xs w-5 shrink-0">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <span>{item}</span>
@@ -157,7 +157,7 @@ export default async function PrivacyPolicyPage() {
                       { label: "Customer support", desc: "Information you choose to include in communications with us." },
                     ].map(({ label, desc }) => (
                       <div key={label} className="flex gap-3 p-4 bg-gray-50 rounded-lg border border-gray-100">
-                        <div className="mt-0.5 w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0 mt-2" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0 mt-2" />
                         <div>
                           <p className="font-semibold text-gray-800 text-sm">{label}</p>
                           <p className="text-gray-500 text-sm mt-0.5">{desc}</p>
@@ -193,7 +193,7 @@ export default async function PrivacyPolicyPage() {
                       "When you visit our Site, open or click on emails we send you, or interact with our Services or advertisements, we, or third parties we work with, may automatically collect certain information using online tracking technologies such as pixels, web beacons, software developer kits, third-party libraries, and cookies.",
                     ].map((item, i) => (
                       <li key={i} className="flex gap-3 leading-relaxed">
-                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-300 flex-shrink-0" />
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-300 shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -269,7 +269,7 @@ export default async function PrivacyPolicyPage() {
                       "In connection with a business transaction such as a merger or bankruptcy, to comply with any applicable legal obligations (including to respond to subpoenas, search warrants and similar requests), to enforce any applicable terms of service, and to protect or defend the Services, our rights, and the rights of our users or others.",
                     ].map((item, i) => (
                       <li key={i} className="flex gap-3 leading-relaxed">
-                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-300 flex-shrink-0" />
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-300 shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -298,7 +298,7 @@ export default async function PrivacyPolicyPage() {
                                 "Geolocation data such as locations determined by an IP address or other technical measures",
                               ].map((item, i) => (
                                 <li key={i} className="flex gap-2">
-                                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-300 flex-shrink-0" />
+                                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-300 shrink-0" />
                                   <span>{item}</span>
                                 </li>
                               ))}
@@ -312,7 +312,7 @@ export default async function PrivacyPolicyPage() {
                                 "Affiliates",
                               ].map((item, i) => (
                                 <li key={i} className="flex gap-2">
-                                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-300 flex-shrink-0" />
+                                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-300 shrink-0" />
                                   <span>{item}</span>
                                 </li>
                               ))}
@@ -456,7 +456,7 @@ export default async function PrivacyPolicyPage() {
                   </p>
                   <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5 space-y-3">
                     <div className="flex items-center gap-3 text-gray-700">
-                      <svg className="w-4 h-4 text-indigo-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                       </svg>
                       <a href="mailto:nutrinativefoods@gmail.com" className="text-indigo-600 hover:underline font-medium">
@@ -464,7 +464,7 @@ export default async function PrivacyPolicyPage() {
                       </a>
                     </div>
                     <div className="flex items-start gap-3 text-gray-700">
-                      <svg className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>

@@ -208,7 +208,7 @@ export default function ForgotPasswordForm({
               initial={{ scale: 0 }} animate={{ scale: 1 }} 
               className="flex justify-center mb-8"
             >
-              <div className={`w-60 h-16 rounded-2xl flex items-center justify-center text-white text-3xl font-bold shadow-xl bg-gradient-to-tr ${isMagikPro ? 'from-blue-500 to-indigo-600' : 'from-emerald-400 to-teal-600'}`}>
+              <div className={`w-60 h-16 rounded-2xl flex items-center justify-center text-white text-3xl font-bold shadow-xl bg-linear-to-tr ${isMagikPro ? 'from-blue-500 to-indigo-600' : 'from-emerald-400 to-teal-600'}`}>
                 {isMagikPro ? 'MAGIKPRO' : 'NUTRINATIVE'}
               </div>
             </motion.div>

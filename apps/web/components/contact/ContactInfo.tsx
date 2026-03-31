@@ -78,7 +78,7 @@ export default function ContactInfo({ brand, theme, isMagikPro }: ContactInfoPro
           <Leaf size={20} className="text-green-600" />
           <h2 className="text-2xl font-bold text-gray-900">Get in Touch</h2>
         </div>
-        <div className="w-20 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full mx-auto" />
+        <div className="w-20 h-1 bg-linear-to-r from-green-400 to-green-600 rounded-full mx-auto" />
       </motion.div>
 
       {/* Contact Cards in Horizontal Grid (2 columns) - Centered with responsive text */}
@@ -165,8 +165,8 @@ function InfoCard({ icon, title, content, subtext, bgColor }: InfoCardProps) {
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-medium text-gray-500 mb-1">{title}</h3>
-          <p className="text-gray-900 font-medium text-sm break-words">{content}</p>
-          <p className="text-xs text-gray-500 mt-1 break-words">{subtext}</p>
+          <p className="text-gray-900 font-medium text-sm wrap-break-word">{content}</p>
+          <p className="text-xs text-gray-500 mt-1 wrap-break-word">{subtext}</p>
         </div>
       </div>
     </div>

@@ -3,8 +3,8 @@ import crypto from 'crypto';
 
 // Initialize Razorpay
 const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID! || 'rzp_test_DtCuAcztnIMxzF',
-  key_secret: process.env.RAZORPAY_KEY_SECRET! || 'bzDi9X0FN0pBVcA9tLuB1txL',
+  key_id: process.env.RAZORPAY_KEY_ID! || 'rzp_live_SSbxFHAmdbNZ4k',
+  key_secret: process.env.RAZORPAY_KEY_SECRET! || '2DL4wtPkXqvGcwCRdZm0Zc4o',
 });
 
 export const razorpayService = {

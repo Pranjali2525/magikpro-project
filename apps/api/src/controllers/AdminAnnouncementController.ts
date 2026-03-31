@@ -70,7 +70,7 @@ export const createAnnouncement = async (req: Request, res: Response) => {
       startDate,
       endDate,
       isMarquee: isMarquee !== undefined ? isMarquee : true,
-      createdBy: req.user?._id
+      createdBy: (req as any).user?._id
     });
 
     res.status(201).json({

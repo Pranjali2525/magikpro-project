@@ -100,7 +100,7 @@ export default function ContactFAQ({ theme, isMagikPro }: ContactFAQProps) {
                   transition={{ duration: 0.3 }}
                   className="overflow-hidden"
                 >
-                  <div className="px-6 pb-4 pl-[4.5rem] text-gray-600 leading-relaxed">
+                  <div className="px-6 pb-4 pl-18 text-gray-600 leading-relaxed">
                     {faq.answer}
                   </div>
                 </motion.div>
@@ -115,7 +115,7 @@ export default function ContactFAQ({ theme, isMagikPro }: ContactFAQProps) {
         initial={{ opacity: 0, scale: 0.95 }}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
-        className="mt-8 p-6 bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl text-center"
+        className="mt-8 p-6 bg-linear-to-r from-green-50 to-emerald-50 rounded-2xl text-center"
       >
         <div className="inline-flex items-center justify-center p-3 bg-white rounded-full mb-4">
           <Leaf size={32} className="text-green-600" />

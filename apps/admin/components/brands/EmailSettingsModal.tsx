@@ -342,7 +342,7 @@ export default function EmailSettingsModal({ isOpen, onClose, brand }: EmailSett
                       disabled={testLoading}
                       whileHover={{ scale: testLoading ? 1 : 1.03 }}
                       whileTap={{ scale: testLoading ? 1 : 0.98 }}
-                      className="flex items-center gap-2 px-4 h-[42px] bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-all disabled:opacity-70 text-sm font-semibold"
+                      className="flex items-center gap-2 px-4 h-10.5 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-all disabled:opacity-70 text-sm font-semibold"
                     >
                       {testLoading ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
                       <span>Send Test</span>

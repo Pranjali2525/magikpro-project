@@ -385,13 +385,13 @@ export default function PromoModal({ isOpen, onClose, onSubmit, promo, onDelete,
                     onClick={() => setFormData(prev => ({...prev, status: prev.status === 'active' ? 'inactive' : 'active'}))}
                     className={`${
                       formData.status === 'active' ? 'bg-green-500' : 'bg-slate-200'
-                    } relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2`}
+                    } relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2`}
                   >
                     <span
                       aria-hidden="true"
                       className={`${
                         formData.status === 'active' ? 'translate-x-5' : 'translate-x-0'
-                      } pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out flex items-center justify-center`}
+                      } pointer-events-none h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out flex items-center justify-center`}
                     >
                       {formData.status === 'active' && <Check className="w-3.5 h-3.5 text-green-600" />}
                     </span>

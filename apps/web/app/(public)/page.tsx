@@ -1,27 +1,35 @@
-import { headers } from 'next/headers';
-import { getTheme } from '../../lib/getTheme';
-import { homeApi } from '../../lib/api/home';
-import HeroSlider from '../../components/home/HeroSlider';
-import TrustedCustomerVideos from '../../components/home/TrustedCustomerVideos';
-import FeaturedProducts from '../../components/home/FeaturedProducts';
-import ShopByConcernSection from '../../components/home/ShopByConcernSection';
-import Testimonials from '../../components/home/Testimonials';
-import NewsletterSection from '../../components/home/NewsletterSection';
-import BrandSwitch from '../../components/home/BrandSwitch';
-import SectionReveal from '../../components/common/SectionReveal';
-import ProductMarquee from '../../components/home/ProductMarquee';
-import HeroContent from '../../components/home/HeroContent';
+import { headers } from "next/headers";
+import { getTheme } from "../../lib/getTheme";
+import { homeApi } from "../../lib/api/home";
+import HeroSlider from "../../components/home/HeroSlider";
+import TrustedCustomerVideos from "../../components/home/TrustedCustomerVideos";
+import FeaturedProducts from "../../components/home/FeaturedProducts";
+import ShopByConcernSection from "../../components/home/ShopByConcernSection";
+import Testimonials from "../../components/home/Testimonials";
+import NewsletterSection from "../../components/home/NewsletterSection";
+import BrandSwitch from "../../components/home/BrandSwitch";
+import SectionReveal from "../../components/common/SectionReveal";
+import ProductMarquee from "../../components/home/ProductMarquee";
+import HeroContent from "../../components/home/HeroContent";
+
+type BrandType = "magikpro" | "nutrinative";
 
 export default async function HomePage() {
   const headerList = await headers();
-  const brand = headerList.get('x-brand') || 'magikpro';
+  const brandSlug = headerList.get("x-brand") || "magikpro";
+
+  const brand: BrandType =
+    brandSlug === "magikpro" || brandSlug === "nutrinative"
+      ? (brandSlug as BrandType)
+      : "magikpro";
+
   const theme = getTheme(brand);
 
   try {
     const response = await homeApi.getHomeData(brand);
 
-    if (response.status !== 'success' || !response.data) {
-      throw new Error('Failed to load home data');
+    if (response.status !== "success" || !response.data) {
+      throw new Error("Failed to load home data");
     }
 
     const { banners, featuredProducts, testimonials } = response.data;
@@ -58,9 +66,8 @@ export default async function HomePage() {
         </SectionReveal>
       </main>
     );
-
   } catch (error) {
-    console.error('Error loading home page:', error);
+    console.error("Error loading home page:", error);
 
     // Fallback with default content
     return (
@@ -72,7 +79,7 @@ export default async function HomePage() {
           <ProductMarquee theme={theme} brand={brand} />
         </SectionReveal>
         <SectionReveal delay={0.02}>
-          <HeroContent theme={theme} brand={brand} /> 
+          <HeroContent theme={theme} brand={brand} />
         </SectionReveal>
         <SectionReveal delay={0.04}>
           <FeaturedProducts products={[]} theme={theme} />
@@ -86,7 +93,7 @@ export default async function HomePage() {
         <SectionReveal delay={0.16}>
           <Testimonials testimonials={[]} theme={theme} />
         </SectionReveal>
-        <SectionReveal delay={0.2}>
+        <SectionReveal delay={0.18}>
           <BrandSwitch brand={brand} />
         </SectionReveal>
         {/* <BrandIntroSection

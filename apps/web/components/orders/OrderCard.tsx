@@ -86,10 +86,10 @@ export default function OrderCard({ order, index, theme }: OrderCardProps) {
                       <img
                         src={item.image}
                         alt={item.name}
-                        className="w-6 h-6 rounded-lg object-cover flex-shrink-0"
+                        className="w-6 h-6 rounded-lg object-cover shrink-0"
                       />
                     ) : (
-                      <div className="w-6 h-6 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <div className="w-6 h-6 bg-gray-200 rounded-lg flex items-center justify-center shrink-0">
                         <Package size={12} className="text-gray-400" />
                       </div>
                     )}
@@ -108,7 +108,7 @@ export default function OrderCard({ order, index, theme }: OrderCardProps) {
             </div>
 
             {/* Right — amount + payment */}
-            <div className="flex-shrink-0 text-right">
+            <div className="shrink-0 text-right">
               <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5">
                 Total
               </p>

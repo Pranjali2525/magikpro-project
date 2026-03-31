@@ -28,7 +28,7 @@ export default function MissionVision({ brand, theme, isMagikPro }: MissionVisio
     : "To revive India's rich food heritage, ensuring that every household has access to the wholesome nutrition that has sustained our ancestors for millennia.";
 
   return (
-    <section className="py-24 bg-gradient-to-b from-gray-50 to-white">
+    <section className="py-24 bg-linear-to-b from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -44,7 +44,7 @@ export default function MissionVision({ brand, theme, isMagikPro }: MissionVisio
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
             Our <span style={{ color: brandColor }}>Purpose</span>
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full mx-auto" />
+          <div className="w-24 h-1 bg-linear-to-r from-green-400 to-green-600 rounded-full mx-auto" />
         </motion.div>
 
         <div 
@@ -113,7 +113,7 @@ export default function MissionVision({ brand, theme, isMagikPro }: MissionVisio
           transition={{ duration: 0.5, delay: 0.4 }}
           className="mt-16 text-center"
         >
-          <div className="inline-flex items-center gap-3 bg-gradient-to-r from-green-50 to-emerald-50 px-8 py-4 rounded-full shadow-sm border border-green-100">
+          <div className="inline-flex items-center gap-3 bg-linear-to-r from-green-50 to-emerald-50 px-8 py-4 rounded-full shadow-sm border border-green-100">
             <Heart size={20} className="text-green-600 fill-green-600" />
             <p className="text-base text-gray-700 font-medium italic">
               {isMagikPro 

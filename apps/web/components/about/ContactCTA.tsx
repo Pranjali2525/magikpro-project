@@ -48,7 +48,7 @@ export default function ContactCTA({ brand, theme, isMagikPro }: ContactCTAProps
               <Heart size={20} className="text-green-600 fill-green-600" />
               <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Get in Touch</h2>
             </div>
-            <div className="w-20 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full mx-auto" />
+            <div className="w-20 h-1 bg-linear-to-r from-green-400 to-green-600 rounded-full mx-auto" />
             <p className="text-gray-600 mt-4 max-w-2xl mx-auto">
               Have questions about our natural products or want to learn more about our story?
               We'd love to hear from you.

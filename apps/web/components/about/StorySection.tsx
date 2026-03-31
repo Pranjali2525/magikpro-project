@@ -110,7 +110,7 @@ export default function StorySection({ brand, theme, isMagikPro }: StorySectionP
               <img
                 src="/beginning.jpg"
                 alt="Our Beginning"
-                className="w-full h-full object-cover aspect-[4/3]"
+                className="w-full h-full object-cover aspect-4/3"
               />
             </div>
             <div 
@@ -137,7 +137,7 @@ export default function StorySection({ brand, theme, isMagikPro }: StorySectionP
               <img
                 src="/journey.jpg"
                 alt="Our Journey"
-                className="w-full h-full object-cover aspect-[4/3]"
+                className="w-full h-full object-cover aspect-4/3"
               />
             </div>
             <div 
@@ -210,7 +210,7 @@ export default function StorySection({ brand, theme, isMagikPro }: StorySectionP
               <img
                 src="/vission.jpg"
                 alt="Our Vision"
-                className="w-full h-full object-cover aspect-[4/3]"
+                className="w-full h-full object-cover aspect-4/3"
               />
             </div>
             <div 
@@ -237,7 +237,7 @@ export default function StorySection({ brand, theme, isMagikPro }: StorySectionP
               <img
                 src="/mission.jpg"
                 alt="Our Mission"
-                className="w-full h-full object-cover aspect-[4/3]"
+                className="w-full h-full object-cover aspect-4/3"
               />
             </div>
             <div 

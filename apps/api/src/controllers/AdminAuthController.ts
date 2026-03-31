@@ -186,7 +186,7 @@ export const adminLogout = async (req: Request, res: Response) => {
 
 export const getAdminProfile = async (req: Request, res: Response) => {
   try {
-    const admin = await User.findById(req.user?.id).select("-password");
+    const admin = await User.findById((req as any).user?.id).select("-password");
     
     if (!admin) {
       return res.status(404).json({ 

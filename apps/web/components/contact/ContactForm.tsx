@@ -46,7 +46,7 @@ export default function ContactForm({ brandId, theme, isMagikPro }: ContactFormP
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {/* Form Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-gradient-to-r from-green-100 to-emerald-100 rounded-xl">
+          <div className="p-3 bg-linear-to-r from-green-100 to-emerald-100 rounded-xl">
             <Leaf size={24} className="text-green-600" />
           </div>
           <div>
@@ -138,7 +138,7 @@ export default function ContactForm({ brandId, theme, isMagikPro }: ContactFormP
         {/* Error Display */}
         {error && (
           <div className="p-4 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3">
-            <AlertCircle size={20} className="text-red-500 flex-shrink-0" />
+            <AlertCircle size={20} className="text-red-500 shrink-0" />
             <p className="text-sm text-red-600">{error}</p>
           </div>
         )}
@@ -147,7 +147,7 @@ export default function ContactForm({ brandId, theme, isMagikPro }: ContactFormP
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-4 px-6 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-xl font-semibold hover:from-green-700 hover:to-green-600 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg shadow-green-200"
+          className="w-full py-4 px-6 bg-linear-to-r from-green-600 to-green-500 text-white rounded-xl font-semibold hover:from-green-700 hover:to-green-600 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg shadow-green-200"
         >
           {isLoading ? (
             <>

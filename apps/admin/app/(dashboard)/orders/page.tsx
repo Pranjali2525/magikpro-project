@@ -175,7 +175,6 @@ function OrdersContent() {
             pageSize={pagination.limit}
             onPageChange={goToPage}
             onPageSizeChange={setPageSize}
-            showPageSize={true}
           />
         )}
       </div>

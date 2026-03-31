@@ -93,7 +93,7 @@ export default function ChangePasswordModal({ isOpen, onClose, theme }: ChangePa
 
   return (
     <AnimatePresence mode="wait">
-      <div className="fixed inset-0 z-[100] overflow-y-auto">
+      <div className="fixed inset-0 z-100 overflow-y-auto">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -118,7 +118,7 @@ export default function ChangePasswordModal({ isOpen, onClose, theme }: ChangePa
               {/* Header — clean white, no tinted bg */}
               <div className="px-6 pt-6 pb-5 flex items-start justify-between">
                 <div className="flex items-start gap-3">
-                  <div className={`w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center flex-shrink-0`}>
+                  <div className={`w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center shrink-0`}>
                     <ShieldCheck size={18} className={iconColor} />
                   </div>
                   <div>
@@ -151,8 +151,8 @@ export default function ChangePasswordModal({ isOpen, onClose, theme }: ChangePa
                         }`}
                     >
                       {message.type === 'success'
-                        ? <CheckCircle2 size={15} className="flex-shrink-0" />
-                        : <XCircle size={15} className="flex-shrink-0" />}
+                        ? <CheckCircle2 size={15} className="fshrink-0" />
+                        : <XCircle size={15} className="shrink-0" />}
                       {message.text}
                     </motion.div>
                   )}

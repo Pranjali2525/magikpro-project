@@ -71,12 +71,12 @@ export const deleteReview = async (req: Request, res: Response): Promise<any> =>
       return res.status(400).json({ status: 'error', message: 'Invalid or missing brandId' });
     }
 
-    if (!reviewId || !mongoose.Types.ObjectId.isValid(reviewId)) {
+    if (!reviewId || !mongoose.Types.ObjectId.isValid(reviewId as any)) {
       return res.status(400).json({ status: 'error', message: 'Invalid review id' });
     }
 
     const review = await Review.findOneAndDelete({
-      _id: toObjectId(reviewId),
+      _id: toObjectId(reviewId as any),
       brandId: toObjectId(brandId as string),
     });
 
@@ -118,12 +118,12 @@ export const updateTopReviewOrder = async (req: Request, res: Response): Promise
       return res.status(400).json({ status: 'error', message: 'Invalid or missing brandId in body' });
     }
 
-    if (!reviewId || !mongoose.Types.ObjectId.isValid(reviewId)) {
+    if (!reviewId || !mongoose.Types.ObjectId.isValid(reviewId as any)) {
       return res.status(400).json({ status: 'error', message: 'Invalid review id' });
     }
 
     const review = await Review.findOne({
-      _id: toObjectId(reviewId),
+      _id: toObjectId(reviewId as any),
       brandId: toObjectId(brandId as string),
     });
 

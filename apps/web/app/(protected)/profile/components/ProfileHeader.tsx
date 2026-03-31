@@ -26,7 +26,7 @@ export default function ProfileHeader({ profile, theme }: ProfileHeaderProps) {
 
           <div className="flex items-start gap-4">
             <div
-              className={`hidden sm:flex items-center justify-center w-11 h-11 rounded-xl bg-gray-50 flex-shrink-0`}
+              className={`hidden sm:flex items-center justify-center w-11 h-11 rounded-xl bg-gray-50 shrink-0`}
             >
               <User size={18} className="text-gray-400" />
             </div>
@@ -76,7 +76,7 @@ function InfoChip({
 }) {
   return (
     <div className="flex items-center gap-3 bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
-      <span style={{ color: accentColor }} className="flex-shrink-0 opacity-80">
+      <span style={{ color: accentColor }} className="shrink-0 opacity-80">
         {icon}
       </span>
       <div className="min-w-0">

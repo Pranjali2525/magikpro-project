@@ -194,7 +194,7 @@ export default function OrderDetailsClient({ order, theme, brand }: OrderDetails
               <SectionHeader>Delivery Address</SectionHeader>
               <div className="px-5 py-4">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 bg-gray-50 rounded-xl border border-gray-100 flex-shrink-0">
+                  <div className="p-2 bg-gray-50 rounded-xl border border-gray-100 shrink-0">
                     <MapPin size={14} className="text-gray-400" />
                   </div>
                   <div className="text-sm space-y-0.5">
@@ -213,7 +213,7 @@ export default function OrderDetailsClient({ order, theme, brand }: OrderDetails
 
             {/* Need help */}
             <div className="bg-white rounded-2xl border border-gray-100 px-5 py-4 flex items-start gap-3">
-              <div className="p-2 bg-gray-50 rounded-xl border border-gray-100 flex-shrink-0">
+              <div className="p-2 bg-gray-50 rounded-xl border border-gray-100 shrink-0">
                 <HelpCircle size={14} className="text-gray-400" />
               </div>
               <div>

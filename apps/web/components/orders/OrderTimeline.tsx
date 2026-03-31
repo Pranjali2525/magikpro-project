@@ -62,7 +62,7 @@ export default function OrderTimeline({ order, theme }: OrderTimelineProps) {
   if (isCancelled) {
     return (
       <div className="flex items-start gap-3 p-4 bg-red-50 rounded-2xl border border-red-100">
-        <div className="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center shrink-0">
           <XCircle size={18} className="text-red-500" />
         </div>
         <div>
@@ -93,7 +93,7 @@ export default function OrderTimeline({ order, theme }: OrderTimelineProps) {
             className="flex items-start gap-4 relative"
           >
             {/* Left column: icon + connector line */}
-            <div className="flex flex-col items-center flex-shrink-0">
+            <div className="flex flex-col items-center shrink-0">
               {/* Step icon */}
               <div
                 className={`w-8 h-8 rounded-xl flex items-center justify-center z-10 ring-4 ring-white ${isCompleted
@@ -144,7 +144,7 @@ export default function OrderTimeline({ order, theme }: OrderTimelineProps) {
                 </div>
 
                 {step.date && (
-                  <span className="text-[10px] text-gray-400 font-medium whitespace-nowrap flex-shrink-0 mt-0.5">
+                  <span className="text-[10px] text-gray-400 font-medium whitespace-nowrap shrink-0 mt-0.5">
                     {formatDate(step.date)}
                   </span>
                 )}
