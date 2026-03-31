@@ -293,7 +293,6 @@ export default function ProductFilters({
     label,
     value,
     isOpen,
-    onToggle,
     children,
   }: {
     menuKey: string;

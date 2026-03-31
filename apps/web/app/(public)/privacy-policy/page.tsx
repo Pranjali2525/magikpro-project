@@ -1,19 +1,11 @@
 import { headers } from 'next/headers';
-import { getTheme } from '../../../lib/getTheme';
-import LegalLayout from '../../../components/legal/LegalLayout';
-import LegalSection from '../../../components/legal/LegalSection';
 
 export default async function PrivacyPolicyPage() {
   const headerList = await headers();
   const brand = headerList.get('x-brand') || 'magikpro';
-  const theme = getTheme(brand);
   const isMagikPro = brand === 'magikpro';
 
   const companyName = isMagikPro ? 'MagikPro' : 'NutriNative Foods';
-  const companyEmail = isMagikPro ? 'privacy@magikpro.com' : 'privacy@nutrinative.com';
-  const companyAddress = isMagikPro
-    ? '123 Tech Park, Mumbai - 400001, India'
-    : '456 Wellness Street, Bangalore - 560001, India';
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">

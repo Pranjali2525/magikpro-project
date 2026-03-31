@@ -24,7 +24,7 @@ export default function ProductCard({
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [baseImageLoaded, setBaseImageLoaded] = useState(false);
-  const [hoverImageLoaded, setHoverImageLoaded] = useState(false);
+  const [, setHoverImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
 
@@ -44,7 +44,6 @@ export default function ProductCard({
   const [isAdding, setIsAdding] = useState(false);
 
   const router = useRouter();
-  const isMagikPro = theme.name === "magikpro";
   const primaryColor = theme.primary;
   const formatWholePrice = (value: number) => Math.round(Number(value));
   const originalPrice = product.originalPrice;

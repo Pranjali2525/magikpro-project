@@ -4,13 +4,11 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getTheme } from '../../../lib/getTheme';
 import { ordersApi } from '../../../lib/api/orders';
-import { TrackOrderResponse } from '../../../types/orders';
 import TrackOrderForm from '../../../components/track/TrackOrderForm';
 import TrackOrderResult from '../../../components/track/TrackOrderResult';
 import TrackOrderSkeleton from '../../../components/track/TrackOrderSkeleton';
 import TrackOrderNotFound from '../../../components/track/TrackOrderNotFound';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
 // Use your existing types
@@ -71,6 +69,7 @@ function TrackOrderContent() {
         setResult(null);
       }
     } catch (err) {
+      console.error(err);
       setError('Failed to track order. Please try again.');
       setResult(null);
     } finally {

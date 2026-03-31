@@ -10,7 +10,6 @@ interface BrandIntroProps {
 }
 
 export default function BrandIntroSection({ intro, theme }: BrandIntroProps) {
-  const isMagikPro = theme.name === 'magikpro';
 
   const features = [
     { icon: Shield, label: '100% Authentic', desc: 'Genuine products guaranteed' },

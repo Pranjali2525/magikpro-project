@@ -3,7 +3,7 @@
 
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { Heart, Shield, Star, Users, Zap, Leaf, Award, Sparkles, Flower2, Sun, Droplet, Feather } from 'lucide-react';
+import { Heart, Shield, Star, Users, Zap, Leaf, Award, Sparkles, Flower2, Droplet } from 'lucide-react';
 
 interface ValuesSectionProps {
   brand: any;
@@ -26,7 +26,7 @@ const valueIcons: Record<string, any> = {
   'Care': Heart,
 };
 
-export default function ValuesSection({ brand, theme, isMagikPro }: ValuesSectionProps) {
+export default function ValuesSection({ brand, isMagikPro }: ValuesSectionProps) {
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Order, OrderStatus } from '../../../types/orders';
+import { Order } from '../../../types/orders';
 import { useOrders } from '../../../lib/hooks/useOrders';
 import OrderStats from '../../../components/orders/OrderStats';
 import OrdersList from '../../../components/orders/OrdersList';
@@ -20,7 +20,6 @@ export default function OrdersClient({
   initialStats,
   initialPagination,
   theme,
-  brand,
 }: OrdersClientProps) {
   const {
     orders,
@@ -43,7 +42,6 @@ export default function OrdersClient({
   );
 
   const isMagikPro = theme.name === 'magikpro';
-  const accentColor = isMagikPro ? '#2563EB' : '#059669';
   const focusRing = isMagikPro ? 'focus:ring-blue-200 focus:border-blue-400' : 'focus:ring-emerald-200 focus:border-emerald-400';
   const pageBtn = isMagikPro
     ? 'border-blue-200 text-blue-700 hover:bg-blue-50 disabled:opacity-40'

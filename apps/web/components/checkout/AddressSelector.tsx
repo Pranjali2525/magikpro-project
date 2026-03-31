@@ -22,7 +22,6 @@ export default function AddressSelector({
   const [showAll, setShowAll] = useState(false);
   const isMagikPro = theme.name === 'magikpro';
 
-  const primaryColorName = isMagikPro ? 'blue' : 'emerald';
   const primaryText = isMagikPro ? 'text-blue-600' : 'text-emerald-600';
   const selectedBorder = isMagikPro ? 'border-blue-500' : 'border-emerald-500';
   const selectedBg = isMagikPro ? 'bg-blue-50' : 'bg-emerald-50';

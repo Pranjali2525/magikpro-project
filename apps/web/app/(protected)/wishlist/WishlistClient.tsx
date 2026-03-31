@@ -12,10 +12,9 @@ interface WishlistClientProps {
   brand: string;
 }
 
-export default function WishlistClient({ theme, brand }: WishlistClientProps) {
+export default function WishlistClient({ theme }: WishlistClientProps) {
   const { items, itemCount, isLoading, error, clearWishlist } = useWishlistContext();
   const [isClearing, setIsClearing] = useState(false);
-  const isMagikPro = theme.name === 'magikpro';
 
   const handleClearWishlist = async () => {
     if (window.confirm('Are you sure you want to clear your entire wishlist?')) {

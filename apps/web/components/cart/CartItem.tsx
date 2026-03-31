@@ -12,7 +12,7 @@ interface CartItemProps {
   theme: any;
 }
 
-export default function CartItemComponent({ item, theme }: CartItemProps) {
+export default function CartItemComponent({ item }: CartItemProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [imageError, setImageError] = useState(false);

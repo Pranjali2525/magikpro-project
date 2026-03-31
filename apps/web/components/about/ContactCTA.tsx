@@ -10,9 +10,8 @@ interface ContactCTAProps {
   isMagikPro: boolean;
 }
 
-export default function ContactCTA({ brand, theme, isMagikPro }: ContactCTAProps) {
+export default function ContactCTA({ brand, isMagikPro }: ContactCTAProps) {
   const brandColor = isMagikPro ? '#2563EB' : '#059669';
-  const brandName = brand?.name || (isMagikPro ? 'MagikPro' : 'NutriNative');
 
   const workingHours = {
     weekdays: 'Monday - Saturday: 10:00 AM - 7:00 PM',

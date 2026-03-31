@@ -111,7 +111,6 @@ export default async function FAQsPage() {
   const headerList = await headers();
   const brand = headerList.get('x-brand') || 'magikpro';
   const theme = getTheme(brand);
-  const isMagikPro = brand === 'magikpro';
 
   const { faqs, categories } = getFAQs(brand);
 

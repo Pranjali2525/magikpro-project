@@ -3,21 +3,12 @@
 import { Category } from '../../types/home';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Package, ArrowRight, Sparkles, TrendingUp, Star, Shield } from 'lucide-react';
+import { Package, ArrowRight} from 'lucide-react';
 
 interface CategoryShowcaseProps {
   categories: Category[];
   theme: any;
 }
-
-const categoryIcons = [
-  Package,
-  Sparkles,
-  TrendingUp,
-  Star,
-  Shield,
-  Package,
-];
 
 export default function CategoryShowcase({ categories, theme }: CategoryShowcaseProps) {
   if (!categories.length) {
@@ -56,7 +47,6 @@ export default function CategoryShowcase({ categories, theme }: CategoryShowcase
         {/* Categories Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
           {categories.map((category, index) => {
-            const Icon = categoryIcons[index % categoryIcons.length];
             
             return (
               <motion.div

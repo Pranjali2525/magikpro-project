@@ -8,7 +8,7 @@ interface ProductSortProps {
   theme: any;
 }
 
-export default function ProductSort({ onSortChange, theme }: ProductSortProps) {
+export default function ProductSort({ onSortChange }: ProductSortProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState('newest');
   const dropdownRef = useRef<HTMLDivElement>(null);

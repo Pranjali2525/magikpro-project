@@ -17,7 +17,7 @@ interface AddressClientProps {
   brand: string;
 }
 
-export default function AddressClient({ theme, brand }: AddressClientProps) {
+export default function AddressClient({ theme }: AddressClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -35,7 +35,6 @@ export default function AddressClient({ theme, brand }: AddressClientProps) {
   } = useAddresses();
 
   const isMagikPro = theme.name === 'magikpro';
-  const brandColor = isMagikPro ? 'blue' : 'emerald';
   const shouldOpenAddAddress = searchParams.get('addNew') === '1';
   const returnTo = searchParams.get('returnTo');
   const safeReturnTo =

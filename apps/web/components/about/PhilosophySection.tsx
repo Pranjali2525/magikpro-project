@@ -11,14 +11,13 @@ interface PhilosophySectionProps {
   isMagikPro: boolean;
 }
 
-export default function PhilosophySection({ brand, theme, isMagikPro }: PhilosophySectionProps) {
+export default function PhilosophySection({ isMagikPro }: PhilosophySectionProps) {
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,
   });
 
   const brandColor = isMagikPro ? '#2563EB' : '#059669';
-  const brandName = brand?.name || (isMagikPro ? 'MagikPro' : 'NutriNative');
 
   // Brand-specific philosophy text
   const philosophyText = isMagikPro

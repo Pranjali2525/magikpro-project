@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { checkoutApi } from '../api/checkout';
 import { useCartContext } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -21,7 +20,6 @@ export function useCheckout() {
   
   const { brand } = useAuth();
   const { refreshCart } = useCartContext();
-  const router = useRouter();
 
   const loadRazorpayScript = (): Promise<boolean> => {
     return new Promise((resolve) => {
@@ -58,7 +56,7 @@ export function useCheckout() {
         return;
       }
 
-      const { razorpayOrder, orderSummary } = response.data;
+      const { razorpayOrder } = response.data;
 
       const options = {
         key: razorpayOrder.key,
@@ -85,6 +83,7 @@ export function useCheckout() {
               setError(verifyResponse.message || 'Payment verification failed');
             }
           } catch (err) {
+            console.error(err);
             setError('Payment verification failed');
           } finally {
             setIsProcessing(false);

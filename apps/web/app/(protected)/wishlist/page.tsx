@@ -1,6 +1,5 @@
 import { headers } from 'next/headers';
 import { getTheme } from '../../../lib/getTheme';
-import { redirect } from 'next/navigation';
 import WishlistClient from './WishlistClient';
 import { WishlistProvider } from '../../../lib/context/WishlistContext';
 

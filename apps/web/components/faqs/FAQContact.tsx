@@ -9,7 +9,7 @@ interface FAQContactProps {
   brand: string;
 }
 
-export default function FAQContact({ theme, brand }: FAQContactProps) {
+export default function FAQContact({ theme }: FAQContactProps) {
   const isMagikPro = theme.name === 'magikpro';
   const supportEmail = isMagikPro ? 'support@magikpro.com' : 'support@nutrinative.com';
   const supportPhone = isMagikPro ? '+91 98765 43210' : '+91 98765 43211';

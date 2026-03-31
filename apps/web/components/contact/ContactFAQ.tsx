@@ -3,14 +3,14 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Leaf, Package, Truck, RefreshCw, CreditCard, Shield, Flower2 } from 'lucide-react';
+import { ChevronDown, Leaf, Package, Truck, CreditCard, Shield, Flower2 } from 'lucide-react';
 
 interface ContactFAQProps {
   theme: any;
   isMagikPro: boolean;
 }
 
-export default function ContactFAQ({ theme, isMagikPro }: ContactFAQProps) {
+export default function ContactFAQ({ }: ContactFAQProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const faqs = [

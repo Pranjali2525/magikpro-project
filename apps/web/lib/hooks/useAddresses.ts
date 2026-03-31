@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Address, CreateAddressInput, UpdateAddressInput, AddressFormData } from '../../types/address';
+import { Address, AddressFormData } from '../../types/address';
 import { addressesApi } from '../../lib/api/addresses';
 import { useAuth } from '../../lib/context/AuthContext';
 

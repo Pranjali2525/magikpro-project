@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { getTheme } from "../../../../lib/getTheme";
 import CallbackForm from "../../../../components/contact/CallbackForm";
 import Link from "next/link";
-import { ArrowLeft, PhoneCall, Clock, Leaf, Headphones, Sparkles } from "lucide-react";
+import { ArrowLeft, PhoneCall, Clock, Leaf, Headphones } from "lucide-react";
 
 const getBrandId = (brand: string) => {
   return brand === "magikpro"

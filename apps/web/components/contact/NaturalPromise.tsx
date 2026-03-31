@@ -1,14 +1,14 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Leaf, Droplet, Package, Sparkles, Shield, Heart, Flower2, Sun } from 'lucide-react';
+import { Leaf, Droplet, Package, Shield, Flower2, Sun } from 'lucide-react';
 
 interface NaturalPromiseProps {
   theme: any;
   isMagikPro: boolean;
 }
 
-export default function NaturalPromise({ theme, isMagikPro }: NaturalPromiseProps) {
+export default function NaturalPromise({ theme }: NaturalPromiseProps) {
   const promises = [
     {
       icon: Leaf,

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Address, AddressFormData, AddressType } from '../../../../types/address';
+import { Address, AddressFormData } from '../../../../types/address';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Home, Briefcase, MapPin } from 'lucide-react';
 import Input from '../../../../components/ui/Input';

@@ -46,7 +46,7 @@ interface SocialLinkProps {
   color: ColorKey;
 }
 
-export default function ContactInfo({ brand, theme, isMagikPro }: ContactInfoProps) {
+export default function ContactInfo({ brand }: ContactInfoProps) {
   const workingHours = {
     weekdays: 'Monday - Saturday: 10:00 AM - 7:00 PM',
     sunday: 'Sunday: Closed (Family Day 🌿)',

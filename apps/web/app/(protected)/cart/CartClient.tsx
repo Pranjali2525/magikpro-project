@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Cart } from "../../../types/cart";
 import { useCartContext } from "../../../lib/context/CartContext";
 import CartItemComponent from "../../../components/cart/CartItem";
@@ -19,11 +19,10 @@ interface CartClientProps {
 }
 
 export default function CartClient({
-  initialCart,
   theme,
   brand,
 }: CartClientProps) {
-  const { cart, items, isLoading, refreshCart } = useCartContext();
+  const { cart, items, isLoading } = useCartContext();
   const router = useRouter();
 
   const [appliedPromo, setAppliedPromo] = useState<{

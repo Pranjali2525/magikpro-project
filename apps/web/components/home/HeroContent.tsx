@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle, Play, Star, Shield, Truck, Sparkles, Leaf, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle, Play, Star, Shield, Truck, Leaf, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 

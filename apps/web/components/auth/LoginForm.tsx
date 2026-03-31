@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, FormEvent, useEffect, useMemo, useRef } from 'react';
+import React, { useState, FormEvent, useEffect, useMemo } from 'react';
 import { motion, useMotionValue, useTransform, MotionValue } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import {

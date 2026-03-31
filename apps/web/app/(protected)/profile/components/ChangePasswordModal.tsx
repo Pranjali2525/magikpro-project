@@ -230,7 +230,6 @@ export default function ChangePasswordModal({ isOpen, onClose, theme }: ChangePa
 // Sub-component: password input with eye toggle
 function PasswordField({
   label, register, error, show, onToggle,
-  fieldKey,
 }: {
   label: string;
   fieldKey: string;

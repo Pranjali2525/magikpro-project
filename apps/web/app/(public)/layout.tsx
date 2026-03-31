@@ -1,5 +1,4 @@
 import { headers } from 'next/headers';
-import { getTheme } from '../../lib/getTheme';
 import { AuthProvider } from '../../lib/context/AuthContext';
 import { Toaster } from 'react-hot-toast';
 

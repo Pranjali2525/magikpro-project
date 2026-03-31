@@ -27,7 +27,6 @@ export default function DistributorForm({
     formState: { errors },
   } = form;
   const isMagikPro = theme.name === "magikpro";
-  const brandColor = isMagikPro ? "#2563EB" : "#059669";
 
   const businessTypeOptions = BUSINESS_TYPES.map((type) => ({
     value: type,

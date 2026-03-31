@@ -28,7 +28,6 @@ export default function AddressCard({
   const activeBg = isMagikPro ? 'bg-blue-50' : 'bg-emerald-50';
   const activeText = isMagikPro ? 'text-blue-700' : 'text-emerald-700';
   const activeIcon = isMagikPro ? 'text-blue-600' : 'text-emerald-600';
-  const hoverRing = isMagikPro ? 'group-hover:ring-blue-100' : 'group-hover:ring-emerald-100';
 
   const getTypeConfig = () => {
     switch (address.type) {

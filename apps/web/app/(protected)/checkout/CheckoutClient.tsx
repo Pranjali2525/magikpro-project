@@ -12,7 +12,6 @@ import OrderSummary from '../../../components/checkout/OrderSummary';
 import OrderSuccessModal from '../../../components/checkout/OrderSuccessModal';
 import CheckoutSkeleton from '../../../components/checkout/CheckoutSkeleton';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 
 interface CheckoutClientProps {
   initialCart: Cart;
@@ -25,7 +24,6 @@ export default function CheckoutClient({
   initialCart,
   initialAddresses,
   theme,
-  brand,
 }: CheckoutClientProps) {
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
   const [selectedAddress, setSelectedAddress] = useState<Address | null>(

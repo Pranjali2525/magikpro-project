@@ -149,14 +149,6 @@ export default function ForgotPasswordForm({
     }
   };
 
-  const formVariants = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: { 
-      opacity: 1, 
-      scale: 1,
-      transition: { duration: 0.5, staggerChildren: 0.1, ease: "easeOut" }
-    }
-  };
 
   const itemVariants = {
     hidden: { opacity: 0, x: -20 },

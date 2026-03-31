@@ -1,15 +1,11 @@
 import { headers } from 'next/headers';
-import { getTheme } from '../../../lib/getTheme';
 
 export default async function TermsConditionsPage() {
   const headerList = await headers();
   const brand = headerList.get('x-brand') || 'magikpro';
-  const theme = getTheme(brand);
   const isMagikPro = brand === 'magikpro';
 
   const companyName = isMagikPro ? 'MagikPro' : 'NutriNative Foods';
-  const companyEmail = isMagikPro ? 'support@magikpro.com' : 'support@nutrinative.com';
-  const website = isMagikPro ? 'magikpro.com' : 'nutrinative.com';
 
   const terms = [
     {

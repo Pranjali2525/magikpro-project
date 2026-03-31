@@ -1,8 +1,6 @@
 import axios from 'axios';
 import { 
   Address, 
-  CreateAddressInput, 
-  UpdateAddressInput,
   AddressResponse,
   AddressesResponse,
   AddressFormData 

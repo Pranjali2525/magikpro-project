@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { 
   Home, 
-  ShoppingBag, 
   ArrowLeft, 
   Search,
   HelpCircle,
@@ -16,8 +15,7 @@ interface NotFoundContentProps {
   brand: string;
 }
 
-export default function NotFoundContent({ theme, brand }: NotFoundContentProps) {
-  const isMagikPro = brand === 'magikpro';
+export default function NotFoundContent({ theme }: NotFoundContentProps) {
 
   return (
     <div className="min-h-screen bg-linear-to-b from-gray-50 to-white pt-32 pb-20">

@@ -1,6 +1,5 @@
 import { headers } from 'next/headers';
 import { getTheme } from '../../../lib/getTheme';
-import { redirect } from 'next/navigation';
 import { serverFetch } from '../../../lib/api/server-fetch';
 import CheckoutClient from './CheckoutClient';
 import { ShoppingBag } from 'lucide-react';
