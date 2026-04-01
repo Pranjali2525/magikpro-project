@@ -75,7 +75,7 @@ export const getUserOrders = async (req: AuthRequest, res: Response) => {
     const User = mongoose.model('User');
     const user = await User.findById(userId);
     
-    if (!user || !user.email) {
+    if (!user || !(user as any).email) {
       return res.status(404).json({
         status: 'error',
         message: 'User not found'
@@ -85,7 +85,7 @@ export const getUserOrders = async (req: AuthRequest, res: Response) => {
     // Build query
     const query = {
       brandId,
-      'customer.email': user.email
+      'customer.email': (user as any).email
     };
 
     // Get total count
@@ -172,7 +172,7 @@ export const getOrderById = async (req: AuthRequest, res: Response) => {
     const User = mongoose.model('User');
     const user = await User.findById(userId);
     
-    if (!user || !user.email) {
+    if (!user || !(user as any).email) {
       return res.status(404).json({
         status: 'error',
         message: 'User not found'
@@ -183,7 +183,7 @@ export const getOrderById = async (req: AuthRequest, res: Response) => {
     const order = await Order.findOne({
       _id: orderId,
       brandId,
-      'customer.email': user.email
+      'customer.email': (user as any).email
     }).lean();
 
     if (!order) {
@@ -248,7 +248,7 @@ export const getOrderByNumber = async (req: AuthRequest, res: Response) => {
     const User = mongoose.model('User');
     const user = await User.findById(userId);
     
-    if (!user || !user.email) {
+    if (!user || !(user as any).email) {
       return res.status(404).json({
         status: 'error',
         message: 'User not found'
@@ -259,7 +259,7 @@ export const getOrderByNumber = async (req: AuthRequest, res: Response) => {
     const order = await Order.findOne({
       orderNumber,
       brandId,
-      'customer.email': user.email
+      'customer.email': (user as any).email
     }).lean();
 
     if (!order) {
@@ -319,7 +319,7 @@ export const cancelOrder = async (req: AuthRequest, res: Response) => {
     const User = mongoose.model('User');
     const user = await User.findById(userId);
     
-    if (!user || !user.email) {
+    if (!user || !(user as any).email) {
       await session.abortTransaction();
       session.endSession();
       return res.status(404).json({
@@ -332,7 +332,7 @@ export const cancelOrder = async (req: AuthRequest, res: Response) => {
     const order = await Order.findOne({
       _id: orderId,
       brandId,
-      'customer.email': user.email
+      'customer.email': (user as any).email
     }).session(session);
 
     if (!order) {
@@ -422,7 +422,7 @@ export const trackOrder = async (req: AuthRequest, res: Response) => {
     }
 
     // Find order by order number (public tracking - no auth required)
-    const order = await Order.findOne({ orderNumber, brandId: brand._id })
+    const order = await Order.findOne({ orderNumber, brandId: (brand as any)._id })
       .select('orderNumber orderStatus createdAt updatedAt trackingNumber')
       .lean();
 

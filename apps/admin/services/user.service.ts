@@ -1,5 +1,5 @@
 // services/user.service.ts
-import { User } from "@/types/user.types";
+import { User } from "../types/user.types";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/admin`;
 

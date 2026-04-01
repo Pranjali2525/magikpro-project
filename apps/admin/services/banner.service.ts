@@ -1,4 +1,4 @@
-import { BannerFormData } from "@/types/banner.types";
+import { BannerFormData } from "../types/banner.types";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/admin`;
 

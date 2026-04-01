@@ -8,7 +8,7 @@ import {
   LogOut, 
   ChevronDown
 } from "lucide-react";
-import NotificationBell from "@/components/notifications/NotificationBell";
+import NotificationBell from "../components/notifications/NotificationBell";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface NavbarProps {
