@@ -174,7 +174,7 @@ export const createOrder = async (req: Request, res: Response) => {
       for (const admin of admins) {
         await emailService.sendEmail(
           brandId.toString(),
-          admin.email,
+          (admin as any).email,
           'orderConfirmation',
           { 
             order: order,

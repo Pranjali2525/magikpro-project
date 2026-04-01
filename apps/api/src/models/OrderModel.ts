@@ -141,7 +141,7 @@ OrderSchema.pre("save", async function () {
       // Get brand prefix (first 3 letters of brand name)
       const Brand = mongoose.model("Brand");
       const brand = await Brand.findById(this.brandId);
-      const prefix = brand?.name?.substring(0, 3).toUpperCase() || "ORD";
+      const prefix = (brand as any)?.name?.substring(0, 3).toUpperCase() || "ORD";
 
       this.orderNumber = `${prefix}${year}${month}${day}${random}`;
     }

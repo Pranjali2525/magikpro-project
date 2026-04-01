@@ -110,7 +110,7 @@ export const importLeads = async (req: Request, res: Response) => {
         }
 
         const defaultBrand = await mongoose.model("Brand").findOne();
-        const defaultBrandId = defaultBrand?._id;
+        const defaultBrandId = (defaultBrand as any)?._id;
 
         // Create lead
         await Lead.create({

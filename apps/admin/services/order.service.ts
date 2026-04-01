@@ -1,4 +1,4 @@
-import { Order } from "@/types/order.types";
+import { Order } from "../types/order.types";
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/admin`;
 
 const getToken = () => {

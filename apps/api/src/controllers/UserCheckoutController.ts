@@ -552,7 +552,7 @@ export const getUserOrders = async (req: AuthRequest, res: Response) => {
 
     // Get user's orders
     const orders = await Order.find({ 
-      'customer.email': user.email,
+      'customer.email': (user as any).email,
       brandId: req.brand?.id 
     })
       .sort({ createdAt: -1 })
@@ -599,7 +599,7 @@ export const getOrderById = async (req: AuthRequest, res: Response) => {
 
     const order = await Order.findOne({ 
       _id: orderId,
-      'customer.email': user.email,
+      'customer.email': (user as any).email,
       brandId: req.brand?.id 
     });
 

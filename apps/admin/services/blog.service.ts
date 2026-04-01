@@ -1,5 +1,5 @@
 // services/blog.service.ts
-import { BlogFormData } from "@/types/blog.types";
+import { BlogFormData } from "../types/blog.types";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/admin`;
 

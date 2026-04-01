@@ -1,4 +1,4 @@
-import { BrandFormData } from "@/types/brand.types";
+import { BrandFormData } from "../types/brand.types";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const getToken = () => {

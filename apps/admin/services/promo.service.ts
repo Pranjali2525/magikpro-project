@@ -1,6 +1,6 @@
 // services/promo.service.ts
 
-import { PromoFormData, SiteSettings } from "@/types/promo.types";
+import { PromoFormData, SiteSettings } from "../types/promo.types";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/admin`;
 

@@ -28,7 +28,7 @@ const formatCart = (cart: any): CartResponse => ({
 async function getBrandId(brandSlug: string) {
   const Brand = mongoose.model('Brand');
   const brand = await Brand.findOne({ slug: brandSlug });
-  return brand?._id;
+  return (brand as any)?._id;
 }
 
 // ==================== GET USER CART ====================

@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { orderService } from "@/services/order.service";
-import { leadService } from "@/services/lead.service";
-import { productService } from "@/services/product.service";
-import { promoServices } from "@/services/promo.service";
-import { brandService } from "@/services/brand.service";
-import type { Order } from "@/types/order.types";
-import type { Lead } from "@/types/lead.types";
-import type { Product } from "@/types/product.types";
-import type { Announcement, PromoCode } from "@/types/promo.types";
+import { orderService } from "../../services/order.service";
+import { leadService } from "../../services/lead.service";
+import { productService } from "../../services/product.service";
+import { promoServices } from "../../services/promo.service";
+import { brandService } from "../../services/brand.service";
+import type { Order } from "../../types/order.types";
+import type { Lead } from "../../types/lead.types";
+import type { Product } from "../../types/product.types";
+import type { Announcement, PromoCode } from "../../types/promo.types";
 import type { AdminNotification } from "./types";
 
 const POLL_INTERVAL_MS = 15000;
@@ -21,7 +21,7 @@ const CLEANUP_INTERVAL_MS = 60 * 1000;
 const FOLLOW_UP_DUE_WINDOW_MS = 24 * 60 * 60 * 1000;
 const PROMO_EXPIRY_WINDOW_MS = 48 * 60 * 60 * 1000;
 const STOCK_REMINDER_INTERVAL_MS = 8 * 60 * 60 * 1000;
-const extractReviewSignal = (notificationId: string): { productId: string; count: number } | null => {
+const extractReviewSignal = (notificationId: string): { productId: any; count: number } | null => {
   const match = /^review-(.+?)-(\d+)$/.exec(notificationId);
   if (!match) return null;
 

@@ -1,4 +1,4 @@
-import { CategoryFormData } from "@/types/category.types";
+import { CategoryFormData } from "../types/category.types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
